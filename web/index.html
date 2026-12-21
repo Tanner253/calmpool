@@ -39,7 +39,7 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path id="mark-line" d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="sections" id="nav-main"><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="/trade">trade</a><a href="#liquidity">earn</a><a href="#versions">versions</a><a href="/arena">beat the ai</a><a href="/proof">proof</a></nav>
+    <nav aria-label="sections" id="nav-main"><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="/trade">trade</a><a href="#liquidity">earn</a><a href="/stake">staking</a><a href="#versions">versions</a><a href="/arena">beat the ai</a><a href="/proof">proof</a></nav>
     <div class="top-r">
       <span class="socials" data-socials hidden><a data-soc="tg" hidden aria-label="calm on telegram" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 4l-3.2 16-5.6-4.4-3 2.9.4-4.6L18 7.5 7.6 13.4z"/></svg></a><a data-soc="dex" hidden aria-label="calm on dex screener" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg></a></span>
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
@@ -49,7 +49,7 @@
       <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-label="menu"><i aria-hidden="true"></i>menu</button>
     </div>
   </div>
-  <nav class="menu glass" id="menu" aria-label="sections" hidden><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="/trade">trade</a><a href="#liquidity">earn</a><a href="#versions">versions</a><a href="/arena">beat the ai</a><a href="/proof">proof</a><div class="view-t menu-view" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div></nav>
+  <nav class="menu glass" id="menu" aria-label="sections" hidden><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="/trade">trade</a><a href="#liquidity">earn</a><a href="/stake">staking</a><a href="#versions">versions</a><a href="/arena">beat the ai</a><a href="/proof">proof</a><div class="view-t menu-view" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div></nav>
 </header>
 
 <nav class="gauge" id="gauge" aria-label="depth" hidden>
@@ -262,7 +262,11 @@
       <p class="eyebrow">earn</p>
       <h2 id="liq-h">grow the pool with us.</h2>
       <p class="e-sub">panic pays the pool. add sol and $calm to it and you earn a share of every fee; holding $calm alone doesn't.<span data-holder-rewards> pump.fun's holder rewards are separate, and pump.fun decides who qualifies.</span></p>
-      <a class="btn glass sm" href="/lock-calculator">preview $calm staking →</a>
+      <div class="glass stk-t" data-stake-preview>
+        <p class="stk-h"><span class="sk-badge">devnet preview · test tokens only</span> <b>$calm staking, in the works</b></p>
+        <p class="stk-p">lock free test $calm for 7, 14 or 30 days, watch your share, claim test sol. rewards are designed to be funded by $calm creator fees; nothing is paid until sol is deposited.</p>
+        <p class="stk-a"><a class="btn glass sm" href="/stake">try staking on devnet →</a><a class="more" href="/lock-calculator">or see your share in the calculator →</a></p>
+      </div>
     </header>
     <div class="e-top">
       <figure class="e-tank">
@@ -519,7 +523,7 @@
       <div><dt>proofs</dt><dd><a href="/source/lean/"><code>/source/lean/</code></a></dd></div>
     </dl>
     <p class="mk-links foot-links"><a class="ext" data-prog-link href="#" rel="noopener">the program, on the explorer ↗</a><span data-soc-slot="x">x · <b>at launch</b></span><span data-soc-slot="tg">telegram · <b>at launch</b></span><span data-soc-slot="dex">chart sites · <b>at launch</b></span></p>
-    <nav class="foot-nav" aria-label="pages"><a href="/trade">trade</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a></nav>
+    <nav class="foot-nav" aria-label="pages"><a href="/trade">trade</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a></nav>
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>

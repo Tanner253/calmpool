@@ -32,8 +32,8 @@ test('each lock uses the same peers and a single funding event', () => {
   assert.deepEqual(LOCK_TIERS.map(t => t.weightBps), [10_000, 15_000, 25_000]);
   assert.deepEqual(result.rows.map(r => [r.days, r.multiplier, r.weighted, r.share, r.reward]), [
     [7, '1×', '100,000', '40%', '0.4'],
-    [30, '1.5×', '150,000', '50%', '0.5'],
-    [90, '2.5×', '250,000', '62.5%', '0.625'],
+    [14, '1.5×', '150,000', '50%', '0.5'],
+    [30, '2.5×', '250,000', '62.5%', '0.625'],
   ]);
   for (const r of result.rows) {
     assert.equal(r.totalWeightedUnits, r.weightedUnits + result.otherUnits);

@@ -5,6 +5,7 @@
 .lc-intro h1 { margin: 0; text-wrap: balance; }
 .lc-intro h1 em { color: var(--calm-hi); }
 .lc-intro .lead { max-width: 43rem; margin: 1rem 0 2rem; font-size: clamp(1rem, 1.7vw, 1.22rem); }
+.lc-try { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin: -.9rem 0 1.8rem; font-size: .84rem; color: #e3c27a; }
 .lc-lab {
   display: grid;
   grid-template-columns: minmax(330px, 38%) minmax(0, 1fr);

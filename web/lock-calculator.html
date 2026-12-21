@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>staking preview · calm</title>
-<meta name="description" content="compare three proposed $calm lock periods and see how a hypothetical sol deposit would be split.">
+<meta name="description" content="compare proposed $calm locks of 7, 14 and 30 days and see how a hypothetical sol deposit would be split.">
 <meta property="og:title" content="staking preview · calm">
-<meta property="og:description" content="compare three proposed $calm lock periods and see how a hypothetical sol deposit would be split.">
-<meta name="twitter:description" content="compare three proposed $calm lock periods and see how a hypothetical sol deposit would be split.">
+<meta property="og:description" content="compare proposed $calm locks of 7, 14 and 30 days and see how a hypothetical sol deposit would be split.">
+<meta name="twitter:description" content="compare proposed $calm locks of 7, 14 and 30 days and see how a hypothetical sol deposit would be split.">
 <meta property="og:image" content="https://calmpool.fun/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050d14">
@@ -22,7 +22,7 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity" aria-current="location">earn</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity" aria-current="location">earn</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
@@ -36,7 +36,8 @@
     <div class="lc-intro">
       <p class="eyebrow"><a href="/#liquidity">earn</a> <span aria-hidden="true">/</span> staking preview</p>
       <h1 id="lc-h">lock $calm. <em>see your share.</em></h1>
-      <p class="lead">compare three proposed lock periods. see how one deposit of sol from creator fees would split among stakers.</p>
+      <p class="lead">compare 7, 14 and 30 day locks. see how one deposit of sol would split among stakers.</p>
+      <p class="lc-try" data-stake-preview><a class="btn glass sm" href="/stake">try it with test tokens →</a> <span>devnet preview · test tokens only</span></p>
     </div>
     <div class="glass lc-lab">
       <div class="lc-settings">
@@ -93,14 +94,14 @@
     <details class="lc-math">
       <summary>how the split works</summary>
       <p>multiply the $calm received by the vault by the lock multiplier. divide that weight by the total weight, including yours, to find your share of the next deposit. the calculation rounds down at funding and again to whole lamports when claiming.</p>
-      <p>this example assumes a fresh pool and one deposit. creator fees would have to be deposited first. no funding means no rewards. actual terms could change. trading fees from <a href="/#liquidity">providing liquidity</a> are separate.</p>
+      <p>this example assumes a fresh pool and one deposit. rewards are designed to be funded by $calm creator fees, and nothing is paid until sol is deposited. actual terms could change. trading fees from <a href="/#liquidity">providing liquidity</a> are separate.</p>
     </details>
   </section>
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>

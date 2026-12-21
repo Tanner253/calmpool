@@ -1,7 +1,7 @@
 import { $, el, svgEl, exUrl } from './ui.mjs';
 import { formatGap, recentTest, winnerFor } from './arena-records.mjs';
 
-function miniature(points) {
+export function miniature(points) {
   const svg = svgEl('svg', { class: 'ah-spark', viewBox: '0 0 104 46', 'aria-hidden': 'true' });
   const dots = points.map((v, i) => [[5, 40, 68, 99][i], 40 - 35 * Math.log10(v / 100) / 3]);
   svg.append(svgEl('path', { d: 'M5 40H99M5 23H99M5 5H99', stroke: 'currentColor', opacity: '.14' }),

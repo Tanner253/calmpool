@@ -36,3 +36,77 @@
   .ah-row strong { font-size: .9rem; }
   .ah-row .chip { padding: .45rem .6rem; font-size: .8rem; }
 }
+
+/* Editable links and comparison. Keep the live rule visible under the original. */
+.ar-ed { --rm-mint: #86e0c4; }
+.rm-tools, .rm-starters, .rm-board, .rm-base { display: flex; align-items: center; gap: .5rem; }
+.rm-tools .chip, .rm-base .chip, .rm-board .chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: .32rem;
+  font-weight: 580; padding: .4rem .72rem; min-height: 36px; font-size: .82rem;
+}
+.rm-tools svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rm-tools .chip:disabled, .rm-base .chip:disabled { opacity: .45; cursor: default; border-color: var(--stroke); }
+#ar-copy, .rm-board .chip { color: var(--calm-hi); border-color: rgba(169,203,230,.38); background: rgba(144,191,230,.08); }
+#ar-copy:hover, .rm-board .chip:hover { border-color: var(--calm-hi); background: rgba(144,191,230,.18); }
+.rm-tools, .rm-starters, .rm-base { flex-wrap: wrap; }
+.rm-starters { justify-content: space-between; margin: .95rem 0; }
+.rm-starters a, .rm-help summary { color: var(--calm-hi); font-size: .82rem; font-weight: 560; text-underline-offset: .25em; }
+.rm-help { color: var(--mute); font-size: .88rem; line-height: 1.55; margin-top: .6rem; }
+.rm-help summary { cursor: pointer; width: fit-content; }
+.rm-help p { margin: .5rem 0; }
+.rm-base {
+  margin: .65rem 0 .95rem; padding: .65rem .8rem; border-radius: 14px;
+  background: rgba(90,201,172,.07); border: 1px solid rgba(125,220,193,.22);
+}
+.rm-base[hidden], .ar-key .rm-key[hidden], .rm-feedback:empty, .ar-res:not(.stale) .rm-stale { display: none; }
+.rm-base div { flex: 1 1 10.4rem; display: grid; gap: .18rem; }
+.rm-base b { font-size: .92rem; color: var(--rm-mint); font-weight: 650; }
+.rm-base span, .ar-pt .rm-was { font-size: .78rem; color: var(--mute); }
+.ar-key .rm-key::before { border-top: 2px dashed var(--rm-mint); }
+.arl-original { fill: none; stroke: var(--rm-mint); pointer-events: none; }
+.arl-original path { stroke-dasharray: 7 5; stroke-linecap: round; stroke-width: 2.2; }
+.arl-original circle { stroke-width: 2; fill: #0c2127; }
+.arl-original line { stroke-dasharray: 1 4; stroke-linecap: round; stroke-width: 1.6; }
+.ar-pt.rm-edited { border-color: rgba(134,224,196,.42); }
+.ar-pt.rm-edited .rm-was { color: var(--rm-mint); }
+.ar-pt .rm-was { margin-bottom: .2rem; font-variant-numeric: tabular-nums; }
+.rm-feedback, .rm-comparison, .rm-stale { font-size: .88rem; margin: .45rem 0; color: var(--calm-hi); line-height: 1.45; }
+.rm-feedback input { margin-top: .35rem; }
+.rm-comparison { color: var(--mute); padding-left: .8rem; margin: 0; border-left: 2px solid #86e0c4; }
+.rm-comparison b { color: #86e0c4; }
+.ar-res.stale { opacity: .79; }
+.rm-stale { margin: 0; color: #ffcf90; }
+#ab-h { scroll-margin-top: 6.4rem; }
+#ar-board .ar-li { grid-template-columns: 2.35rem minmax(0, 1fr) 5.5rem 5.5rem 5.5rem 11.5rem; }
+#ar-board .ar-li.hd > :last-child { text-align: right; padding-right: 1rem; }
+.rm-board { justify-content: flex-end; gap: 1rem; }
+.rm-board svg { width: 82px; }
+@media (max-width: 770px) {
+  #ar-board .ar-li { grid-template-columns: 1.6rem minmax(0,1fr) 4.25rem 4.4rem 4.8rem 4.9rem; }
+  .rm-board svg { display: none; }
+  #ar-board .ar-li.hd > :last-child { padding-right: .6rem; }
+}
+@media (max-width: 620px) {
+  #ar-board .ar-li { grid-template-columns: 1.3rem minmax(0,1fr) 4.2rem 4.6rem; padding: .75rem; gap: .4rem; }
+  #ar-board .ar-li > :nth-child(4) { display: block; }
+  #ar-board .ar-li.hd > :nth-child(n+5) { display: none; }
+  #ar-board .ar-pill { grid-column: 2; justify-self: start; }
+  .rm-board { grid-column: 3 / -1; gap: .5rem; }
+  .rm-board svg { display: block; width: 58px; }
+  .rm-board:empty { display: none; }
+  .rm-tools .chip, .rm-base .chip, .rm-board .chip, .ar-step .chip { min-height: 40px; }
+  .rm-base div { flex-basis: 100%; }
+}
+@media (max-width: 440px) {
+  .rm-tools { gap: .32rem; }
+  .rm-tools .chip { font-size: .77rem; padding: .37rem .55rem; gap: .18rem; }
+  .rm-tools svg { width: .9rem; }
+  .ar-key { gap: .4rem .6rem; }
+  .ar-key span::before { width: 13px; }
+  .ar-pt .rm-was { font-size: .72rem; }
+}
+@media (max-width: 370px) {
+  .rm-tools svg { display: none; }
+  #ar-board .ar-li { grid-template-columns: 1.15rem minmax(0,1fr) 3.8rem 3.9rem; padding: .65rem .5rem; }
+  .rm-board svg { width: 46px; }
+}

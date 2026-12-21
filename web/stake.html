@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>staking · devnet preview · calm</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="description" content="a devnet preview of calm staking: lock test $calm for 7, 30 or 90 days and share funded devnet SOL rewards.">
+<meta name="description" content="a devnet preview of $calm staking, test tokens only: lock free test $calm for 7, 14 or 30 days, watch your share, claim test sol.">
 <meta property="og:title" content="staking · devnet preview · calm">
-<meta property="og:description" content="a devnet preview of calm staking: lock test $calm for 7, 30 or 90 days and share funded devnet SOL rewards.">
-<meta name="twitter:description" content="a devnet preview of calm staking: lock test $calm for 7, 30 or 90 days and share funded devnet SOL rewards.">
+<meta property="og:description" content="a devnet preview of $calm staking, test tokens only: lock free test $calm for 7, 14 or 30 days, watch your share, claim test sol.">
+<meta name="twitter:description" content="a devnet preview of $calm staking, test tokens only: lock free test $calm for 7, 14 or 30 days, watch your share, claim test sol.">
 <meta property="og:image" content="https://calmpool.fun/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050d14">
@@ -22,7 +21,7 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/stake" aria-current="page">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
@@ -33,16 +32,48 @@
 
 <main id="main" class="wrap page stake">
   <section class="sk" id="stake" aria-labelledby="sk-h">
-    <p class="eyebrow sk-eye"><span class="sk-badge">devnet preview</span> staking</p>
-    <h1 id="sk-h">lock $calm.<br><em>share the sol.</em></h1>
-    <p class="sk-lead">choose a lock for your test $calm. longer locks carry more weight in each new reward deposit. claim devnet sol during the lock and withdraw your tokens once it ends.</p>
+    <p class="eyebrow sk-eye"><span class="sk-badge">devnet preview · test tokens only</span> staking</p>
+    <h1 id="sk-h">lock test $calm.<br><em>share test sol.</em></h1>
+    <p class="sk-lead">this is what we're building, running on solana's test network. everything here is free and has no value. your real $calm and sol are never used.</p>
+    <ol class="sk-how" id="sk-how" aria-label="how to try it">
+      <li data-step="connect"><b>switch to devnet</b><span>set your wallet to solana's test network, then connect. <a href="#devnet-help">show me how</a></span></li>
+      <li data-step="faucet"><b>get test $calm</b><span>one tap sends 10,000, plus a little test sol for fees.</span></li>
+      <li data-step="lock"><b>lock it</b><span>7, 14 or 30 days. longer locks carry more weight.</span></li>
+      <li data-step="share"><b>watch your share</b><span>it moves as people join or leave.</span></li>
+      <li data-step="claim"><b>claim test sol</b><span>when a deposit arrives, even while you're locked.</span></li>
+    </ol>
     <div id="stake-app" class="sk-app"></div>
+    <section class="sk-fund" aria-labelledby="sk-fund-h">
+      <h2 class="sk-h2" id="sk-fund-h">where the sol comes from</h2>
+      <p>rewards are designed to be funded by $calm creator fees. that isn't switched on: in this preview we deposit devnet sol by hand. <b>nothing is paid until sol is deposited.</b> each deposit splits by weight between the locks open at that moment, so there is no set rate.</p>
+      <p><a class="btn glass sm" href="/lock-calculator">see your share in the calculator →</a></p>
+    </section>
+    <section class="sk-faq" aria-labelledby="sk-faq-h">
+      <h2 class="sk-h2" id="sk-faq-h">stuck?</h2>
+      <details id="devnet-help"><summary>how do i switch my wallet to devnet?</summary>
+        <p><b>phantom:</b> settings → developer settings → turn on testnet mode, then pick solana devnet.</p>
+        <p><b>solflare:</b> settings → network → devnet.</p>
+        <p>menu names can differ a little by version. come back here, refresh and connect. when you're done, switch back to mainnet the same way.</p>
+      </details>
+      <details><summary>my wallet shows a warning, or no test $calm</summary>
+        <p>it is probably still on mainnet, where these test tokens don't exist. reject the request, switch to devnet and try again. the transactions here are built for devnet, so they can't move anything on mainnet.</p>
+      </details>
+      <details><summary>the faucet didn't send anything</summary>
+        <p>each wallet gets one drip every 24 hours, and there is a daily limit for everyone. if today's are gone, come back tomorrow. the <a href="/lock-calculator">calculator</a> works without a wallet in the meantime.</p>
+      </details>
+      <details><summary>why is my claim button grey?</summary>
+        <p>no sol has been deposited since you locked, or you already claimed it. your share counts from the next deposit on.</p>
+      </details>
+      <details><summary>can i take my test $calm back early?</summary>
+        <p>no. it comes back after the unlock time shown on your position. a position keeps the lock length and weight it was opened with, even if the options change later.</p>
+      </details>
+    </section>
   </section>
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>

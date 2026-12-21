@@ -46,7 +46,8 @@ for (const page of ['index.html', 'trade.html', 'how.html', 'arena.html', 'lock-
   check(title && title === title.toLowerCase(), `${page}: title is lowercase`);
 }
 // on a mainnet build no visible static copy says "devnet": devnet-only copy carries data-net="devnet"
-// (hidden when the build's cluster differs) or sits in the demo note (hidden at launch)
+// (hidden when the build's cluster differs) or sits in the demo note (hidden at launch). the one exception is
+// the staking preview's way in, data-stake-preview: the owner opened it to users on 2026-12-21 and it must say devnet
 const drop = (html, attr) => {
   const open = new RegExp(`<([a-z0-9]+)[^>]*${attr}[^>]*>`, 'i');
   for (let m; (m = open.exec(html));) {
@@ -59,7 +60,7 @@ const drop = (html, attr) => {
   return html;
 };
 for (const page of ['index.html', 'how.html', 'arena.html', 'proof.html', 'trade.html', '404.html']) {
-  const v = visible(drop(drop(readFileSync(join(WEB, page), 'utf8'), 'data-net="devnet"'), 'data-demo-label'));
+  const v = visible(drop(drop(drop(readFileSync(join(WEB, page), 'utf8'), 'data-net="devnet"'), 'data-demo-label'), 'data-stake-preview'));
   check(!/devnet/.test(v), `${page}: no "devnet" in static copy a mainnet build shows`);
 }
 const how = visible(readFileSync(join(WEB, 'how.html'), 'utf8'));

@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 4300 + Math.floor(Math.random() * 400);
 const BASE = `http://127.0.0.1:${PORT}`;
 // /arena?mock: the bounty panel, the board and a result filled in, so their layout is measured too
-const PAGES = ['/', '/how', '/arena', '/arena?mock', '/lock-calculator', '/trade', '/proof', '/404.html'];
+const PAGES = ['/', '/how', '/arena', '/arena?mock', '/lock-calculator', '/stake?mock', '/trade', '/proof', '/404.html'];
 // width in css px, the device pixel ratio (zoom), a phone or not
 const SIZES = [
   { w: 1440 }, { w: 1400 }, { w: 1280 }, { w: 1024 },

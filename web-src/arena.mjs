@@ -4,7 +4,8 @@
 // ?mock serves made-up scores in the same shape, for working on the page offline; the page says so.
 import { $, el, svgEl, tween, reduced } from './ui.mjs';
 import { curveBook, formatGap } from './arena-records.mjs';
-import { historyPanel, winnerList } from './arena-history.mjs';
+import { historyPanel, winnerList, miniature } from './arena-history.mjs';
+import { validPoints, parseCurve, linkFor, pointsFromRule, exactFee, createTimeline } from './arena-remix.mjs';
 import { decode, fromHex, feeOf, encode, toHex, MIN_FEE, MAX_FEE } from '../client/math.mjs';
 
 // the four points: the fee when the pool is quiet, and after recent trades moved it about 1%, 5% and
@@ -44,6 +45,11 @@ const presets = () => [
 let pts = sample(live.g);
 let preset = `v${live.version}`;
 let mine = null; // the id of this visitor's latest score, marked on the board
+let roundId = null, original = null, boardCurves = [];
+const timeline = createTimeline();
+const samePoints = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const tools = { undo: $('ar-undo'), redo: $('ar-redo'), reset: $('ar-reset'), finish: $('ar-finish'), copy: $('ar-copy') };
+const feedback = $('ar-share-status');
 
 // ---- the editor ----------------------------------------------------------------------------------
 const chart = $('ar-chart');
@@ -60,7 +66,7 @@ const path = (f) => {
   return d;
 };
 const layers = {};
-for (const k of ['grid', 'cap', 'ghost', 'fill', 'line', 'pts']) svg.append((layers[k] = svgEl('g', { class: `arl-${k}` })));
+for (const k of ['grid', 'cap', 'ghost', 'fill', 'original', 'line', 'pts']) svg.append((layers[k] = svgEl('g', { class: `arl-${k}` })));
 
 function frame() {
   W = Math.max(300, Math.round(chart.clientWidth));
@@ -91,16 +97,17 @@ function ghost() {
 }
 
 function draw() {
+  paintTools();
   const line = path((v) => at(pts, v));
   layers.line.replaceChildren(svgEl('path', { d: line }));
   layers.fill.replaceChildren(svgEl('path', { d: `${line}L${xOf(VOLS.at(-1))} ${H - P.b}L${xOf(0)} ${H - P.b}Z` }));
   const g = layers.pts; g.replaceChildren();
   pts.forEach((p, i) => {
     const x = xOf(VOLS[i]), y = yOf(p);
-    const h = svgEl('g', { class: `ar-h${drag === i ? ' on' : ''}${p >= 10_000 ? ' hot' : ''}`, 'data-i': i, tabindex: 0, role: 'slider', 'aria-label': `fee ${SAY[i]}`, 'aria-valuemin': MIN / 1e4, 'aria-valuemax': MAX / 1e4, 'aria-valuenow': p / 1e4, 'aria-valuetext': fee(p) });
+    const h = svgEl('g', { class: `ar-h${drag === i ? ' on' : ''}${p >= 10_000 ? ' hot' : ''}`, 'data-i': i, tabindex: 0, role: 'slider', 'aria-orientation': 'vertical', 'aria-label': `fee ${SAY[i]}`, 'aria-valuemin': MIN / 1e4, 'aria-valuemax': MAX / 1e4, 'aria-valuenow': p / 1e4, 'aria-valuetext': exactFee(p) });
     h.append(svgEl('circle', { class: 'hit', cx: x, cy: y, r: 24 }), svgEl('circle', { class: 'ring', cx: x, cy: y, r: 11 }), svgEl('circle', { class: 'dot', cx: x, cy: y, r: 5.5 }));
     const t = svgEl('text', { x: i === 0 ? x + 2 : i === VOLS.length - 1 ? x - 2 : x, y: y < P.t + 30 ? y + 30 : y - 18, 'text-anchor': i === 0 ? 'start' : i === VOLS.length - 1 ? 'end' : 'middle' });
-    t.textContent = fee(p); h.append(t);
+    t.textContent = W < 500 ? fee(p) : exactFee(p); h.append(t);
     g.append(h);
   });
   cards();
@@ -115,42 +122,60 @@ function cards() {
     dn.type = up.type = 'button';
     dn.setAttribute('aria-label', `lower the fee ${SAY[i]}`); up.setAttribute('aria-label', `raise the fee ${SAY[i]}`);
     dn.dataset.i = up.dataset.i = i; dn.dataset.d = '-1'; up.dataset.d = '1';
-    c.append(el('span', 'k', AX[i]), el('b', '', fee(p)), el('span', 'ar-step', ''));
+    c.append(el('span', 'k', AX[i]), el('b', '', exactFee(p)));
+    if (original) {
+      const from = original.points[i];
+      c.classList.toggle('rm-edited', from !== p);
+      c.append(el('small', 'rm-was', from === p ? 'unchanged' : 'was ' + exactFee(from)));
+    }
+    c.append(el('span', 'ar-step', ''));
     c.lastChild.append(dn, up);
     return c;
   }));
 }
 const step = (i, d) => set(i, snap(pts[i] * (d > 0 ? 1.12 : 1 / 1.12) + d * (pts[i] < 1000 ? 10 : 0)));
-cardsEl.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) step(+b.dataset.i, +b.dataset.d); });
+cardsEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  step(+b.dataset.i, +b.dataset.d);
+  cardsEl.querySelector(`button[data-i="${b.dataset.i}"][data-d="${b.dataset.d}"]`)?.focus({ preventScroll: true });
+});
 
 function set(i, p) {
   if (pts[i] === p) return;
   // the curve never goes down as the market gets wilder: a point pushes its neighbours along
-  pts = pts.map((q, j) => (j === i ? p : j > i ? Math.max(q, p) : Math.min(q, p)));
-  preset = null;
-  paintPresets();
-  draw();
-  stale();
+  change(pts.map((q, j) => (j === i ? p : j > i ? Math.max(q, p) : Math.min(q, p))), drag === null);
 }
 
-let drag = null;
+let drag = null, gesture = null;
 const svgY = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientY - r.top) * H) / r.height; };
 const svgX = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) * W) / r.width; };
 svg.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || e.button !== 0 || drag !== null) return;
   const h = e.target.closest('.ar-h');
   // a finger on the open chart scrolls the page; only a handle moves a point
   if (!h && e.pointerType === 'touch') return;
   const x = svgX(e);
+  gesture = pts.slice();
   drag = h ? +h.dataset.i : VOLS.reduce((b, v, i) => (Math.abs(xOf(v) - x) < Math.abs(xOf(VOLS[b]) - x) ? i : b), 0);
   svg.setPointerCapture(e.pointerId);
   e.preventDefault();
-  set(drag, snap(ppmOf(svgY(e))));
+  if (!h) set(drag, snap(ppmOf(svgY(e))));
   draw();
 });
-svg.addEventListener('pointermove', (e) => { if (drag !== null) set(drag, snap(ppmOf(svgY(e)))); });
-const end = () => { if (drag === null) return; const i = drag; drag = null; draw(); svg.querySelector(`.ar-h[data-i="${i}"]`)?.focus({ preventScroll: true }); };
+svg.addEventListener('pointermove', (e) => { if (drag !== null && svg.hasPointerCapture(e.pointerId)) set(drag, snap(ppmOf(svgY(e)))); });
+const end = (e) => {
+  if (drag === null || !e.isPrimary) return;
+  const i = drag;
+  drag = null;
+  timeline.push(gesture, pts);
+  gesture = null;
+  draw();
+  svg.querySelector(`.ar-h[data-i="${i}"]`)?.focus({ preventScroll: true });
+};
 svg.addEventListener('pointerup', end);
 svg.addEventListener('pointercancel', end);
+svg.addEventListener('lostpointercapture', end);
 svg.addEventListener('keydown', (e) => {
   const h = e.target.closest('.ar-h'); if (!h) return;
   const i = +h.dataset.i, k = e.key;
@@ -172,10 +197,116 @@ function paintPresets() {
     const b = el('button', 'chip', name);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(preset === name));
-    b.addEventListener('click', () => { pts = p.slice(); preset = name; paintPresets(); draw(); stale(); });
+    b.addEventListener('click', () => change(p, true, name));
     return b;
   }));
 }
+
+// A link is a starting shape. Results only come from the current board or a new score.
+function matchedEntry() {
+  return original && boardCurves.find((row) => row.round === roundId && samePoints(row.points, original.points));
+}
+
+function paintTools() {
+  tools.undo.disabled = !timeline.canUndo || drag !== null;
+  tools.redo.disabled = !timeline.canRedo || drag !== null;
+  tools.copy.disabled = !validPoints(pts);
+  $('ar-source').hidden = $('ar-key-source').hidden = !original;
+  const layer = layers.original;
+  layer.replaceChildren();
+  if (!original) return;
+  const start = original.points;
+  const changed = start.filter((v, i) => pts[i] !== v).length;
+  const row = matchedEntry();
+  tools.reset.disabled = !changed;
+  const label = row ? 'board #' + row.rank : original.label;
+  $('ar-source-name').textContent = 'remix · ' + label;
+  const score = row ? bps(row.score) + ' bps a day · ' : '';
+  $('ar-changes').textContent = score + (changed ? changed + ' of 4 changed' : 'move a point to remix');
+  if (changed) {
+    layer.append(svgEl('path', { d: path((v) => at(start, v)) }));
+    start.forEach((v, i) => {
+      if (pts[i] === v) return;
+      layer.append(svgEl('line', { x1: xOf(VOLS[i]), y1: yOf(v), x2: xOf(VOLS[i]), y2: yOf(pts[i]) }),
+        svgEl('circle', { cx: xOf(VOLS[i]), cy: yOf(v), r: 4.5 }));
+    });
+  }
+}
+
+function change(points, record = true, name = null) {
+  if (!validPoints(points)) return;
+  if (record) timeline.push(pts, points);
+  pts = points.slice();
+  preset = name;
+  feedback.replaceChildren();
+  paintPresets();
+  draw();
+  stale();
+}
+
+function clearCurveHash() {
+  if (location.hash.startsWith('#curve=')) history.replaceState(history.state, '', location.pathname + location.search);
+}
+
+function startCurve(points, label, { fromLink = false, initial = false } = {}) {
+  if (!validPoints(points)) return;
+  if (!fromLink) clearCurveHash();
+  original = { points: points.slice(), label };
+  change(points, !initial);
+}
+
+function openLinkedCurve(initial = false) {
+  const p = parseCurve(location.hash);
+  if (!p) {
+    if (location.hash.startsWith('#curve=')) feedback.textContent = 'invalid curve link. your points have not changed.';
+    return;
+  }
+  if (original?.label === 'shared curve' && samePoints(original.points, p)) return;
+  startCurve(p, 'shared curve', { fromLink: true, initial });
+  // The link never fills identity fields, connects a wallet or sends a request to score.
+  requestAnimationFrame(() => chart.closest('.ar-ed').scrollIntoView({ block: 'start', behavior: 'instant' }));
+}
+
+function navigateEdits(action) {
+  if (drag !== null) return;
+  const restored = timeline[action](pts);
+  if (restored) change(restored, false);
+}
+tools.undo.addEventListener('click', () => navigateEdits('undo'));
+tools.redo.addEventListener('click', () => navigateEdits('redo'));
+tools.reset.addEventListener('click', () => { if (original) change(original.points); });
+tools.finish.addEventListener('click', () => {
+  clearCurveHash();
+  original = null;
+  draw();
+  tools.copy.focus({ preventScroll: true });
+});
+chart.closest('.ar-ed').addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.altKey || !(e.ctrlKey || e.metaKey) || e.target.matches('input,textarea,[contenteditable]')) return;
+  const key = e.key.toLowerCase();
+  if (key !== 'z' && key !== 'y') return;
+  e.preventDefault();
+  navigateEdits(e.shiftKey || key === 'y' ? 'redo' : 'undo');
+});
+
+function manualCopy(target, text) {
+  const field = el('input', 'ar-in');
+  field.readOnly = true;
+  field.value = text;
+  field.setAttribute('aria-label', 'copy this curve link');
+  target.replaceChildren('copy the selected text to share', field);
+  field.focus();
+  field.select();
+}
+
+tools.copy.addEventListener('click', async () => {
+  const link = linkFor(location.origin, pts);
+  try {
+    await navigator.clipboard.writeText(link);
+    feedback.textContent = 'link copied · opens these four fees in the arena';
+  } catch { manualCopy(feedback, link); }
+});
+window.addEventListener('hashchange', () => openLinkedCurve());
 
 // ---- scoring --------------------------------------------------------------------------------------
 // the bounty's refusals, in the page's words
@@ -188,10 +319,8 @@ const ERR = {
 const book = curveBook(MOCK);
 let recent = [], checkedTree = false;
 const showRecords = historyPanel(book, (row) => {
-  pts = row.points.slice();
-  preset = null;
+  startCurve(row.points, 'saved curve');
   $('ar-name').value = row.name;
-  paintPresets(); draw(); stale();
   msg.classList.add('info');
   msg.textContent = !roundId ? 'points restored. retry the round to check the live rule.'
     : row.round !== roundId ? 'new round. these points now use the current live rule. score again to enter.'
@@ -245,7 +374,7 @@ function readScore(j) {
 const btn = $('ar-score'), msg = $('ar-msg'), res = $('ar-res');
 let last = null, sent = [];
 function stale() {
-  if (last) res.classList.add('stale');
+  if (last) res.classList.toggle('stale', last.round !== roundId || !samePoints(sent, pts));
   if (held) { held = null; paintMe(); }
   if (msg.classList.contains('info')) msg.textContent = '';
 }
@@ -259,6 +388,7 @@ btn.addEventListener('click', async () => {
   try {
     if (!roundId) { await loadRound(true); return; }
     const submitted = pts.slice(), signer = bountyOn ? me : null, round = roundId;
+    const start = matchedEntry();
     const rule = ruleOf(submitted);
     const payload = { rule, round, ...(name ? { name } : {}) };
     if (signer) {
@@ -275,6 +405,12 @@ btn.addEventListener('click', async () => {
     const j = await api('/api/gt/challenge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
     book.record(j, submitted, signer?.address);
     last = readScore(j);
+    last.round = j.dataset.id;
+    last.points = submitted;
+    if (start && start.round === last.round && !samePoints(start.points, submitted) &&
+        Number.isFinite(last.heldOut.you) && !j.rule.adjusted) {
+      last.comparison = { gap: last.heldOut.you - start.score, rank: start.rank };
+    }
     sent = submitted;
     const saved = book.rows.find((r) => r.round === round && r.hash === last.id);
     last.saved = Boolean(saved);
@@ -282,7 +418,7 @@ btn.addEventListener('click', async () => {
     mine = saved ? last.id : null;
     if (last.wallet && me === signer) { held = last.wallet; paintMe(); }
     result(last);
-    if (pts.some((p, i) => p !== sent[i])) stale();
+    if (!samePoints(pts, sent)) stale();
     refreshRecords();
     board(true);
   } catch (e) {
@@ -357,6 +493,7 @@ function result(r) {
   else if (r.pass && !r.wallet) next.textContent = 'connect your wallet and score these same points again to sign for the bounty this round.';
   else if (r.wallet?.eligible) next.textContent = 'the ai will compare selected curves on training trades. only a curve that passes the checks and goes live can win.';
   const share = el('button', 'btn glass ar-share', 'share your score');
+  if (MOCK) share.textContent = 'share practice curve';
   share.type = 'button';
   share.addEventListener('click', () => shareIt(r, gap, share));
   const tail = el('div', 'ar-tail');
@@ -369,28 +506,46 @@ function result(r) {
   }
   tail.append(share);
   res.replaceChildren(head, rows, say, ...(next.textContent ? [next] : []), ...(r.note ? [el('p', 'ar-note', r.note)] : []), ...(bw ? [bw] : []), tail, ...(MOCK ? [el('p', 'ar-mock', 'made-up scores: this page is in test mode')] : []));
+  if (r.comparison) {
+    const { gap: delta, rank } = r.comparison;
+    const comparison = el('p', 'rm-comparison');
+    comparison.append(el('b', '', formatGap(delta) + ' bps a day'), ' vs. your starting curve (#' + rank + ' before scoring) on the same held-out trades.');
+    head.after(comparison);
+  }
+  res.prepend(el('p', 'rm-stale', 'previous result · score your edits to update'));
   tween(big, gap, formatGap, reduced() ? 0 : 1100);
   if (matchMedia('(max-width: 900px)').matches) res.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
 }
 
 async function shareIt(r, gap, b) {
-  const url = `${location.origin}/arena`;
-  const text = 'my curve scored ' + formatGap(gap) + ' bps a day vs. calm v' + r.version + ' on held-out trades. ' + (r.pass ? 'i cleared the bar. your turn!' : 'can you clear the bar?');
+  const url = linkFor(location.origin, r.points);
+  const text = MOCK ? 'try these four fees in the calm arena.' : 'this curve scored ' + formatGap(gap) + ' bps a day vs. calm v' + r.version + ' on held-out trades. can you improve it in the current round?';
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text, url }); return; }
     await navigator.clipboard.writeText(`${text} ${url}`);
     b.textContent = 'copied';
-  } catch { b.textContent = 'copy failed'; }
-  setTimeout(() => { b.textContent = 'share your score'; }, 2000);
+  } catch (error) {
+    if (error?.name === 'AbortError' || !b.isConnected) return;
+    const target = res.querySelector('.rm-fallback') || el('div', 'rm-feedback rm-fallback');
+    res.append(target);
+    manualCopy(target, text + ' ' + url);
+  }
+  setTimeout(() => { b.textContent = MOCK ? 'share practice curve' : 'share your score'; }, 2000);
 }
 
 // ---- the board --------------------------------------------------------------------------------------
 const boardEl = $('ar-board');
+let boardRequest = 0;
 // after a score the board is read past the edge's 15-second cache, so the new line shows
 async function board(fresh = false) {
+  const request = ++boardRequest;
   let j;
-  try { j = await api(fresh ? `/api/gt/challenge?board=1&t=${Date.now()}` : '/api/gt/challenge/board'); } catch { boardEl.replaceChildren(el('p', 'ar-empty', 'the board is not answering right now.')); return; }
-  if (!roundId) return;
+  try { j = await api(fresh ? `/api/gt/challenge?board=1&t=${Date.now()}` : '/api/gt/challenge/board'); }
+  catch {
+    if (request === boardRequest) boardEl.replaceChildren(el('p', 'ar-empty', 'the board is not answering right now.'));
+    return;
+  }
+  if (!roundId || request !== boardRequest) return;
   if (j?.dataset?.id !== roundId) {
     if (!fresh) return board(true);
     boardEl.replaceChildren(el('p', 'ar-empty', 'the round has changed. reload for the latest board.'));
@@ -400,10 +555,20 @@ async function board(fresh = false) {
   live.train = num(lv.train); live.heldOut = num(lv.heldOut);
   liveLine();
   const rows = Array.isArray(j?.entries) ? j.entries : [];
+  boardCurves = [];
+  const shapes = rows.slice(0, 20).map((row, i) => {
+    const p = pointsFromRule(row.rule);
+    if (!p) return null;
+    // A matching shape with different drift, limits or half-life isn't the same rule.
+    if (num(row.heldOut) === null || toHex(encode(ruleOf(p))) !== row.rule.toLowerCase()) return null;
+    boardCurves.push({ points: p, round: roundId, score: num(row.heldOut), rank: i + 1 });
+    return p;
+  });
+  paintTools();
   if (!rows.length) { boardEl.replaceChildren(el('p', 'ar-empty', 'no scores yet. be the first.')); return; }
   const ol = el('ol', 'ar-list');
   const hd = el('li', 'ar-li hd');
-  for (const t of ['#', 'name', 'held-out', `vs. v${live.version}`, '']) hd.append(el('span', '', t));
+  for (const t of ['#', 'name', 'held-out', `vs. v${live.version}`, '', 'curve']) hd.append(el('span', '', t));
   ol.append(hd);
   rows.slice(0, 20).forEach((row, i) => {
     const h = num(row.heldOut), g = num(row.lead) ?? (Number.isFinite(h) && Number.isFinite(live.heldOut) ? h - live.heldOut : null);
@@ -421,6 +586,20 @@ async function board(fresh = false) {
     li.append(el('span', 'ar-i', String(row.rank ?? i + 1)), who,
       el('b', 'ar-ho', Number.isFinite(h) ? bps(h) : '\u00b7'), el('span', `ar-g${g !== null && g > 0 ? ' up' : ''}`, g === null ? '' : bps(g)),
       el('span', `ar-pill ${shipped ? 'ship' : pass ? 'pass' : 'fail'}`, pass || shipped ? 'beat it' : 'short'));
+    const actions = el('div', 'rm-board');
+    const points = shapes[i];
+    if (points) {
+      const remix = el('button', 'chip ar-remix', 'remix');
+      remix.type = 'button';
+      remix.setAttribute('aria-label', 'remix curve #' + (i + 1));
+      remix.addEventListener('click', () => {
+        startCurve(points, 'board curve');
+        svg.querySelector('.ar-h')?.focus({ preventScroll: true });
+        chart.closest('.ar-ed').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+      });
+      actions.append(miniature(points), remix);
+    }
+    li.append(actions);
     ol.append(li);
   });
   boardEl.replaceChildren(ol, ...(Number.isFinite(+j.total) && +j.total > rows.length ? [el('p', 'ar-empty', `${(+j.total).toLocaleString('en-US')} curves scored so far.`)] : []));
@@ -436,6 +615,9 @@ async function mock(path, opt) {
   }
   if (!MOCK_ROWS.length) MOCK_ROWS.push({ hash: 'c0ffee00aa', name: 'tidepool', heldOut: 8.9, train: 51.2, wallet: '7xQm…kW3k', eligible: true, shipped: true }, { hash: 'beef0011bb', name: null, heldOut: 7.6, train: 49.8, wallet: '4kPz…T6rQ', eligible: false });
   const L = { version: 4, train: 9.4, heldOut: 6.1 };
+  for (const [i, points] of [[0, [1196, 5669, 45882, 90045]], [1, [650, 9750, 47000, 100000]]]) {
+    MOCK_ROWS[i].rule ??= toHex(encode(ruleOf(points)));
+  }
   const ds = { id: 'mock', cycle: 0, trainHours: 36, heldOutHours: 12 };
   if (path.includes('board')) return { ok: true, dataset: ds, champion: L, bar: L.heldOut + 1, entries: MOCK_ROWS.slice().sort((a, b) => b.heldOut - a.heldOut).map((e, i) => ({ ...e, rank: i + 1, lead: e.heldOut - L.heldOut, pass: e.heldOut - L.heldOut >= 1 })), total: MOCK_ROWS.length + 41 };
   if (!opt) return { ok: true, dataset: ds, champion: { ...L, version: 4, rule: HEX[4] }, bar: L.heldOut + 1, margin: 1 };
@@ -449,7 +631,7 @@ async function mock(path, opt) {
   const held = body.wallet ? (/q$/i.test(body.wallet) ? 0 : 250_000) : null;
   const reason = body.wallet ? (held < 100_000 ? 'hold' : lead >= 1 ? null : 'below_bar') : 'unsigned';
   const mw = body.wallet ? { signed: true, wallet: body.wallet, held, minHold: 100_000, eligible: reason === null, reason } : { signed: false, reason, claimToken: 'ab'.repeat(16) };
-  MOCK_ROWS.push({ hash, name: body.name || null, heldOut: +heldOut.toFixed(4), train: +train.toFixed(4), wallet: body.wallet ? `${body.wallet.slice(0, 4)}\u2026${body.wallet.slice(-4)}` : null, eligible: Boolean(mw.eligible) });
+  MOCK_ROWS.push({ hash, rule: toHex(encode(rl)), name: body.name || null, heldOut: +heldOut.toFixed(4), train: +train.toFixed(4), wallet: body.wallet ? `${body.wallet.slice(0, 4)}\u2026${body.wallet.slice(-4)}` : null, eligible: Boolean(mw.eligible) });
   return { ok: true, cached: false, rule: { hash, adjusted: false, adjustments: [] }, score: { train: +train.toFixed(4), heldOut: +heldOut.toFixed(4) }, champion: L, margin: { needed: 1, lead, pass: lead >= 1 }, dataset: { id: 'mock', cycle: 0 }, board: { rank: MOCK_ROWS.filter((r) => r.heldOut > heldOut).length + 1, total: MOCK_ROWS.length + 41 }, name: body.name || null, ai: { train: +(L.train + 1.2).toFixed(4), heldOut: null }, bounty: mw };
 }
 
@@ -468,6 +650,9 @@ new ResizeObserver(() => { if (Math.abs(chart.clientWidth - W) > 2) frame(); }).
 // the round: the live rule as the scorer holds it (it can be newer than the ones baked in here)
 async function loadRound(fresh = false) {
   roundId = null;
+  boardCurves = [];
+  stale();
+  paintTools();
   let j;
   try { j = await api('/api/gt/challenge' + (fresh ? '?t=' + Date.now() : '')); }
   catch {}
@@ -501,7 +686,7 @@ async function loadRound(fresh = false) {
 
 // ---- the bounty -----------------------------------------------------------------------------------------
 // The public bounty record distinguishes missing funding from an unreadable balance.
-let roundId = null, bountyOn = false, bounty = null, me = null, held = null, pre = null, W8 = null;
+let bountyOn = false, me = null, held = null, pre = null, W8 = null, bounty = null;
 const CA = '5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump'; // $calm
 const W8short = (a) => (a && a.length > 10 ? `${a.slice(0, 3)}\u2026${a.slice(-2)}` : a || '');
 const kcalm = (n) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(n >= 1e7 ? 0 : 1))}m` : n >= 1e3 ? `${Number((n / 1e3).toFixed(n >= 1e4 ? 0 : 1))}k` : String(Math.round(n)));
@@ -550,11 +735,17 @@ async function loadBounty() {
   try {
     const b = readBounty(await api('/api/gt/bounty'));
     if (!b) return;
+    // Opening a shared link jumps to the editor. Keep it there if the bounty
+    // arrives later and pushes the chart down, unless the visitor moved on.
+    const editor = chart.closest('.ar-ed');
+    const top = editor.getBoundingClientRect().top;
+    const anchored = !bounty && parseCurve(location.hash) && Math.abs(top - parseFloat(getComputedStyle(editor).scrollMarginTop)) < 3;
     bounty = b; bountyOn = true;
     paintBounty();
     winnerList(b.winners);
     $('ar-wal').hidden = false;
     refreshRecords();
+    if (anchored) editor.scrollIntoView({ block: 'start', behavior: 'instant' });
   } catch { bx.hidden = true; }
 }
 // on connect: what the wallet holds, read from chain, so it knows before scoring whether it can enter
@@ -615,6 +806,7 @@ function bountyLine(r) {
   else p.append(by.trim());
   return p;
 }
+openLinkedCurve(true);
 loadRound().finally(() => { btn.disabled = false; });
 if (MOCK) {
   wBtn.textContent = 'try a practice wallet';

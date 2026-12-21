@@ -22,7 +22,7 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena" aria-current="page">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/stake">staking</a><a href="/arena" aria-current="page">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
@@ -35,7 +35,7 @@
   <section id="arena" class="ar" aria-labelledby="ar-h">
     <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>beat the ai</p>
     <h1 id="ar-h">the ai sets calm's fee.<br><em>think you can do better?</em></h1>
-    <p class="lead ar-lead">draw a fee curve and test it on the same trades as the ai. to qualify, beat the live rule by at least one basis point a day on trades the ai never trained on.</p>
+    <p class="lead ar-lead">draw your own fee curve or <a href="#ab-h">remix one from the board</a>. beat the live rule by at least one basis point a day on trades the ai never trained on to clear the bar.</p>
     <section class="glass ar-bounty" id="ar-bounty" aria-labelledby="bo-k" hidden>
       <div class="bo-l"><p class="bo-k" id="bo-k"><svg class="ar-cr" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11h14L13.6 3.2 10.2 6.6 8 1 5.8 6.6 2.4 3.2z"/></svg>the bounty</p><b class="bo-v" id="bo-v" aria-live="polite">opens soon</b><span class="bo-v-k" id="bo-v-k"></span></div>
       <p class="bo-rule" id="bo-rule"></p>
@@ -46,12 +46,31 @@
       <div class="glass ar-ed">
         <div class="ar-top">
           <p class="k">your fee curve</p>
-          <div class="ar-pre" id="ar-pre" role="group" aria-label="start from"></div>
+          <div class="rm-tools" role="group" aria-label="curve tools">
+            <button type="button" class="chip" id="ar-undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4-4 4 4 4M3 8h9a4 4 0 1 1 0 8H9"/></svg>undo</button>
+            <button type="button" class="chip" id="ar-redo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4m4-4H8a4 4 0 1 0 0 8h3"/></svg>redo</button>
+            <button type="button" class="chip" id="ar-copy" aria-describedby="ar-privacy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 12 4-4m-5 2-2 2a3 3 0 1 0 4 4l2-2m-2-8 2-2a3 3 0 1 1 4 4l-2 2"/></svg>copy curve link</button>
+          </div>
         </div>
-        <p class="ar-key" aria-hidden="true"><span class="you">your curve</span><span class="lv" id="ar-key-live">live v4</span><span class="cap">10% cap</span></p>
+        <div id="ar-share-status" class="rm-feedback" role="status"></div>
+        <div class="rm-starters">
+          <div class="ar-pre" id="ar-pre" role="group" aria-label="start from"></div>
+          <a href="#ab-h">remix from the board ↓</a>
+        </div>
+        <div class="rm-base" id="ar-source" hidden>
+          <div><b id="ar-source-name"></b><span id="ar-changes"></span></div>
+          <button type="button" id="ar-reset" class="chip" aria-label="reset to the original curve">reset</button>
+          <button type="button" id="ar-finish" class="chip" aria-label="stop comparing and keep your edits">done</button>
+        </div>
+        <p class="ar-key" aria-hidden="true"><span class="you">your curve</span><span class="rm-key" id="ar-key-source" hidden>original</span><span class="lv" id="ar-key-live">live v4</span><span class="cap">10% cap</span></p>
         <div class="ar-chart" id="ar-chart"></div>
         <div class="ar-pts" id="ar-pts"></div>
-        <p class="small ar-fine">left to right: how hard recent trades moved the pool. up: the fee a trade pays then. drag a point, or use the steppers. the faint line is the live rule. the curve never goes down as the market gets wilder, the program refuses anything over 10%, and the direction part (buying a dip pays less) stays the live rule's. presets read each rule at these four points, so a version's preset is close to it, not the same.</p>
+        <p class="small ar-fine" id="ar-privacy">links share only the four fees. score before sharing if you want to enter a new curve yourself.</p>
+        <details class="rm-help"><summary>how the curve works</summary>
+          <p>drag a point up to raise the fee for that level of market movement. use the buttons below the chart or the arrow keys for smaller changes. raising one point can push the next one up.</p>
+          <p>the fee can only rise or stay flat as movement increases. the cap is 10%. presets sample four points from each version. every new score uses the current round and the live rule’s other settings, including the discount for buying a dip.</p>
+          <p>sharing leaves out your name, wallet and signing rights. keep the original browser to sign an unsigned score before the round changes.</p>
+        </details>
       </div>
       <div class="glass ar-go">
         <p class="k">score it</p>
@@ -83,7 +102,7 @@
     </section>
     <section class="ar-board" aria-labelledby="ab-h">
       <h2 id="ab-h">the board</h2>
-      <p class="small">the best curves so far, by their held-out score.</p>
+      <p class="small">ranked by held-out score. choose remix to try a change and compare your score with the original in this round.</p>
       <div id="ar-board"><p class="ar-empty">reading the board…</p></div>
     </section>
   </section>
@@ -91,7 +110,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>

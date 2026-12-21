@@ -9,8 +9,8 @@ const CALM_DECIMALS = 6;
 const SOL_DECIMALS = 9;
 export const LOCK_TIERS = Object.freeze([
   Object.freeze({ days: 7, weightBps: 10_000, multiplier: '1×' }),
-  Object.freeze({ days: 30, weightBps: 15_000, multiplier: '1.5×' }),
-  Object.freeze({ days: 90, weightBps: 25_000, multiplier: '2.5×' }),
+  Object.freeze({ days: 14, weightBps: 15_000, multiplier: '1.5×' }),
+  Object.freeze({ days: 30, weightBps: 25_000, multiplier: '2.5×' }),
 ]);
 
 // The input never passes through a floating point conversion.

@@ -1,15 +1,25 @@
-// The stake panel (devnet preview): lock test $calm for 7, 30 or 90 days, see your share of the SOL
+// The stake panel (devnet preview): lock test $calm for 7, 14 or 30 days, see your share of the SOL
 // that anyone funds, claim it, unstake after the unlock. Reads /api/stake/summary (the program's own
 // accounts, decoded server-side); every transaction goes through stake-tx.mjs: built, checked against a
 // strict list, simulated, shown on a confirm step, and only then signed. No APR is shown: rewards are
 // only the SOL someone actually funded. ?mock serves made-up numbers and fakes the chain, and says so.
 import { $, el } from './ui.mjs';
 
-import { toUnits, decimal, tiersOf, stakeShare } from './stake-values.mjs';
+import { toUnits, decimal, tiersOf, stakeShare, faucetHelp } from './stake-values.mjs';
 export { toUnits };
 const MOCK = new URLSearchParams(location.search).has('mock');
-const TIERS = [{ tier: 0, days: 7, weight: 1 }, { tier: 1, days: 30, weight: 1.5 }, { tier: 2, days: 90, weight: 2.5 }];
+const TIERS = [{ tier: 0, days: 7, weight: 1 }, { tier: 1, days: 14, weight: 1.5 }, { tier: 2, days: 30, weight: 2.5 }];
 const FEE = 0.000005;
+const LOW_SOL = 0.001; // under this a lock's refundable rent and its fee may not fit
+const LABEL = 'devnet · test tokens only';
+const tag = () => el('span', 'sk-tag', LABEL);
+const titled = (node) => { const r = el('div', 'sk-kr'); r.append(node, tag()); return r; };
+const helpLink = (text = 'how to switch to devnet') => {
+  const a = el('a', '', text);
+  a.href = '#devnet-help';
+  a.addEventListener('click', () => { const d = document.getElementById('devnet-help'); if (d) d.open = true; });
+  return a;
+};
 
 const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}\u2026${a.slice(-4)}` : a || '');
 const n = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
@@ -45,7 +55,7 @@ export function mountStake(root) {
 
   // ---- the frame ----------------------------------------------------------------------------------
   const stats = el('div', 'sk-stats');
-  const note = el('p', 'sk-note', 'test tokens only. your share can change as people join or leave. rewards depend on new deposits.');
+  const note = el('p', 'sk-note', 'rewards are designed to be funded by $calm creator fees. nothing is paid until sol is deposited, and here every deposit is test sol added by hand.');
   const tools = el('div', 'sk-tools');
   const refresh = el('button', 'chip sk-refresh', 'refresh');
   refresh.type = 'button';
@@ -65,17 +75,31 @@ export function mountStake(root) {
   msg.setAttribute('aria-live', 'polite');
   const pos = el('div', 'sk-pos');
   const left = el('div', 'sk-l glass');
-  left.append(el('p', 'k', 'lock'), form);
+  left.append(titled(el('p', 'k', 'lock test $calm')), form);
   const right = el('div', 'sk-r glass');
-  right.append(el('p', 'k', 'your wallet'), wal, msg, conf);
+  right.append(titled(el('p', 'k', 'your wallet')), wal, msg, conf);
   const grid = el('div', 'sk-grid');
   grid.append(left, right);
   const posWrap = el('section', 'sk-poswrap');
-  posWrap.append(el('h2', 'sk-h2', 'your positions'), pos);
+  posWrap.append(titled(el('h2', 'sk-h2', 'your positions')), pos);
   root.append(stats, note, tools, warning, grid, posWrap);
   posWrap.insertBefore(overview, pos);
   refresh.addEventListener('click', () => { if (!busy) { cancelReview(); reload(); } });
   if (MOCK) root.prepend(el('p', 'sk-mock', 'test mode: the numbers on this page are made up and nothing is sent.'));
+
+  // ---- the five steps at the top: which are done, which is next -----------------------------------
+  function paintSteps() {
+    const list = me && sum?.wallet?.address === me.address ? sum.wallet.positions : [];
+    const ready = list.some((p) => n(p.claimableSol) > 0);
+    const now = !me ? 'connect' : list.length ? (ready ? 'claim' : 'share') : !bal ? null : bal.raw > 0n ? 'lock' : 'faucet';
+    const order = ['connect', 'faucet', 'lock', 'share', 'claim'];
+    for (const li of document.querySelectorAll('#sk-how [data-step]')) {
+      const i = order.indexOf(li.dataset.step), at = order.indexOf(now);
+      li.classList.toggle('now', i === at);
+      li.classList.toggle('done', at > i);
+      if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    }
+  }
 
   // ---- reads --------------------------------------------------------------------------------------
   function cancelReview() {
@@ -160,7 +184,7 @@ export function mountStake(root) {
     const funded = n(sum.fundedSol) ?? 0;
     stats.replaceChildren(
       stat('test $calm locked', fmt(n(sum.totalStaked), 0), `${fmt(n(sum.positions), 0)} position${+sum.positions === 1 ? '' : 's'}`),
-      stat('sol funded so far', solTxt(funded), funded > 0 ? `${solTxt(n(sum.claimedSol))} claimed` : 'nothing funded yet'),
+      stat('test sol funded so far', solTxt(funded), funded > 0 ? `${solTxt(n(sum.claimedSol))} claimed` : 'nothing funded yet'),
       stat('lock lengths', terms.map((t) => t.days).join(' · ') + ' days', terms.map((t) => t.weight + '×').join(' · ') + ' weight'),
     );
     paintForm(); paintWallet(); paintPositions();
@@ -171,7 +195,7 @@ export function mountStake(root) {
   amt.addEventListener('input', () => { cancelReview(); updatePreview(); });
   amt.setAttribute('aria-describedby', 'sk-amt-k');
   const preview = el('p', 'sk-prev');
-  const go = el('button', 'btn primary sk-go', 'review');
+  const go = el('button', 'btn primary sk-go', 'review test lock');
   go.type = 'button';
   function paintForm() {
     if (form.childElementCount) return updatePreview();
@@ -224,11 +248,14 @@ export function mountStake(root) {
   }
 
   function paintWallet() {
+    paintSteps();
     if (!me) {
-      const b = el('button', 'btn glass sk-connect', 'connect wallet');
+      const b = el('button', 'btn glass sk-connect', 'connect a devnet wallet');
       b.type = 'button';
       b.addEventListener('click', pick);
-      wal.replaceChildren(b, el('p', 'sk-fine', 'phantom or solflare, switched to devnet. each action is one transaction you review and sign.'));
+      const f = el('p', 'sk-fine', 'phantom or solflare, switched to devnet first. you review and sign each action. ');
+      f.append(helpLink());
+      wal.replaceChildren(b, f);
       return;
     }
     const off = el('button', 'chip sk-off', 'disconnect');
@@ -248,7 +275,7 @@ export function mountStake(root) {
     else b.append(el('span', '', stale ? 'waiting for balances' : 'reading balances…'));
     wal.replaceChildren(row, b);
     // the test faucet (devnet only): 10,000 test $calm and a little devnet sol, once a day per wallet
-    if (sum?.testMint && bal && (bal.raw < 1000000n || bal.sol < FEE)) {
+    if (sum?.testMint && bal && (bal.raw < 1000000n || bal.sol < LOW_SOL)) {
       const f = el('button', 'btn glass sk-faucet', 'get 10,000 test $calm');
       f.type = 'button';
       f.addEventListener('click', () => faucet(f));
@@ -263,7 +290,7 @@ export function mountStake(root) {
     try { m = await tx(); }
     catch { msg.textContent = 'could not load the wallet. refresh the page and try again.'; return; }
     const ws = m.signers();
-    if (!ws.length) { msg.textContent = 'no compatible wallet was found. switch to devnet and try connecting again.'; return; }
+    if (!ws.length) return noWallet();
     choosing = true;
     const list = el('div', 'sk-wlist');
     list.append(...ws.map((w) => {
@@ -275,7 +302,13 @@ export function mountStake(root) {
         if (busy) return;
         list.inert = true;
         try { me = await m.connect(w); }
-        catch { msg.textContent = 'the wallet did not connect. check your devnet account and try again.'; list.inert = false; return; }
+        catch (e) {
+          list.inert = false;
+          if (e?.code === 'wrong-network' || e?.code === 'no-account') msg.replaceChildren('this wallet is still on mainnet. switch it to devnet, then connect again. ', helpLink());
+          else if (e?.code === 'unsupported-wallet') msg.textContent = 'this wallet cannot sign here. try phantom or solflare.';
+          else msg.replaceChildren('the wallet did not connect. open it, unlock it, check it is on devnet and try again. ', helpLink());
+          return;
+        }
         choosing = false; stale = true; bal = null;
         msg.textContent = '';
         await reload();
@@ -289,19 +322,43 @@ export function mountStake(root) {
     wal.replaceChildren(list);
   }
 
+  // no wallet in this browser: a phone browser never has one, so open the page inside the wallet app
+  function noWallet() {
+    const row = el('div', 'sk-wlist');
+    const phone = matchMedia('(pointer: coarse)').matches;
+    const to = encodeURIComponent(location.origin + '/stake'), ref = encodeURIComponent(location.origin);
+    for (const [name, open, get] of [['phantom', 'https://phantom.app/ul/browse/', 'https://phantom.app/download'], ['solflare', 'https://solflare.com/ul/v1/browse/', 'https://solflare.com/download']]) {
+      const a = el('a', 'chip sk-get', phone ? 'open in ' + name : 'get ' + name + ' ↗');
+      a.href = phone ? open + to + '?ref=' + ref : get;
+      a.rel = 'noopener noreferrer';
+      if (!phone) a.target = '_blank';
+      row.append(a);
+    }
+    paintWallet();
+    wal.append(row);
+    msg.textContent = phone ? 'no wallet in this browser. open this page inside your wallet app, switch it to devnet and connect there.'
+      : 'no wallet found in this browser. add one, switch it to devnet, then refresh this page.';
+  }
+
   async function faucet(btn) {
     if (busy || !me) return;
     cancelReview(); goBusy(true);
     btn.disabled = true; btn.textContent = 'sending test tokens…';
     try {
-      const j = MOCK ? { ok: true } : await fetch('/api/stake/faucet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me.address }) }).then((r) => r.json());
-      if (!j?.ok) throw new Error(j?.error || 'the faucet is not answering. try again in a minute.');
-      msg.textContent = '10,000 test $calm and 0.01 devnet sol are on the way.';
-      if (MOCK) { bal = { raw: 10000000000n, sol: 0.01 }; return paintWallet(); }
+      const refusal = MOCK && new URLSearchParams(location.search).get('faucet');
+      const j = refusal ? { ok: false, error: refusal } : MOCK ? { ok: true } : await fetch('/api/stake/faucet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me.address }) }).then((r) => r.json()).catch(() => null);
+      if (!j?.ok) {
+        const help = faucetHelp(j?.error);
+        msg.replaceChildren(help);
+        if (help.includes('calculator')) { const a = el('a', '', 'open the calculator →'); a.href = '/lock-calculator'; msg.append(' ', a); }
+        return;
+      }
+      msg.textContent = '10,000 test $calm and 0.003 test sol are on the way.';
+      if (MOCK) { bal = { raw: 10000000000n, sol: 0.003 }; return paintWallet(); }
       const before = bal.raw;
       for (let i = 0; i < 8 && bal.raw <= before; i++) { await new Promise((r) => setTimeout(r, 1500)); await balances(); }
       if (bal.raw > before) msg.textContent = 'test tokens arrived. choose a lock to continue.';
-      else msg.textContent = 'waiting for test tokens. refresh to check your balance.';
+      else msg.textContent = 'sent, but devnet is slow. refresh in a moment to see your balance.';
       if (j.signature) msg.append(' ', txLink(j.signature));
     } catch (e) { msg.textContent = String(e.message).toLowerCase(); }
     finally { goBusy(false); paintWallet(); }
@@ -314,13 +371,14 @@ export function mountStake(root) {
   }
 
   function paintPositions() {
+    paintSteps();
     const w = sum?.wallet;
     posWrap.hidden = !me;
     overview.hidden = true;
     if (!me) { pos.replaceChildren(); overview.replaceChildren(); return; }
     const list = w?.address === me.address ? w.positions : [];
     if (!list.length) { pos.replaceChildren(el('p', 'sk-empty', stale ? 'waiting for your positions.' : 'no positions yet. lock some test $calm above.')); return; }
-    overview.replaceChildren(stat('your locked $calm', asAmount(w.staked)), stat('your share', pct(w.share)), stat('ready to claim', solTxt(n(w.claimableSol))));
+    overview.replaceChildren(stat('your locked test $calm', asAmount(w.staked)), stat('your share', pct(w.share)), stat('ready to claim', solTxt(n(w.claimableSol))));
     overview.hidden = false;
     const ol = el('ol', 'sk-list');
     const hd = el('li', 'sk-li hd');
@@ -330,13 +388,13 @@ export function mountStake(root) {
       const li = el('li', `sk-li${p.unlocked ? ' sk-unl' : ''}`);
       li.dataset.position = p.id;
       const acts = el('span', 'sk-acts');
-      const c = el('button', 'chip sk-claim', 'claim');
+      const c = el('button', 'chip sk-claim', 'claim test sol');
       c.type = 'button';
       c.disabled = !(n(p.claimableSol) > 0) || busy || reading || stale || !!pending;
       c.addEventListener('click', () => review({ kind: 'claim', p }));
       acts.append(c);
       if (p.unlocked) {
-        const u = el('button', 'chip sk-unstake', 'unstake');
+        const u = el('button', 'chip sk-unstake', 'unstake test $calm');
         u.type = 'button';
         u.disabled = busy || reading || stale || !!pending;
         u.addEventListener('click', () => review({ kind: 'unstake', p }));
@@ -355,7 +413,7 @@ export function mountStake(root) {
       ol.append(li);
     }
     pos.replaceChildren(ol);
-    pos.append(el('p', 'sk-fine', 'you can claim rewards during the lock. unstaking after the unlock also collects any remaining rewards.'));
+    pos.append(el('p', 'sk-fine', 'claim lights up once a new sol deposit reaches your lock. claiming never ends the lock. each position keeps the length and weight it was opened with.'));
   }
 
   // ---- review, then sign --------------------------------------------------------------------------
@@ -406,7 +464,7 @@ export function mountStake(root) {
   function showConfirm(act) {
     const ul = el('ul', 'sk-what');
     for (const t of words(act)) ul.append(el('li', '', t));
-    const sign = el('button', 'btn primary sk-sign', 'sign in your wallet');
+    const sign = el('button', 'btn primary sk-sign', 'sign on devnet');
     sign.type = 'button';
     const back = el('button', 'chip sk-back', 'back');
     back.type = 'button';
@@ -414,16 +472,19 @@ export function mountStake(root) {
     sign.addEventListener('click', () => send(sign, back));
     const btns = el('div', 'sk-btns');
     btns.append(back, sign);
-    conf.replaceChildren(el('p', 'k', 'you are about to'), ul, el('p', 'sk-sim', `simulated on devnet: it works${pending.units ? `, ${pending.units.toLocaleString('en-US')} compute units` : ''}. your wallet shows the same transaction next.`), btns);
+    const caution = el('p', 'sk-fine', 'if the wallet warns you or shows an error, it is probably on mainnet. reject it, switch to devnet and try again. ');
+    caution.append(helpLink());
+    conf.replaceChildren(titled(el('p', 'k', 'you are about to')), ul, el('p', 'sk-sim', `simulated on devnet: it works${pending.units ? `, ${pending.units.toLocaleString('en-US')} compute units` : ''}. your wallet shows the same transaction next.`), caution, btns);
     conf.hidden = false;
-    sign.focus();
+    sign.focus({ preventScroll: true });
+    conf.scrollIntoView({ block: 'nearest' });
   }
   async function send(sign, back) {
     if (busy || !pending || !eligible()) return;
     const request = pending, owner = me;
     goBusy(true); sign.disabled = true; back.disabled = true;
     sign.textContent = 'checking current terms…';
-    let sent = null;
+    let sent = null, asked = false;
     try {
       await summary();
       if (pending !== request || request.terms !== termKey(terms) || Date.now() - request.at > 60000 || owner !== me) {
@@ -435,7 +496,7 @@ export function mountStake(root) {
           throw new Error('the position changed. review the latest reward before signing.');
         }
       }
-      sign.textContent = 'waiting for your wallet…';
+      sign.textContent = 'waiting for your wallet…'; asked = true;
       const sig = MOCK ? await new Promise((r) => setTimeout(() => r(null), 450))
         : await (await tx()).signAndSend(owner, request, request.rec, (id) => {
           sent = id; sign.textContent = 'sent. confirming…';
@@ -450,7 +511,12 @@ export function mountStake(root) {
       await reload();
     } catch (e) {
       if (sent) msg.replaceChildren('sent. check the result before trying again. ', txLink(sent));
-      else msg.textContent = String((await tx().then((m) => m.friendly(e)).catch(() => e)).message);
+      else {
+        const f = await tx().then((m) => m.friendly(e)).catch(() => e);
+        // a wallet on mainnet often fails with its own unhelpful words, so name the likely cause
+        if (asked && ['other', 'wrong-network', 'not-signed'].includes(f.code)) msg.replaceChildren('that did not go through. your wallet may still be on mainnet: switch it to devnet, refresh and try again. ', helpLink());
+        else msg.textContent = String(f.message);
+      }
       cancelReview();
     } finally { goBusy(false); }
   }
@@ -459,6 +525,8 @@ export function mountStake(root) {
     positions: /empty/.test(location.search) ? [] : [
       { id: '1', amountRaw: '12000000000', tier: 1, offset: 10, due: 42100000n },
       { id: '2', amountRaw: '3000000000', tier: 0, offset: -4, due: 9300000n },
+      // opened before the terms changed: it keeps its own 90 days, weight and unlock date
+      { id: '3', amountRaw: '4000000000', tier: 2, offset: 88, due: 0n, own: { days: 90, weight: 2.5, weightBps: 25000 } },
     ].map((p) => ({ ...p, unlock: new Date(Date.now() + p.offset * 86400000).toISOString(), unlocked: p.offset < 0,
       due: /unfunded/.test(location.search) ? 0n : p.due })),
     claimed: /unfunded/.test(location.search) ? 0n : 1120000000n,
@@ -466,7 +534,7 @@ export function mountStake(root) {
       const funded = /unfunded/.test(location.search) ? 0n : 3500000000n;
       let staked = 0n, weighted = 0n, due = 0n;
       for (const p of this.positions) {
-        const term = terms[p.tier], amount = BigInt(p.amountRaw);
+        const term = p.own || terms[p.tier], amount = BigInt(p.amountRaw);
         const w = amount * BigInt(term.weightBps) / 10000n;
         staked += amount; weighted += w; due += p.due;
         Object.assign(p, { days: term.days, weight: term.weight, amount: decimal(amount, 6, false),

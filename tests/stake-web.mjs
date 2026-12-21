@@ -1,4 +1,4 @@
-// /stake, the devnet staking preview: the page stays unlinked and says what it is, and the transaction
+// /stake, the public devnet staking preview: the page is linked and says what it is, and the transaction
 // half signs only what it built (compute limit + calm-stake's stake, claim or unstake, + an idempotent
 // account create on unstake), on devnet, with no APR claim anywhere. Run: node tests/stake-web.mjs
 import { readFileSync, readdirSync } from 'node:fs';
@@ -13,16 +13,29 @@ const strip = (s) => s.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')
 
 // the page
 const html = readFileSync(join(WEB, 'stake.html'), 'utf8');
-check(/<meta name="robots" content="noindex, nofollow">/.test(html), 'stake.html: noindex');
-check(/<span class="sk-badge">devnet preview<\/span>/.test(html), 'stake.html: labelled "devnet preview"');
+check(!/name="robots"/.test(html), 'stake.html: public, so no noindex');
+check(/<span class="sk-badge">devnet preview · test tokens only<\/span>/.test(html), 'stake.html: labelled "devnet preview · test tokens only"');
 check(html.includes('id="stake-app"') && html.includes('/assets/page.js'), 'stake.html: mounts the panel through page.js');
-check(!/aria-current/.test(html.split('<footer')[0]), 'stake.html: no nav item claims it');
+check(html.includes('<a href="/stake" aria-current="page">staking</a>'), 'stake.html: marked in the nav');
 const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<code[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ');
 check(visible === visible.toLowerCase(), 'stake.html: static copy is lowercase');
 check(!/\b(apr|apy)\b(?! here)/i.test(visible), 'stake.html: no apr claim');
 for (const f of readdirSync(WEB).filter((f) => f.endsWith('.html') && f !== 'stake.html')) {
-  check(!/href="\/stake[?"#]/.test(readFileSync(join(WEB, f), 'utf8')), `${f}: does not link /stake before the owner reviews it`);
+  check(/href="\/stake"/.test(readFileSync(join(WEB, f), 'utf8')), `${f}: links /stake`);
 }
+const idx = readFileSync(join(WEB, 'index.html'), 'utf8'), calc = readFileSync(join(WEB, 'lock-calculator.html'), 'utf8');
+for (const [name, s] of [['index.html', idx], ['lock-calculator.html', calc]]) {
+  const card = s.match(/<(div|p) [^>]*data-stake-preview[\s\S]*?<\/\1>/)?.[0] || '';
+  check(card.includes('href="/stake"') && card.includes('devnet preview · test tokens only'), `${name}: the way in says devnet, test tokens only`);
+}
+check(html.includes('href="/lock-calculator"'), 'stake.html: links the calculator');
+// the owner's wording on funding (2026-12-21): the design, never a claim that fees are flowing
+for (const [name, s] of [['stake.html', visible], ['index.html', idx], ['lock-calculator.html', calc]]) {
+  check(s.includes('designed to be funded by $calm creator fees') && s.includes('nothing is paid until sol is deposited'), `${name}: how rewards are meant to be funded`);
+}
+check(visible.includes("that isn't switched on"), 'stake.html: creator fees are not flowing today');
+check(/7, 14 or 30 days/.test(visible) && !/90/.test(visible), 'stake.html: 7, 14 or 30 days');
+check(['connect', 'faucet', 'lock', 'share', 'claim'].every((s) => html.includes(`data-step="${s}"`)) && html.includes('id="devnet-help"'), 'stake.html: the five steps and the devnet help');
 
 // the loader and the panel
 check(/getElementById\('stake-app'\)\) import\('\.\/stake\.mjs'\)/.test(readFileSync(join(ROOT, 'web-src', 'page.mjs'), 'utf8')), 'page.mjs: loads the panel only where it is mounted');
@@ -31,6 +44,13 @@ check(!/\d+(\.\d+)?\s*%\s*(apr|apy)|(apr|apy)\s*[:=]?\s*\d/i.test(panel), 'stake
 check(panel.includes('/api/stake/summary?') && panel.includes("cluster: 'devnet'"), 'stake.mjs: reads the devnet summary');
 check(/showConfirm\(act\)/.test(panel) && /prepare\(act, rec\)/.test(panel), 'stake.mjs: simulate (prepare), then a confirm step, before any signature');
 check(!/fundIx|\bfund\(/.test(panel), 'stake.mjs: no funding from the page');
+check(panel.includes("LABEL = 'devnet · test tokens only'") && (panel.match(/titled\(/g) || []).length >= 4, 'stake.mjs: the lock, wallet, review and positions panels each carry the test label');
+check(['review test lock', 'sign on devnet', 'claim test sol', 'unstake test $calm', 'connect a devnet wallet', 'get 10,000 test $calm'].every((t) => panel.includes(t)), 'stake.mjs: every button says test or devnet');
+check(/p\.days \+ ' days/.test(panel) && /p\.weight/.test(panel) && /day\(p\.unlock\)/.test(panel), 'stake.mjs: a position shows its own length, weight and unlock');
+const { faucetHelp } = await import(pathToFileURL(join(ROOT, 'web-src', 'stake-values.mjs')).href);
+for (const [api, says] of [['this wallet already used the faucet today.', /24 hours/], ['the faucet is done for today. try tomorrow.', /tomorrow/], ['the faucet is out of devnet sol for now.', /empty/], ['the faucet is not set up.', /empty/], ['slow down: three tries per ten minutes.', /ten minutes/], [undefined, /try again/]]) {
+  check(says.test(faucetHelp(api)), `faucet: "${api}" in plain words`);
+}
 
 // the transaction half
 const txs = strip(readFileSync(join(ROOT, 'web-src', 'stake-tx.mjs'), 'utf8'));

@@ -2,8 +2,8 @@
 
 calm-stake: lock $calm for 7, 14 or 30 days and share SOL rewards. It is a separate Anchor 1.2.2 workspace, unrelated to the AMM program.
 
-**Devnet preview only. Not audited. It has [known issues](../docs/STAKING.md#known-issues).** This source is ahead
-of the devnet program; [the differences and both hashes](../docs/STAKING.md) are listed.
+**Devnet preview only. Not audited. It has [known issues](../docs/STAKING.md#known-issues).** A build of this source is
+byte-for-byte the devnet program; see [DEVNET.md](DEVNET.md).
 
 | Path | What it is |
 |---|---|

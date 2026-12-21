@@ -14,17 +14,9 @@ Anchor program and shares no code or accounts with the AMM.
 | Client | `client/stake.mjs` |
 | Page | `/stake`, from `web-src/stake.mjs` and `web-src/stake-tx.mjs` |
 
-**This source is ahead of the program on devnet.** Neither change below has been deployed:
-
-- Only the program's upgrade authority can call `initialize`.
-- `set_tiers` refuses terms longer than 30 days. The devnet program still accepts up to 3,650 from its admin.
-
-| | Bytes | SHA-256 of the file |
-|---|---|---|
-| This source | 167,624 | `5aaa55a867e9ac7e39e0e3cd6a70c363c9387b9e9215d30953a627b664c5f2a4` |
-| On devnet, built from commit `dc2ee39` | 165,808 | `06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb` |
-
-[stake/DEVNET.md](../stake/DEVNET.md) has the upgrade transaction and the devnet test record.
+**A build of this source is byte-for-byte the program on devnet.** It was deployed in the
+[upgrade at slot 535632273](https://explorer.solana.com/tx/34i8iEZ9Kqav2pKG1KmUYnGragymrH49Qn1qLNHb6uSHfjZZLmt97SznwVoGYxSAULQz5XFiLhp95H5X9rYm5tuK?cluster=devnet) on 2026-12-21. The executable is 167,624 bytes, SHA-256
+`5aaa55a867e9ac7e39e0e3cd6a70c363c9387b9e9215d30953a627b664c5f2a4`. [stake/DEVNET.md](../stake/DEVNET.md) has the upgrade transactions and the devnet test record.
 
 ## Design
 
@@ -125,8 +117,7 @@ claims and unstakes, and check that payouts never exceed funding and that everyo
 
 ### Fixed on 2026-12-21
 
-Our own review found these before any mainnet deployment. The first three fixes are on devnet. The last is in this source
-only.
+Our own review found these before any mainnet deployment. All four fixes are in this source and on devnet.
 
 | Issue | Cause | Fix | Test |
 |---|---|---|---|
@@ -148,6 +139,6 @@ Unchecked items are still to do:
 - [x] Publish the fixed source.
 - [ ] Get an external review.
 - [ ] Decide who holds the upgrade authority, and say so publicly. Making the program immutable is the strongest option.
-- [ ] Deploy this source to devnet and repeat the checks there.
+- [x] Deploy this source to devnet. Existing positions kept their terms.
 - [ ] Initialize immediately after the final deployment step, and check the config.
 - [ ] Change the page from the devnet test coin and network, and test with real wallets.

@@ -11,11 +11,12 @@ if [ "$(solana-keygen pubkey "$K/stake-program.devnet.json")" != stSvVGfcvSqhoxU
   echo "wrong devnet staking program" >&2
   exit 1
 fi
-# The original executable cannot interpret positions opened after the checkpoint upgrade.
-if [ "$(sha256sum "$HOME/calm-stake-deploy/calm_stake.so" | cut -d' ' -f1)" = 0fd65f8261dcdb394d43a255e78b29a7a612b4f0b5d4f77f65a595b15660a9fd ]; then
-  echo "refusing to restore the incompatible v1 binary" >&2
-  exit 1
-fi
+# v1 cannot interpret checkpoint positions. The second build lacks the term cap.
+case "$(sha256sum "$HOME/calm-stake-deploy/calm_stake.so" | cut -d' ' -f1)" in
+  0fd65f8261dcdb394d43a255e78b29a7a612b4f0b5d4f77f65a595b15660a9fd|06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb)
+    echo "refusing to restore an obsolete staking binary" >&2
+    exit 1 ;;
+esac
 solana program deploy -u "$RPC" --keypair $K/stake-deployer.devnet.json --upgrade-authority $K/stake-deployer.devnet.json \
   --program-id $K/stake-program.devnet.json $HOME/calm-stake-deploy/calm_stake.so --with-compute-unit-price 1000 2>&1 | sed -E 's#https?://[^ "]*#<url>#g'
 solana program show -u "$RPC" stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr 2>&1 | sed -E 's#https?://[^ "]*#<url>#g'

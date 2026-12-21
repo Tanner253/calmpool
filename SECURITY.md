@@ -180,7 +180,7 @@ They remain open, because fixing them needs breaking upgrades of the Solana pack
 | Off-chain gates are not enforced by the chain | AMM fee rules | By design; the program cannot change |
 | The timelock is short, about 8 minutes | AMM fee rules | Fixed for good in the mainnet pool |
 
-Four calm-stake issues found by our own review were fixed in the source on 2026-12-21; the fix to `initialize` is not on devnet yet. Details, with the tests:
+Four calm-stake issues found by our own review were fixed on 2026-12-21, in this source and on devnet. Details, with the tests:
 [docs/STAKING.md](docs/STAKING.md#known-issues).
 
 ## Not verified

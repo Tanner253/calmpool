@@ -206,12 +206,9 @@ bash stake/build.sh test
 ```
 
 **Maintainer check, 2026-12-21: 11 tests passed, 2 ignored** (they need the previous binary). The build was 167,624 bytes with
-SHA-256 `5aaa55a867e9ac7e39e0e3cd6a70c363c9387b9e9215d30953a627b664c5f2a4`.
-
-This source is ahead of devnet. To reproduce the devnet program, check out commit `dc2ee39` and build that: it gives 165,808 bytes
-with SHA-256 `06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb`, which was byte-for-byte identical to the program on devnet. There are
-two hashes for that program. `build.sh` hashes the whole file. `program-hash.mjs` drops trailing zero bytes first and prints
-`5742035deffaf3b61370ed623de113f50246c46c3b6ff659beb66b35010ebd19`. See also [stake/DEVNET.md](../stake/DEVNET.md) and
+SHA-256 `5aaa55a867e9ac7e39e0e3cd6a70c363c9387b9e9215d30953a627b664c5f2a4`, and it was byte-for-byte identical to the program on devnet
+after the upgrade at slot 535632273. There are two hashes for a program. `build.sh` hashes the whole file. `program-hash.mjs` drops trailing zero bytes first and prints a different value
+for the same program. See also [stake/DEVNET.md](../stake/DEVNET.md) and
 [STAKING.md](STAKING.md).
 
 ## What these steps do not show

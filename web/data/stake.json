@@ -1,5 +1,8 @@
 {
   "devnet": {
+    "upgradeTx": "5WUwWEPFBxQ5J6wu8tP1ctj9sbNJR4q63nNSn4wZiVnZ73LmDe6mKGyS8HBv39zVuWmkGSpr9kvc2gYEFFqi7Yp5",
+    "programSha256": "06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb",
+    "upgradeSlot": 535611935,
     "programId": "stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr",
     "config": "GtBNErvz5XmAg4XFxKrq5L36tPrvP9qrrMQzcwAAqV4k",
     "vault": "3BPvjfbQkFSkPHxgwSY8LBoWqDQd7Uc2Fzxum1NumNn3",

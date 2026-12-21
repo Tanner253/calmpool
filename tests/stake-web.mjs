@@ -47,12 +47,60 @@ const owner = kp.publicKey.toBase58();
 const rec = { program: 'stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr', mint: Keypair.generate().publicKey.toBase58(), tokenProgram: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb' };
 const build = (act) => { const t = new Transaction(); t.add(...M.instructions(act, rec)); t.feePayer = kp.publicKey; t.recentBlockhash = Keypair.generate().publicKey.toBase58(); return t; };
 const refuses = (f) => { try { f(); return false; } catch (e) { return /^Refused/.test(e.message); } };
+const rejects = async (f, code) => { try { await f(); return false; } catch (e) { return e.code === code; } };
+// Wallet Standard operates on serialized wire messages. Testing only the
+// instruction list before serialization misses merged account privileges.
+const account = { address: owner, publicKey: kp.publicKey.toBytes(), chains: [M.CHAIN] };
+const other = { address: Keypair.generate().publicKey.toBase58(), chains: ['solana:mainnet'] };
+const fixture = (accounts, chains = [M.CHAIN]) => ({
+  name: 'local test', chains, accounts,
+  features: {
+    'standard:connect': { connect: async () => ({ accounts }) },
+    'solana:signTransaction': { signTransaction: async (req) => {
+      check(req.account === account && req.chain === M.CHAIN, 'wallet receives the matching devnet account');
+      const tx = Transaction.from(req.transaction);
+      tx.sign(kp);
+      return [{ signedTransaction: tx.serialize() }];
+    } },
+  },
+});
+const wallet = await M.connect(fixture([other, account]));
+check(wallet.address === owner, 'connect selects the devnet account even if it is second');
+check(await rejects(() => M.connect(fixture([other])), 'wrong-network'), 'connect refuses a mainnet account from a multi-network wallet');
+check(await rejects(() => M.connect(fixture([account], ['solana:mainnet'])), 'wrong-network'), 'connect refuses a mainnet-only wallet');
+check(await rejects(() => M.connect(fixture([{ address: owner }])), 'wrong-network'), 'connect requires explicit devnet support');
+check(await rejects(() => M.connect(fixture([])), 'no-account'), 'connect requires an account');
+check(await rejects(() => M.connect(null), 'unsupported-wallet'), 'connect requires a wallet');
+check(await rejects(() => M.connect(fixture([{ ...account, address: other.address }])), 'invalid-address'), 'connect refuses mismatched public key and address');
 for (const act of [{ kind: 'stake', owner, amount: 1_000_000n, tier: 2, id: 9n }, { kind: 'claim', owner, id: 9n }, { kind: 'unstake', owner, id: 9n }]) {
   check(M.check(build(act), act, rec) === true, `strict list: a clean ${act.kind} passes`);
+  const tx = build(act), message = tx.serializeMessage(), signed = await wallet.sign(tx);
+  check(signed.verifySignatures() && signed.serializeMessage().equals(message) && M.check(signed, act, rec), `wallet round trip: ${act.kind} retains the reviewed message`);
   check(refuses(() => { const t = build(act); t.add(SystemProgram.transfer({ fromPubkey: kp.publicKey, toPubkey: Keypair.generate().publicKey, lamports: 1 })); M.check(t, act, rec); }), `strict list: ${act.kind} plus a transfer is refused`);
   check(refuses(() => { const t = build(act); t.feePayer = Keypair.generate().publicKey; M.check(t, act, rec); }), `strict list: ${act.kind} with another fee payer is refused`);
 }
 const st = { kind: 'stake', owner, amount: 1_000_000n, tier: 2, id: 9n };
+check(M.stakeAccount(owner, rec) === M.instructions(st, rec)[1].keys[4].pubkey.toBase58(), 'available balance looks up exactly the token account the program will debit');
+check(await rejects(() => M.stakeAccount(new Uint8Array(1), rec), 'invalid-address'), 'reject a truncated wallet key');
+for (const field of ['amount', 'id']) {
+  for (const invalid of [-1n, 2n ** 64n, Number.MAX_SAFE_INTEGER + 1, 1.5, null, undefined, '', '1.5', true]) {
+    check(await rejects(() => M.instructions({ ...st, [field]: invalid }, rec), 'invalid-integer'), `reject invalid ${field} (${String(invalid)})`);
+  }
+}
+const max = 2n ** 64n - 1n;
+const encoded = M.instructions({ ...st, amount: String(max), id: max }, rec)[1].data;
+check(encoded.readBigUInt64LE(8) === max && encoded.readBigUInt64LE(17) === max, 'u64 maximum encodes without truncation');
+check(await rejects(() => M.instructions({ ...st, amount: 0n }, rec), 'program-6000'), 'reject zero stake');
+check(await rejects(() => M.instructions({ ...st, owner: '' }, rec), 'invalid-address'), 'refuse malformed owner');
+check(await rejects(() => M.instructions(st, { ...rec, cluster: 'mainnet' }), 'wrong-network'), 'refuse a mainnet deployment record');
+check(refuses(() => M.instructions(null, rec)) && refuses(() => M.instructions({ ...st, kind: 'other' }, rec)), 'refuse missing or unknown action');
+const pending = { tx: build(st), act: st, latest: {} };
+pending.message = pending.tx.serializeMessage();
+let prompts = 0;
+const countWallet = { address: other.address, sign: async () => { prompts++; } };
+check(await rejects(() => M.signAndSend(countWallet, pending, rec), 'wallet-changed') && !prompts, 'reject a different wallet before signature');
+pending.tx.recentBlockhash = Keypair.generate().publicKey.toBase58();
+check(await rejects(() => M.signAndSend({ ...countWallet, address: owner }, pending, rec), 'review-required') && !prompts, 'reject a changed message before signature');
 check(refuses(() => M.check(build({ ...st, amount: 9_000_000n }), st, rec)), 'strict list: a changed amount is refused');
 check(refuses(() => M.check(build({ ...st, tier: 0 }), st, rec)), 'strict list: a changed lock length is refused');
 check(refuses(() => M.instructions(st, { ...rec, program: Keypair.generate().publicKey.toBase58() })), 'strict list: another program is refused');

@@ -73,6 +73,41 @@ eq(S.claimable(c, da).toString(), '1000000000', 'alice claims 1 SOL of 3.5');
 eq(S.claimable(c, S.decodePosition(pb)).toString(), '2500000000', 'bob claims 2.5 SOL');
 ok(Math.abs(S.shareOf(c, da) - 1000 / 3500) < 1e-6, 'share');
 
+// The high bit at offset 91 distinguishes accumulator checkpoints from v1 debts.
+eq([da.rewardModel, da.rewardEntry], ['legacy', null], 'an untagged zero is a legacy account');
+ok(S.ENTRY_TAG === 1n << 127n, 'entry marker is the high bit');
+ok(((1n << 64n) - 1n) * S.PRECISION < S.ENTRY_TAG, 'all entry accumulators fit below the high bit');
+{
+  const make = (amount, debt, claimed = 0n) => S.decodePosition(positionBuf({
+    owner: alice, id: 12, amount, tier: 0, w: 10000, start: T0, days: 7, debt, claimed,
+  }));
+  const initial = 1_000_000_000n * S.PRECISION / (3n * ONE);
+  const later = 600_000_000n * S.PRECISION / (7n * ONE);
+  const pool = { accRewardPerShare: initial + later, fundedTotal: 1_600_000_000n, claimedTotal: 0n };
+  const first = make(3n * ONE, S.ENTRY_TAG);
+  const next = make(2n * ONE, S.ENTRY_TAG | initial);
+  const old = make(2n * ONE, 2n * ONE * initial / S.PRECISION);
+  ok(first.rewardModel === 'checkpoint' && first.rewardEntry === 0n, 'tagged zero locks at genesis');
+  ok(next.rewardEntry === initial && next.rewardDebt === (S.ENTRY_TAG | initial), 'decode the checkpoint without losing its raw bytes');
+  ok(S.claimable({ ...pool, accRewardPerShare: initial }, next) === 0n, 'no retroactive earnings');
+  ok(S.claimable(pool, first) === 1_257_142_857n, 'earliest position gets both deposits');
+  ok(S.claimable(pool, next) === 171_428_571n, 'late positions share only the second deposit');
+  ok(S.claimable(pool, first) + 2n * S.claimable(pool, next) === pool.fundedTotal - 1n, 'total claims leave one lamport rounding dust');
+  const claimed = make(3n * ONE, S.ENTRY_TAG, 999_999_999n);
+  ok(S.claimable(pool, claimed) === 257_142_858n, 'an earlier claim preserves a fractional balance');
+  ok(S.claimable(pool, make(3n * ONE, S.ENTRY_TAG, 1_257_142_857n)) === 0n, 'repeat claim is zero');
+  ok(S.earnedDue(pool, old) === 171_428_572n, 'legacy accounts retain whole-lamport debt math');
+  const last = { ...pool, claimedTotal: 1_428_571_429n };
+  ok(S.claimable(last, old) === 171_428_571n, 'legacy amount payable is bounded by recorded funds');
+  ok(S.claimable(last, first) === 171_428_571n, 'mixed pool shortfall also caps checkpoint payouts');
+  ok(S.claimable({ ...pool, claimedTotal: pool.fundedTotal }, old) === 0n, 'no payout after all funds claimed');
+  ok(S.claimable({ ...pool, accRewardPerShare: 0n }, next) === 0n, 'a stale snapshot cannot report negative SOL');
+  const high = 1_000_000_000n * S.PRECISION;
+  const large = make(1_000_000n * ONE, S.ENTRY_TAG | high);
+  ok(S.claimable({ ...pool, accRewardPerShare: high + 999_999n }, large) === 0n, 'very large pre-entry history excluded');
+  ok(S.claimable({ ...pool, accRewardPerShare: high + 1_000_000n }, large) === 1n, 'first lamport after a large entry checkpoint');
+}
+
 // 3. instruction builders against the Accounts structs
 function accounts(struct) {
   const body = LIB.match(new RegExp(`pub struct ${struct}<'info> \\{([\\s\\S]*?)\\n\\}`))[1];
@@ -110,7 +145,7 @@ for (const [struct, ix] of Object.entries(built)) {
 }
 eq(Buffer.from(built.Stake.data).toString('hex'), S.DISCRIMINATORS.stake + '0500000000000000' + '01' + '0700000000000000', 'stake data: amount, tier, id');
 eq(Buffer.from(built.Fund.data).toString('hex'), S.DISCRIMINATORS.fund + '0100000000000000', 'fund data');
-const vaultLine = LIB.match(/require_keys_eq!\(ctx\.accounts\.vault\.key\(\), ata/);
+const vaultLine = LIB.includes('require!(ctx.accounts.vault.key() == ata, StakeError::BadTokenAccount);');
 ok(vaultLine, 'lib.rs: initialize requires the ATA vault');
 
 // 4. the handler on a stubbed RPC

@@ -5,36 +5,57 @@
 // only the SOL someone actually funded. ?mock serves made-up numbers and fakes the chain, and says so.
 import { $, el } from './ui.mjs';
 
+import { toUnits, decimal, tiersOf, stakeShare } from './stake-values.mjs';
+export { toUnits };
 const MOCK = new URLSearchParams(location.search).has('mock');
 const TIERS = [{ tier: 0, days: 7, weight: 1 }, { tier: 1, days: 30, weight: 1.5 }, { tier: 2, days: 90, weight: 2.5 }];
-const RENT = 0.0017; // a position account's rent (116 bytes), returned when it closes at unstake
 const FEE = 0.000005;
 
 const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}\u2026${a.slice(-4)}` : a || '');
 const n = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 const fmt = (v, d = 2) => (v === null ? '\u00b7' : v >= 1e6 ? `${Number((v / 1e6).toFixed(2))}m` : v.toLocaleString('en-US', { maximumFractionDigits: d }));
-const solTxt = (v) => (v === null ? '\u00b7' : v === 0 ? '0 sol' : v < 0.0001 ? '< 0.0001 sol' : `${Number(v.toFixed(v < 1 ? 4 : 3))} sol`);
+const solTxt = (v) => v == null ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 9 }) + ' sol';
 const pct = (f) => (f === null ? '\u00b7' : f >= 0.1 ? `${(f * 100).toFixed(1)}%` : f >= 0.001 ? `${(f * 100).toFixed(2)}%` : f > 0 ? 'under 0.1%' : '0%');
 const day = (iso) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).toLowerCase();
 const explorer = (sig) => `https://solscan.io/tx/${sig}?cluster=devnet`;
 
-/** "1,234.5" → base units, exactly (no float), or null. */
-export function toUnits(s, decimals) {
-  const t = String(s ?? '').trim().replaceAll(',', '');
-  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(t)) return null;
-  const [w, f = ''] = t.split('.');
-  if (f.length > decimals) return null;
-  const u = BigInt((w || '0') + f.padEnd(decimals, '0'));
-  return u > 0n ? u : null;
-}
-
+const asAmount = (v) => {
+  const [integer, fraction] = String(v).split('.');
+  return BigInt(integer).toLocaleString('en-US') + (fraction ? '.' + fraction : '');
+};
+const accountLink = (name, address) => {
+  const link = el('a', 'sk-link', name + ' ↗');
+  link.href = 'https://explorer.solana.com/address/' + address + '?cluster=devnet';
+  link.title = address; link.target = '_blank'; link.rel = 'noopener noreferrer';
+  return link;
+};
 export function mountStake(root) {
   let sum = null, me = null, TX = null, bal = null, pending = null, tier = 1, busy = false;
+  let terms = tiersOf(TIERS), seq = 0, reading = false, stale = true, choosing = false, retry = false;
+  const termKey = (list) => JSON.stringify(list.map((t) => [t.days, t.weightBps]));
+  const eligible = () => me && sum?.deployed && sum.wallet?.address === me.address && !stale;
+  const goBusy = (v) => {
+    busy = v;
+    form.inert = wal.inert = pos.inert = v;
+    refresh.disabled = v || reading;
+    updatePreview();
+    paintPositions();
+  };
   const tx = async () => (TX ||= await import('./stake-tx.mjs'));
 
   // ---- the frame ----------------------------------------------------------------------------------
   const stats = el('div', 'sk-stats');
-  const note = el('p', 'sk-note', 'no apr here: the only rewards are the sol someone actually sends to the pool, split at once by weighted stake.');
+  const note = el('p', 'sk-note', 'test tokens only. your share can change as people join or leave. rewards depend on new deposits.');
+  const tools = el('div', 'sk-tools');
+  const refresh = el('button', 'chip sk-refresh', 'refresh');
+  refresh.type = 'button';
+  const stamp = el('span', 'sk-stamp', 'reading devnet…');
+  const links = el('div', 'sk-links');
+  const warning = el('p', 'sk-warning');
+  warning.setAttribute('role', 'status');
+  tools.append(refresh, stamp, links);
+  const overview = el('div', 'sk-overview');
+  overview.hidden = true;
   const wal = el('div', 'sk-wal');
   const form = el('div', 'sk-form');
   const conf = el('div', 'sk-conf glass');
@@ -51,31 +72,80 @@ export function mountStake(root) {
   grid.append(left, right);
   const posWrap = el('section', 'sk-poswrap');
   posWrap.append(el('h2', 'sk-h2', 'your positions'), pos);
-  root.append(stats, note, grid, posWrap);
+  root.append(stats, note, tools, warning, grid, posWrap);
+  posWrap.insertBefore(overview, pos);
+  refresh.addEventListener('click', () => { if (!busy) { cancelReview(); reload(); } });
   if (MOCK) root.prepend(el('p', 'sk-mock', 'test mode: the numbers on this page are made up and nothing is sent.'));
 
   // ---- reads --------------------------------------------------------------------------------------
+  function cancelReview() {
+    if (pending) { pending = null; conf.hidden = true; conf.replaceChildren(); }
+  }
+
   async function summary() {
-    const q = new URLSearchParams({ cluster: 'devnet', ...(me ? { wallet: me.address } : {}), ...(me ? { t: String(Date.now()) } : {}) });
-    const j = MOCK ? mock.summary() : await fetch(`/api/stake/summary?${q}`, { cache: 'no-store' }).then((r) => r.json());
-    if (!j?.ok) throw new Error(j?.message || 'the staking summary is not answering.');
-    sum = j;
+    const request = ++seq, wallet = me?.address;
+    const q = new URLSearchParams({ cluster: 'devnet', ...(wallet ? { wallet } : {}), t: String(Date.now()) });
+    const j = MOCK ? mock.summary() : await fetch('/api/stake/summary?' + q, { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then((r) => r.json());
+    if (request !== seq || wallet !== me?.address) return;
+    if (!j?.ok || j.cluster !== 'devnet' || !j.deployed || !j.testMint || j.decimals !== 6 ||
+        (!MOCK && (!Number.isSafeInteger(j.slot) || !/^\d+$/.test(j.weightedStakeRaw))) ||
+        (wallet && j.wallet?.address !== wallet)) throw new Error('devnet staking data unavailable. refresh to retry.');
+    const current = tiersOf(j.tiers);
+    if (termKey(terms) !== termKey(current)) {
+      cancelReview(); form.replaceChildren();
+    }
+    terms = current;
+    sum = j; stale = false;
+    links.replaceChildren();
+    if (!MOCK) links.append(accountLink('program', j.program), accountLink('vault', j.vault), accountLink('reward pool', j.config));
+    stamp.textContent = MOCK ? 'practice session' : 'devnet · slot ' + j.slot.toLocaleString('en-US');
     paint();
   }
+
   async function balances() {
-    if (!me || !sum?.deployed) return;
-    if (MOCK) { bal = bal ?? (/empty/.test(location.search) ? { calm: 0, sol: 0 } : { calm: 25_000, sol: 1.42 }); return paintWallet(); }
-    const call = (method, params) => fetch('/api/rpc-devnet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).then((r) => r.json());
-    try {
-      const [t, s] = await Promise.all([
-        call('getTokenAccountsByOwner', [me.address, { mint: sum.mint }, { encoding: 'jsonParsed', commitment: 'confirmed' }]),
-        call('getBalance', [me.address, { commitment: 'confirmed' }]),
-      ]);
-      let calm = 0;
-      for (const a of t.result?.value || []) calm += Number(a.account?.data?.parsed?.info?.tokenAmount?.uiAmount ?? 0);
-      bal = { calm, sol: (s.result?.value ?? 0) / 1e9 };
-    } catch { bal = null; }
+    const wallet = me?.address;
+    if (!wallet || !sum?.deployed) return;
+    if (MOCK) {
+      bal ??= /empty/.test(location.search) ? { raw: 0n, sol: 0 } : { raw: 25000000000n, sol: 1.42 };
+      return paintWallet();
+    }
+    const call = async (method, params) => {
+      const r = await fetch('/api/rpc-devnet', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+      const j = await r.json();
+      if (!r.ok || j.error || j.result?.value === undefined) throw new Error('wallet balance unavailable. refresh to retry.');
+      return j.result.value;
+    };
+    // Only this account can be debited by stakeIx. Other accounts may
+    // contain the same mint but cannot be spent by this transaction.
+    const ata = (await tx()).stakeAccount(wallet, sum);
+    const opts = { commitment: 'confirmed', minContextSlot: sum.slot };
+    const [tokens, lamports] = await Promise.all([
+      call('getTokenAccountsByOwner', [wallet, { mint: sum.mint }, { ...opts, encoding: 'jsonParsed' }]),
+      call('getBalance', [wallet, opts]),
+    ]);
+    if (me?.address !== wallet) return;
+    const found = tokens.find((a) => a.pubkey === ata);
+    bal = { raw: found ? BigInt(found.account.data.parsed.info.tokenAmount.amount) : 0n, sol: lamports / 1e9 };
     paintWallet();
+  }
+
+  async function reload() {
+    if (reading) { retry = true; return; }
+    reading = true; refresh.disabled = true; warning.textContent = '';
+    try {
+      await summary();
+      if (me && sum?.wallet?.address === me.address && !retry) await balances();
+    } catch (e) {
+      stale = true; bal = null; cancelReview();
+      warning.textContent = 'could not refresh devnet. displayed values may be stale. refresh before continuing.';
+      stamp.textContent = 'waiting for devnet';
+      paintWallet();
+    } finally {
+      reading = false; refresh.disabled = busy;
+      updatePreview(); paintPositions();
+      if (retry) { retry = false; await reload(); }
+    }
   }
 
   // ---- paint --------------------------------------------------------------------------------------
@@ -91,13 +161,14 @@ export function mountStake(root) {
     stats.replaceChildren(
       stat('test $calm locked', fmt(n(sum.totalStaked), 0), `${fmt(n(sum.positions), 0)} position${+sum.positions === 1 ? '' : 's'}`),
       stat('sol funded so far', solTxt(funded), funded > 0 ? `${solTxt(n(sum.claimedSol))} claimed` : 'nothing funded yet'),
-      stat('lock lengths', '7 \u00b7 30 \u00b7 90 days', '1\u00d7 \u00b7 1.5\u00d7 \u00b7 2.5\u00d7 weight'),
+      stat('lock lengths', terms.map((t) => t.days).join(' · ') + ' days', terms.map((t) => t.weight + '×').join(' · ') + ' weight'),
     );
     paintForm(); paintWallet(); paintPositions();
   }
 
   const amt = el('input', 'sk-in');
-  amt.type = 'text'; amt.inputMode = 'decimal'; amt.autocomplete = 'off'; amt.placeholder = '0'; amt.id = 'sk-amt';
+  amt.type = 'text'; amt.inputMode = 'decimal'; amt.autocomplete = 'off'; amt.placeholder = '0'; amt.id = 'sk-amt'; amt.maxLength = 64;
+  amt.addEventListener('input', () => { cancelReview(); updatePreview(); });
   amt.setAttribute('aria-describedby', 'sk-amt-k');
   const preview = el('p', 'sk-prev');
   const go = el('button', 'btn primary sk-go', 'review');
@@ -109,39 +180,46 @@ export function mountStake(root) {
     const row = el('div', 'sk-amt');
     const max = el('button', 'chip sk-max', 'max');
     max.type = 'button';
-    max.addEventListener('click', () => { if (bal?.calm) { amt.value = String(Math.floor(bal.calm * 1e6) / 1e6); updatePreview(); } });
+    max.addEventListener('click', () => { if (bal?.raw && !busy) { cancelReview(); amt.value = decimal(bal.raw, sum.decimals, false); updatePreview(); } });
     row.append(amt, el('span', 'sk-unit', '$calm'), max);
     const k = el('span', 'sk-amt-k', '');
     k.id = 'sk-amt-k';
     const tiers = el('div', 'sk-tiers');
     tiers.setAttribute('role', 'radiogroup');
     tiers.setAttribute('aria-label', 'lock length');
-    const paintTiers = () => tiers.replaceChildren(...TIERS.map((t) => {
+    const paintTiers = () => tiers.replaceChildren(...terms.map((t) => {
       const b = el('button', `sk-tier${t.tier === tier ? ' on' : ''}`);
       b.type = 'button';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(t.tier === tier));
       b.append(el('b', '', `${t.days} days`), el('span', 'w', `${t.weight}\u00d7 weight`), el('span', 'u', `unlocks ${day(Date.now() + t.days * 86_400_000)}`));
-      b.addEventListener('click', () => { tier = t.tier; paintTiers(); updatePreview(); });
+      b.addEventListener('click', () => {
+        if (busy) return;
+        cancelReview(); tier = t.tier; paintTiers(); updatePreview();
+        tiers.children[tier].focus({ preventScroll: true });
+      });
       return b;
     }));
     paintTiers();
-    amt.addEventListener('input', updatePreview);
-    go.addEventListener('click', () => review({ kind: 'stake' }));
     form.append(lab, row, k, el('p', 'sk-lab2', 'lock length'), tiers, preview, go, el('p', 'sk-fine', 'no early unstake: the tokens come back after the unlock time, not before. this is devnet: test tokens, no real value.'));
     updatePreview();
   }
+  go.addEventListener('click', () => review({ kind: 'stake' }));
   function updatePreview() {
-    const dec = +sum?.decimals || 6;
+    const dec = sum?.decimals ?? 6;
     const u = toUnits(amt.value, dec);
-    const t = TIERS[tier];
-    $('sk-amt-k') && ($('sk-amt-k').textContent = bal ? `in this wallet: ${fmt(bal.calm)} test $calm` : '');
-    if (!u) { preview.textContent = 'enter an amount to see your share.'; go.disabled = true; return; }
-    const w = (Number(u) / 10 ** dec) * t.weight;
-    const total = n(sum?.weightedStake) ?? 0; // whole tokens, weighted (the summary's units)
-    const share = w / (total + w);
-    preview.replaceChildren('your share of anything funded from now on: ', el('b', '', pct(share)), `, while the others stay as they are. unlocks ${day(Date.now() + t.days * 86_400_000)}.`);
-    go.disabled = !me || busy;
+    const t = terms[tier];
+    if ($('sk-amt-k')) $('sk-amt-k').textContent = bal ? 'available to lock · ' + decimal(bal.raw, dec) + ' test $calm' : '';
+    const tooMuch = u && bal && u > bal.raw;
+    const invalid = Boolean(amt.value && (!u || tooMuch));
+    amt.setAttribute('aria-invalid', String(invalid));
+    go.disabled = !u || !bal || !!tooMuch || !eligible() || busy || reading || !!pending;
+    if (!u) { preview.textContent = invalid ? 'enter a positive amount with up to six decimal places.' : 'enter an amount to see your share.'; return; }
+    if (tooMuch) { preview.textContent = 'this amount is above your spendable balance.'; return; }
+    const pool = BigInt(sum?.weightedStakeRaw ?? toUnits(sum?.weightedStake, dec) ?? 0);
+    const result = stakeShare(u, t, pool, BigInt(sum?.wallet?.weightedRaw ?? 0));
+    preview.replaceChildren(el('b', '', pct(result.position)), ' of the next deposit for this lock · ' + decimal(result.weight, dec) + ' weighted $calm.');
+    if (sum?.wallet?.positions.length) preview.append(' all your positions together would have ' + pct(result.wallet) + '.');
     if (!me) preview.append(el('span', 'sk-need', ' connect a wallet to review.'));
   }
 
@@ -155,15 +233,22 @@ export function mountStake(root) {
     }
     const off = el('button', 'chip sk-off', 'disconnect');
     off.type = 'button';
-    off.addEventListener('click', async () => { await me?.disconnect?.(); me = null; bal = null; pending = null; conf.hidden = true; await summary().catch(() => {}); });
+    off.addEventListener('click', async () => {
+      if (busy) return;
+      const old = me;
+      ++seq; me = null; bal = null; stale = true; cancelReview();
+      msg.replaceChildren(); paintWallet(); paintPositions(); updatePreview();
+      await old?.disconnect?.();
+      await reload();
+    });
     const row = el('div', 'sk-me');
     row.append(el('code', 'sk-addr', short(me.address)), off);
     const b = el('p', 'sk-bal');
-    if (bal) b.append(el('span', '', `${fmt(bal.calm)} test $calm`), el('span', '', `${solTxt(bal.sol)} devnet`));
-    else b.append(el('span', '', 'reading balances\u2026'));
+    if (bal) b.append(el('span', '', decimal(bal.raw, sum.decimals) + ' test $calm'), el('span', '', solTxt(bal.sol) + ' devnet'));
+    else b.append(el('span', '', stale ? 'waiting for balances' : 'reading balances…'));
     wal.replaceChildren(row, b);
     // the test faucet (devnet only): 10,000 test $calm and a little devnet sol, once a day per wallet
-    if (sum?.testMint && bal && bal.calm < 1) {
+    if (sum?.testMint && bal && (bal.raw < 1000000n || bal.sol < FEE)) {
       const f = el('button', 'btn glass sk-faucet', 'get 10,000 test $calm');
       f.type = 'button';
       f.addEventListener('click', () => faucet(f));
@@ -172,10 +257,14 @@ export function mountStake(root) {
     updatePreview();
   }
   async function pick() {
-    if (MOCK) { me = { name: 'mock', address: 'Dm4kXq3nWv9rTtF2yHcL8pJ5sB6gE1uN7aZoR3iKmV2x', sign: async (t) => t, disconnect: async () => {} }; await summary(); return balances(); }
-    const m = await tx();
+    if (busy || choosing) return;
+    if (MOCK) { me = { name: 'mock', address: 'Dm4kXq3nWv9rTtF2yHcL8pJ5sB6gE1uN7aZoR3iKmV2x', disconnect: async () => {} }; return reload(); }
+    let m;
+    try { m = await tx(); }
+    catch { msg.textContent = 'could not load the wallet. refresh the page and try again.'; return; }
     const ws = m.signers();
-    if (!ws.length) { wal.replaceChildren(el('p', 'sk-fine', 'no solana wallet found in this browser. install phantom or solflare, switch it to devnet, then reload.')); return; }
+    if (!ws.length) { msg.textContent = 'no compatible wallet was found. switch to devnet and try connecting again.'; return; }
+    choosing = true;
     const list = el('div', 'sk-wlist');
     list.append(...ws.map((w) => {
       const b = el('button', 'chip sk-wpick');
@@ -183,58 +272,81 @@ export function mountStake(root) {
       if (w.icon) { const i = el('img'); i.src = w.icon; i.alt = ''; i.width = 18; i.height = 18; b.append(i); }
       b.append(w.name.toLowerCase());
       b.addEventListener('click', async () => {
-        try { me = await m.connect(w); } catch { msg.textContent = 'the wallet did not connect.'; return; }
+        if (busy) return;
+        list.inert = true;
+        try { me = await m.connect(w); }
+        catch { msg.textContent = 'the wallet did not connect. check your devnet account and try again.'; list.inert = false; return; }
+        choosing = false; stale = true; bal = null;
         msg.textContent = '';
-        await summary().catch((e) => { msg.textContent = String(e.message).toLowerCase(); });
-        balances();
+        await reload();
       });
       return b;
     }));
+    const cancel = el('button', 'chip', 'back');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => { choosing = false; paintWallet(); });
+    list.append(cancel);
     wal.replaceChildren(list);
   }
 
   async function faucet(btn) {
-    btn.disabled = true; btn.textContent = 'sending test tokens\u2026';
+    if (busy || !me) return;
+    cancelReview(); goBusy(true);
+    btn.disabled = true; btn.textContent = 'sending test tokens…';
     try {
       const j = MOCK ? { ok: true } : await fetch('/api/stake/faucet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me.address }) }).then((r) => r.json());
       if (!j?.ok) throw new Error(j?.error || 'the faucet is not answering. try again in a minute.');
       msg.textContent = '10,000 test $calm and 0.01 devnet sol are on the way.';
-      if (MOCK) { bal = { calm: 10_000, sol: 0.01 }; return paintWallet(); }
-      for (let i = 0; i < 8 && !(bal?.calm >= 1); i++) { await new Promise((r) => setTimeout(r, 1500)); await balances(); }
-      if (bal?.calm >= 1) msg.textContent = 'test tokens arrived. lock some above.';
-    } catch (e) { msg.textContent = String(e.message).toLowerCase(); btn.disabled = false; btn.textContent = 'get 10,000 test $calm'; }
+      if (MOCK) { bal = { raw: 10000000000n, sol: 0.01 }; return paintWallet(); }
+      const before = bal.raw;
+      for (let i = 0; i < 8 && bal.raw <= before; i++) { await new Promise((r) => setTimeout(r, 1500)); await balances(); }
+      if (bal.raw > before) msg.textContent = 'test tokens arrived. choose a lock to continue.';
+      else msg.textContent = 'waiting for test tokens. refresh to check your balance.';
+      if (j.signature) msg.append(' ', txLink(j.signature));
+    } catch (e) { msg.textContent = String(e.message).toLowerCase(); }
+    finally { goBusy(false); paintWallet(); }
+  }
+
+  function txLink(signature) {
+    const a = el('a', '', 'view transaction ↗');
+    a.href = explorer(signature); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    return a;
   }
 
   function paintPositions() {
     const w = sum?.wallet;
     posWrap.hidden = !me;
-    if (!me) return;
-    const list = w?.positions || [];
-    if (!list.length) { pos.replaceChildren(el('p', 'sk-empty', 'no positions yet. lock some test $calm above.')); return; }
+    overview.hidden = true;
+    if (!me) { pos.replaceChildren(); overview.replaceChildren(); return; }
+    const list = w?.address === me.address ? w.positions : [];
+    if (!list.length) { pos.replaceChildren(el('p', 'sk-empty', stale ? 'waiting for your positions.' : 'no positions yet. lock some test $calm above.')); return; }
+    overview.replaceChildren(stat('your locked $calm', asAmount(w.staked)), stat('your share', pct(w.share)), stat('ready to claim', solTxt(n(w.claimableSol))));
+    overview.hidden = false;
     const ol = el('ol', 'sk-list');
     const hd = el('li', 'sk-li hd');
     for (const t of ['locked', 'lock', 'unlock', 'claimable', 'share', '']) hd.append(el('span', '', t));
     ol.append(hd);
     for (const p of list) {
       const li = el('li', `sk-li${p.unlocked ? ' sk-unl' : ''}`);
+      li.dataset.position = p.id;
       const acts = el('span', 'sk-acts');
       const c = el('button', 'chip sk-claim', 'claim');
       c.type = 'button';
-      c.disabled = !(n(p.claimableSol) > 0) || busy;
+      c.disabled = !(n(p.claimableSol) > 0) || busy || reading || stale || !!pending;
       c.addEventListener('click', () => review({ kind: 'claim', p }));
       acts.append(c);
       if (p.unlocked) {
         const u = el('button', 'chip sk-unstake', 'unstake');
         u.type = 'button';
-        u.disabled = busy;
+        u.disabled = busy || reading || stale || !!pending;
         u.addEventListener('click', () => review({ kind: 'unstake', p }));
         acts.append(u);
       }
       // each cell names itself, for the stacked layout on phones (the header row is hidden there)
       const cell = (tag, cls, k, v) => { const c = el(tag, cls, v); c.dataset.k = k; return c; };
       li.append(
-        cell('b', 'sk-amtc', 'locked', `${fmt(n(p.amount))} $calm`),
-        cell('span', '', 'lock', `${p.days} days \u00b7 ${n(p.weight) ?? TIERS[p.tier]?.weight}\u00d7`),
+        cell('b', 'sk-amtc', 'locked', asAmount(p.amount) + ' $calm'),
+        cell('span', '', 'lock', p.days + ' days · ' + p.weight + '×'),
         cell('span', p.unlocked ? 'sk-ok' : '', 'unlock', p.unlocked ? 'unlocked' : day(p.unlock)),
         cell('span', '', 'claimable', solTxt(n(p.claimableSol))),
         cell('span', '', 'share', pct(n(p.share))),
@@ -243,39 +355,53 @@ export function mountStake(root) {
       ol.append(li);
     }
     pos.replaceChildren(ol);
-    if (n(w.claimableSol) > 0) pos.append(el('p', 'sk-fine', `claimable now, all positions: ${solTxt(n(w.claimableSol))}.`));
+    pos.append(el('p', 'sk-fine', 'you can claim rewards during the lock. unstaking after the unlock also collects any remaining rewards.'));
   }
 
   // ---- review, then sign --------------------------------------------------------------------------
   function words(act) {
     if (act.kind === 'stake') {
-      const t = TIERS[act.tier];
-      return [`lock ${fmt(Number(act.amount) / 10 ** (+sum.decimals || 6))} test $calm for ${t.days} days (${t.weight}\u00d7 weight).`, `unlocks ${day(Date.now() + t.days * 86_400_000)}. no early unstake.`, `network fee ${FEE} sol, plus ${RENT} sol rent for the position, returned when you unstake.`];
+      const t = terms[act.tier];
+      return ['lock ' + decimal(act.amount, sum.decimals) + ' test $calm for ' + t.days + ' days (' + t.weight + '× weight).',
+        'expected unlock ' + day(Date.now() + t.days * 86400000) + '. no early withdrawals.',
+        'estimated fee ' + FEE + ' sol, plus ' + decimal(pending.rent, 9) + ' sol in refundable rent.'];
     }
-    if (act.kind === 'claim') return [`claim ${solTxt(n(act.p.claimableSol))} from the ${act.p.days}-day position of ${fmt(n(act.p.amount))} test $calm.`, 'the tokens stay locked. only the sol moves, to your wallet.', `network fee ${FEE} sol.`];
-    return [`unstake ${fmt(n(act.p.amount))} test $calm from the ${act.p.days}-day position.`, `it also pays the ${solTxt(n(act.p.claimableSol))} still claimable and closes the position (its rent comes back).`, `network fee ${FEE} sol.`];
+    const p = act.p;
+    const tokens = asAmount(p.amount) + ' test $calm';
+    const reward = solTxt(n(p.claimableSol));
+    if (act.kind === 'claim') return ['claim ' + reward + ' from your ' + p.days + '-day position.',
+      tokens + (p.unlocked ? ' remains available to unstake.' : ' stays locked until ' + day(p.unlock) + '.'),
+      n(p.claimableSol) <= FEE ? 'the estimated fee of ' + FEE + ' sol equals or exceeds this reward. you can wait or claim with unstake.' : 'estimated fee ' + FEE + ' sol.'];
+    return ['return ' + tokens + ' from your ' + p.days + '-day position.', 'collect the remaining ' + reward + ' and close the position to recover its rent.', 'estimated fee ' + FEE + ' sol. recreating a missing token account also requires rent.'];
   }
   async function review(spec) {
-    if (busy || !me || !sum?.deployed) return;
+    if (busy || reading || !eligible() || pending) return;
     const dec = +sum.decimals || 6;
     const act = spec.kind === 'stake'
       ? { kind: 'stake', owner: me.address, amount: toUnits(amt.value, dec), tier, id: BigInt(Date.now()) }
       : { kind: spec.kind, owner: me.address, id: BigInt(spec.p.id), p: spec.p };
     if (act.kind === 'stake' && !act.amount) return;
-    if (act.kind === 'stake' && bal && Number(act.amount) / 10 ** dec > bal.calm) { msg.textContent = 'this wallet does not hold that much test $calm.'; return; }
-    busy = true; paintPositions(); go.disabled = true;
-    msg.textContent = 'checking it against the program (a simulation, nothing is signed)\u2026';
+    if (act.kind === 'stake' && (!bal || act.amount > bal.raw)) return;
+    goBusy(true);
+    msg.textContent = 'checking the transaction on devnet…';
     conf.hidden = true;
     try {
-      const rec = { program: sum.program, mint: sum.mint, tokenProgram: sum.tokenProgram };
-      pending = MOCK ? { act, units: 23_412 } : await (await tx()).prepare(act, rec);
-      pending.rec = rec;
+      const oldTerms = termKey(terms);
+      await summary();
+      if (!eligible() || oldTerms !== termKey(terms)) throw new Error('the lock terms changed. review them again.');
+      if (act.p) {
+        act.p = sum.wallet.positions.find((p) => p.id === spec.p.id);
+        if (!act.p || (act.kind === 'claim' ? !(n(act.p.claimableSol) > 0) : !act.p.unlocked)) throw new Error('position changed. review the latest balance.');
+      }
+      const rec = { cluster: sum.cluster, program: sum.program, mint: sum.mint, tokenProgram: sum.tokenProgram };
+      pending = MOCK ? { act, units: 23412, rent: 628300 } : await (await tx()).prepare(act, rec);
+      pending.rec = rec; pending.terms = oldTerms; pending.at = Date.now();
       msg.textContent = '';
       showConfirm(act);
     } catch (e) {
       msg.textContent = String((await tx().then((m) => m.friendly(e)).catch(() => e)).message);
       pending = null;
-    } finally { busy = false; updatePreview(); paintPositions(); }
+    } finally { goBusy(false); }
   }
   function showConfirm(act) {
     const ul = el('ul', 'sk-what');
@@ -284,7 +410,7 @@ export function mountStake(root) {
     sign.type = 'button';
     const back = el('button', 'chip sk-back', 'back');
     back.type = 'button';
-    back.addEventListener('click', () => { pending = null; conf.hidden = true; });
+    back.addEventListener('click', () => { if (!busy) { cancelReview(); updatePreview(); paintPositions(); } });
     sign.addEventListener('click', () => send(sign, back));
     const btns = el('div', 'sk-btns');
     btns.append(back, sign);
@@ -293,44 +419,90 @@ export function mountStake(root) {
     sign.focus();
   }
   async function send(sign, back) {
-    if (!pending) return;
-    busy = true; sign.disabled = true; back.disabled = true;
-    sign.textContent = 'waiting for your wallet\u2026';
+    if (busy || !pending || !eligible()) return;
+    const request = pending, owner = me;
+    goBusy(true); sign.disabled = true; back.disabled = true;
+    sign.textContent = 'checking current terms…';
+    let sent = null;
     try {
-      const sig = MOCK ? await new Promise((r) => setTimeout(() => r('5mockSig1111111111111111111111111111111111111111111111111111111111'), 900))
-        : await (await tx()).signAndSend(me, pending, pending.rec, () => { sign.textContent = 'sent. confirming\u2026'; });
-      if (MOCK) mock.apply(pending.act);
-      const a = el('a', '', 'view it \u2197');
-      a.href = explorer(sig); a.target = '_blank'; a.rel = 'noopener';
-      const kind = pending.act.kind;
-      msg.replaceChildren(`done: ${kind === 'stake' ? 'locked' : kind === 'claim' ? 'claimed' : 'unstaked'}. `, a);
-      conf.hidden = true; pending = null;
+      await summary();
+      if (pending !== request || request.terms !== termKey(terms) || Date.now() - request.at > 60000 || owner !== me) {
+        throw new Error('review expired or terms changed. review again before signing.');
+      }
+      if (request.act.p) {
+        const p = sum.wallet.positions.find((p) => p.id === request.act.p.id);
+        if (!p || p.claimableSol !== request.act.p.claimableSol || (request.act.kind === 'unstake' && !p.unlocked)) {
+          throw new Error('the position changed. review the latest reward before signing.');
+        }
+      }
+      sign.textContent = 'waiting for your wallet…';
+      const sig = MOCK ? await new Promise((r) => setTimeout(() => r(null), 450))
+        : await (await tx()).signAndSend(owner, request, request.rec, (id) => {
+          sent = id; sign.textContent = 'sent. confirming…';
+          msg.replaceChildren('confirming… ', txLink(id));
+        });
+      if (MOCK) mock.apply(request.act);
+      const kind = request.act.kind;
+      msg.replaceChildren((MOCK ? 'practice · ' : 'confirmed · ') + (kind === 'stake' ? 'locked' : kind === 'claim' ? 'claimed' : 'unstaked') + '. ');
+      if (sig) msg.append(txLink(sig));
       if (kind === 'stake') amt.value = '';
-      await summary(); balances();
+      cancelReview();
+      await reload();
     } catch (e) {
-      msg.textContent = String((await tx().then((m) => m.friendly(e)).catch(() => e)).message);
-      sign.disabled = false; back.disabled = false; sign.textContent = 'sign in your wallet';
-    } finally { busy = false; updatePreview(); paintPositions(); }
+      if (sent) msg.replaceChildren('sent. check the result before trying again. ', txLink(sent));
+      else msg.textContent = String((await tx().then((m) => m.friendly(e)).catch(() => e)).message);
+      cancelReview();
+    } finally { goBusy(false); }
   }
   // ---- test mode ----------------------------------------------------------------------------------
   const mock = {
-    positions: [{ position: 'Pos1', id: '1734700000001', amount: '12000', amountRaw: '12000000000', tier: 1, days: 30, weight: 1.5, start: '2026-12-01T10:00:00Z', unlock: '2026-12-31T10:00:00Z', unlocked: false, claimableSol: '0.0421', share: 0.084 },
-      { position: 'Pos2', id: '1734700000002', amount: '3000', amountRaw: '3000000000', tier: 0, days: 7, weight: 1, start: '2026-12-10T10:00:00Z', unlock: '2026-12-17T10:00:00Z', unlocked: true, claimableSol: '0.0093', share: 0.014 }],
-    total: 200_000,
+    positions: /empty/.test(location.search) ? [] : [
+      { id: '1', amountRaw: '12000000000', tier: 1, offset: 10, due: 42100000n },
+      { id: '2', amountRaw: '3000000000', tier: 0, offset: -4, due: 9300000n },
+    ].map((p) => ({ ...p, unlock: new Date(Date.now() + p.offset * 86400000).toISOString(), unlocked: p.offset < 0,
+      due: /unfunded/.test(location.search) ? 0n : p.due })),
+    claimed: /unfunded/.test(location.search) ? 0n : 1120000000n,
     summary() {
-      const funded = /unfunded/.test(location.search) ? '0' : '3.5';
-      return { ok: true, cluster: 'devnet', deployed: true, testMint: true, program: 'stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr', mint: 'Mint111111111111111111111111111111111111111', tokenProgram: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', decimals: 6,
-        totalStaked: String(this.total), weightedStake: String(this.total * 1.6), positions: 14, fundedSol: funded, claimedSol: funded === '0' ? '0' : '1.12', unclaimedSol: '2.38',
-        tiers: TIERS, ...(me ? { wallet: { address: me.address, staked: '15000', claimableSol: '0.0514', share: 0.098, positions: this.positions } } : {}) };
+      const funded = /unfunded/.test(location.search) ? 0n : 3500000000n;
+      let staked = 0n, weighted = 0n, due = 0n;
+      for (const p of this.positions) {
+        const term = terms[p.tier], amount = BigInt(p.amountRaw);
+        const w = amount * BigInt(term.weightBps) / 10000n;
+        staked += amount; weighted += w; due += p.due;
+        Object.assign(p, { days: term.days, weight: term.weight, amount: decimal(amount, 6, false),
+          weightedRaw: String(w), claimableSol: decimal(p.due, 9, false) });
+      }
+      const pool = 299000000000n + weighted;
+      for (const p of this.positions) p.share = Number(p.weightedRaw) / Number(pool);
+      const wallet = me && { address: me.address, staked: decimal(staked, 6, false), claimableSol: decimal(due, 9, false),
+        weightedRaw: String(weighted), share: Number(weighted) / Number(pool), positions: this.positions };
+      return { ok: true, cluster: 'devnet', deployed: true, testMint: true, decimals: 6, tiers: TIERS, wallet,
+        totalStaked: decimal(185000000000n + staked, 6, false), weightedStakeRaw: String(pool), positions: 12 + this.positions.length,
+        fundedSol: decimal(funded, 9, false), claimedSol: decimal(this.claimed, 9, false), unclaimedSol: decimal(funded - this.claimed, 9, false) };
     },
     apply(act) {
-      if (act.kind === 'stake') { const a = Number(act.amount) / 1e6; this.total += a; this.positions.unshift({ position: 'PosN', id: String(act.id), amount: String(a), tier: act.tier, days: TIERS[act.tier].days, weight: TIERS[act.tier].weight, unlock: new Date(Date.now() + TIERS[act.tier].days * 86_400_000).toISOString(), unlocked: false, claimableSol: '0', share: 0.05 }); }
-      else if (act.kind === 'claim') act.p.claimableSol = '0';
-      else { this.positions = this.positions.filter((p) => p !== act.p); this.total -= Number(act.p.amount); }
+      if (act.kind === 'stake') {
+        bal.raw -= act.amount;
+        this.positions.unshift({ id: String(act.id), amountRaw: String(act.amount), tier: act.tier,
+          unlock: new Date(Date.now() + terms[act.tier].days * 86400000).toISOString(), unlocked: false, due: 0n });
+        return;
+      }
+      bal.sol += Number(act.p.due) / 1e9;
+      this.claimed += act.p.due;
+      act.p.due = 0n;
+      if (act.kind === 'unstake') {
+        bal.raw += BigInt(act.p.amountRaw);
+        this.positions = this.positions.filter((p) => p !== act.p);
+      }
     },
   };
 
-  summary().catch((e) => { stats.replaceChildren(stat('status', 'not answering', String(e.message).toLowerCase())); });
+  reload();
+  const refreshIfIdle = () => {
+    if (me && !busy && !pending && !choosing && document.visibilityState === 'visible') reload();
+  };
+  setInterval(refreshIfIdle, 30000);
+  document.addEventListener('visibilitychange', refreshIfIdle);
 }
 
 const root = document.getElementById('stake-app');

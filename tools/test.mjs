@@ -29,6 +29,8 @@ const steps = [
   ['tree API gate record per cycle (the mainnet tree store)', 'node', ['tests/tree-gates.mjs']],
   ['beat the AI: challenge API (loop parity, hostile input, board)', 'node', ['tests/challenge.mjs']],
   ['calm-stake: client layouts and /api/stake/summary', 'node', ['tests/stake.mjs']],
+  ['calm-stake: checked wallet transactions', 'node', ['tests/stake-web.mjs']],
+  ['calm-stake: exact amounts and network state', 'node', ['tests/stake-values.mjs']],
   ['beat the AI: local history and claim recovery', 'node', ['tests/arena-records.mjs']],
   ['staking preview: lock weights and reward rounding', 'node', ['tests/lock-preview.mjs']],
   ['loop generation 0 seed rule from the chain', 'node', ['tests/genesis.mjs']],

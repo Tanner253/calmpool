@@ -2545,7 +2545,8 @@ a.gv-pill:hover { border-color: var(--calm-hi); color: #fff; }
 }
 
 /* /stake: the devnet staking preview (unlinked until the owner reviews it) */
-.sk { padding: clamp(2.5rem, 6vw, 4.5rem) 0 3rem; }
+.page.stake { padding-top: clamp(2rem, 5vh, 4rem); }
+.sk { padding-bottom: 3rem; }
 .sk-eye { display: flex; align-items: center; gap: .6rem; }
 .sk-badge { display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 999px; font-size: .74rem; font-weight: 700; color: #e3c27a; background: rgba(227, 194, 122, .12); border: 1px solid rgba(227, 194, 122, .5); }
 .sk h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -.045em; margin: .4rem 0 1.1rem; }
@@ -2600,6 +2601,22 @@ a.gv-pill:hover { border-color: var(--calm-hi); color: #fff; }
 .sk-sim { margin: 0; font-size: .78rem; color: var(--calm-hi); }
 .sk-btns { display: flex; gap: .5rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 .sk-sign { padding: .7rem 1.1rem; }
+.sk-tools, .sk-links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
+.sk-tools { margin: 0 0 1.25rem; color: var(--mute); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.sk-links { margin-left: auto; }
+.sk-link { color: var(--calm-hi); text-underline-offset: .22em; }
+.sk-link:hover { text-decoration: underline; }
+.sk-warning { margin: .5rem 0 1.3rem; color: #f9cf89; }
+.sk-warning:empty, .sk-overview[hidden] { display: none; }
+.sk-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .75rem 0 1rem; }
+.sk-stat b, .sk-li [data-k] { overflow-wrap: anywhere; }
+.sk-overview .sk-stat b { font-size: clamp(1rem, 2vw, 1.38rem); }
+.sk-in[aria-invalid=true] { color: #f9cf89; }
+@media (max-width: 660px) {
+  .sk-links { width: 100%; margin-left: 0; }
+  .sk-overview { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .sk-overview .sk-stat { display: flex; justify-content: space-between; align-items: center; border-radius: 12px; padding: .7rem .85rem; }
+}
 .sk-poswrap { margin-top: 2.2rem; }
 .sk-poswrap[hidden] { display: none; }
 .sk-h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: -.03em; margin: 0 0 .8rem; }

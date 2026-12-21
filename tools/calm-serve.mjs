@@ -57,4 +57,4 @@ createServer(async (req, res) => {
   if (!existsSync(f)) { res.statusCode = 404; f = join(WEB, '404.html'); }
   res.setHeader('content-type', TYPES[extname(f)] || (f.endsWith('lean-toolchain') ? 'text/plain; charset=utf-8' : 'application/octet-stream'));
   res.end(readFileSync(f));
-}).listen(PORT, () => console.log(`calm site on http://localhost:${PORT}`));
+}).listen(PORT, process.env.CALM_SERVE_HOST || '127.0.0.1', () => console.log(`calm site on http://localhost:${PORT}`));

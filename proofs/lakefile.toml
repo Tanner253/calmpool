@@ -1,0 +1,14 @@
+name = "calm"
+version = "1.0.0"
+defaultTargets = ["Calm", "Certs", "calmref"]
+
+[[lean_lib]]
+name = "Calm"
+
+[[lean_lib]]
+name = "Certs"
+globs = ["Certs.+"]
+
+[[lean_exe]]
+name = "calmref"
+root = "Main"

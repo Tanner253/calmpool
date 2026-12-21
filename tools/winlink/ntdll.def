@@ -1,0 +1,17 @@
+LIBRARY ntdll.dll
+EXPORTS
+NtCreateFile
+NtCreateNamedPipeFile
+NtOpenFile
+NtReadFile
+NtWriteFile
+NtCreateKeyedEvent
+NtReleaseKeyedEvent
+NtWaitForKeyedEvent
+NtQueryInformationFile
+NtSetInformationFile
+NtQueryDirectoryFile
+NtQuerySystemInformation
+NtClose
+RtlNtStatusToDosError
+RtlGetVersion

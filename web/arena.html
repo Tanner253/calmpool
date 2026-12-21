@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>beat the ai · calm</title>
+<meta name="description" content="the ai sets calm's fee. draw your own fee curve, score it on the same recent trades, and see if you can beat it.">
+<meta property="og:title" content="beat the ai · calm">
+<meta property="og:description" content="the ai sets calm's fee. draw your own fee curve, score it on the same recent trades, and see if you can beat it.">
+<meta name="twitter:description" content="the ai sets calm's fee. draw your own fee curve, score it on the same recent trades, and see if you can beat it.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/arena-history.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena" aria-current="page">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page arena">
+  <section id="arena" class="ar" aria-labelledby="ar-h">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>beat the ai</p>
+    <h1 id="ar-h">the ai sets calm's fee.<br><em>think you can do better?</em></h1>
+    <p class="lead ar-lead">draw a fee curve and test it on the same trades as the ai. to qualify, beat the live rule by at least one basis point a day on trades the ai never trained on.</p>
+    <section class="glass ar-bounty" id="ar-bounty" aria-labelledby="bo-k" hidden>
+      <div class="bo-l"><p class="bo-k" id="bo-k"><svg class="ar-cr" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11h14L13.6 3.2 10.2 6.6 8 1 5.8 6.6 2.4 3.2z"/></svg>the bounty</p><b class="bo-v" id="bo-v" aria-live="polite">opens soon</b><span class="bo-v-k" id="bo-v-k"></span></div>
+      <p class="bo-rule" id="bo-rule"></p>
+      <p class="bo-w" id="bo-w"></p>
+    </section>
+    <p class="ar-live" id="ar-live" aria-live="polite"></p>
+    <div class="ar-grid">
+      <div class="glass ar-ed">
+        <div class="ar-top">
+          <p class="k">your fee curve</p>
+          <div class="ar-pre" id="ar-pre" role="group" aria-label="start from"></div>
+        </div>
+        <p class="ar-key" aria-hidden="true"><span class="you">your curve</span><span class="lv" id="ar-key-live">live v4</span><span class="cap">10% cap</span></p>
+        <div class="ar-chart" id="ar-chart"></div>
+        <div class="ar-pts" id="ar-pts"></div>
+        <p class="small ar-fine">left to right: how hard recent trades moved the pool. up: the fee a trade pays then. drag a point, or use the steppers. the faint line is the live rule. the curve never goes down as the market gets wilder, the program refuses anything over 10%, and the direction part (buying a dip pays less) stays the live rule's. presets read each rule at these four points, so a version's preset is close to it, not the same.</p>
+      </div>
+      <div class="glass ar-go">
+        <p class="k">score it</p>
+        <p class="small ar-what">the score: what liquidity providers earn a day over a flat 0.3% pool, in basis points (0.01% each), replayed on recent trading.</p>
+        <label class="ar-lab" for="ar-name">name on the board <span>(optional)</span></label>
+        <input class="ar-in" id="ar-name" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="anon">
+        <div class="ar-wal" id="ar-wal" hidden>
+          <button class="btn glass ar-connect" id="ar-connect" type="button">connect wallet</button>
+          <div class="ar-me" id="ar-me" hidden></div>
+          <div class="ar-wlist" id="ar-wlist" hidden></div>
+          <p class="ar-wfine">sign-message only, to tie a score to your wallet. no transaction, nothing leaves it.</p>
+        </div>
+        <button class="btn primary ar-score" id="ar-score" type="button" disabled>score it</button>
+        <p class="ar-msg" id="ar-msg" aria-live="polite"></p>
+        <div class="ar-res" id="ar-res" aria-live="polite" hidden></div>
+      </div>
+    </div>
+    <section class="ar-board" id="ar-history" aria-labelledby="ah-h" hidden>
+      <h2 id="ah-h">my curves</h2>
+      <p class="small">your last 50 entries on this device. restore an unsigned curve to sign it before the round ends. clearing site data removes your saved entries and unsigned claims.</p>
+      <p id="ar-temporary" role="alert" hidden>this browser couldn’t save your latest entry. sign any unsigned curve you want to keep before leaving.</p>
+      <ol class="glass ah-list" id="ar-saved"></ol>
+      <button type="button" class="chip" id="ar-more" aria-controls="ar-saved" hidden>show all</button>
+    </section>
+    <section class="ar-board" id="ar-winners" aria-labelledby="aw-h" hidden>
+      <h2 id="aw-h">community wins</h2>
+      <p class="small">curves that went live. bounty payments are made manually and listed once a transaction is recorded.</p>
+      <ol class="glass ah-list" id="aw-list"></ol>
+    </section>
+    <section class="ar-board" aria-labelledby="ab-h">
+      <h2 id="ab-h">the board</h2>
+      <p class="small">the best curves so far, by their held-out score.</p>
+      <div id="ar-board"><p class="ar-empty">reading the board…</p></div>
+    </section>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

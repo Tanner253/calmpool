@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.mainnet-beta.solana.com https://api.devnet.solana.com https: http://127.0.0.1:8899 ws://127.0.0.1:8900 wss:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>calm launch console</title>
+<style>
+@font-face { font-family: 'Cinzel'; src: url('/assets/fonts/cinzel-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: 'EB Garamond'; src: url('/assets/fonts/eb-garamond-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'EB Garamond'; src: url('/assets/fonts/eb-garamond-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+:root { --ink: #ece4d6; --dim: #a59c8e; --bg: #141118; --card: #1c1822; --line: #3a3342; --accent: #b9a2ff; --ok: #9fd6a6; --err: #ff9c8f; --warn: #f1c27d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 'EB Garamond', Georgia, serif; }
+body[data-net="mainnet"] .banner { background: #3a2412; color: var(--warn); }
+.banner { padding: 10px 24px; background: #1f2a20; color: var(--ok); font: 13px 'JetBrains Mono', monospace; letter-spacing: .02em; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 24px 80px; }
+h1 { font: 500 30px 'Cinzel', serif; letter-spacing: .12em; margin: 0 0 6px; }
+h2 { font: 500 17px 'Cinzel', serif; letter-spacing: .1em; margin: 0; display: flex; gap: 12px; align-items: baseline; }
+h2 .n { color: var(--accent); }
+.lede { color: var(--dim); margin: 0 0 24px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+label { font-size: 15px; color: var(--dim); }
+select, input { background: #0f0d12; color: var(--ink); border: 1px solid var(--line); padding: 9px 11px; font: 15px 'JetBrains Mono', monospace; border-radius: 3px; }
+input { width: 100%; }
+.step { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--line); padding: 20px 22px; margin: 16px 0; border-radius: 3px; }
+.step.done { border-left-color: var(--ok); }
+.step.done h2::after { content: '✓ done'; margin-left: auto; color: var(--ok); font: 13px 'JetBrains Mono', monospace; letter-spacing: 0; }
+.step p { margin: 10px 0; }
+.cost { font: 13px/1.6 'JetBrains Mono', monospace; color: var(--warn); }
+.info { font-size: 16px; word-break: break-all; }
+.say { font: 14px/1.6 'JetBrains Mono', monospace; color: var(--dim); min-height: 1em; }
+.say.ok, .ok { color: var(--ok); }
+.say.err, .err { color: var(--err); }
+.muted { color: var(--dim); }
+.btn { background: var(--ink); color: var(--bg); border: 0; padding: 10px 18px; font: 500 13px 'Cinzel', serif; letter-spacing: .1em; cursor: pointer; border-radius: 2px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.danger { background: var(--err); }
+.btn:disabled { opacity: .35; cursor: default; }
+.link { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+a { color: var(--accent); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.warnbox { border: 1px solid #5a3a2a; background: #241612; padding: 12px 14px; border-radius: 3px; }
+textarea { width: 100%; min-height: 220px; background: #0f0d12; color: var(--ink); border: 1px solid var(--line); font: 13px 'JetBrains Mono', monospace; padding: 10px; }
+#final { border-color: var(--accent); }
+details summary { cursor: pointer; color: var(--dim); }
+</style>
+</head>
+<body data-net="mainnet">
+<div class="banner" id="banner">Runs on this computer only (127.0.0.1). Nothing here is on the internet. Close the black window to stop it.</div>
+<main>
+  <h1>calm launch console</h1>
+  <p class="lede">Six steps, each one approval in your wallet, with the cost shown before you approve. Progress is read from the chain, so you can close this page and come back.</p>
+
+  <div class="step" id="s-net">
+    <div class="row"><label for="net">Network</label><select id="net"></select></div>
+    <details style="margin-top:10px"><summary>Network address (advanced)</summary><p><input id="rpc" spellcheck="false"></p><p class="muted">A private RPC (Helius, Triton, QuickNode) makes the upload faster and more reliable. Save its address, one line, in <code>keys/rpc.mainnet.txt</code> (or <code>rpc.devnet.txt</code>) on this computer and reload: the console then uses it through this computer, so the address, which carries its key, never shows here. The public one works but is slow and rate-limited.</p></details>
+  </div>
+
+  <div class="step" id="s-wallet">
+    <h2><span class="n">1</span> Connect your wallet</h2>
+    <p>Use the fresh wallet you funded. It becomes the program's owner (its "upgrade authority"): whoever holds that key can replace the program's code at any time, with no waiting period. Keeping it here, moving it to a cold wallet, or locking it (step 6) is your decision in runbook step 5.</p>
+    <div class="row" id="wallets"></div>
+    <p class="info" id="who">not connected</p>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-deploy">
+    <h2><span class="n">2</span> Put the program on chain</h2>
+    <p>Two approvals (one, if an earlier upload of this build is already in your wallet: the console finds it and deploys it): first a one-time transfer to a helper key that lives only in this tab and uploads the program for you, then the deploy itself. The helper hands the upload to your wallet and returns everything it has left, so all you keep paying is the program's rent.</p>
+    <p class="cost" id="deploy-cost"></p>
+    <p class="info" id="deploy-info"></p>
+    <div class="row"><button class="btn" id="do-deploy">Deploy the program</button><button class="btn ghost" id="do-uploads" title="Close upload buffers of your wallet that the deploy will not use and return their SOL">Return unused uploads</button></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-pool">
+    <h2><span class="n">3</span> Open the pool</h2>
+    <p>Paste your coin's mint address (from your launch). The pool pairs it with SOL. Fee control (proposing, switching on and cancelling fee rules) goes to the fee-curve server's own key in this same step, and only that key has it. Your wallet keeps the program's upgrade authority.</p>
+    <div class="grid">
+      <div><label for="mint-a">Your coin's mint</label><input id="mint-a" spellcheck="false" placeholder="mint address"></div>
+      <div><label for="mint-b">Paired with (empty = SOL)</label><input id="mint-b" spellcheck="false" placeholder="SOL"></div>
+    </div>
+    <p><label for="timelock">Timelock before a new fee policy can take effect (slots)</label><input id="timelock" type="number" min="1" style="width:200px"></p><p class="muted">On mainnet: 2,250 slots. That is about 15 minutes at Solana's 0.4 s slot target, and about 8 minutes at the faster rate mainnet has been measured at (about 0.22 s a slot); 4,100 slots gives about 15 minutes at that rate. The number is fixed for the life of the pool. Each new fee policy sits on chain, public, for that long before it can switch on, so anyone can read it and its proof first. Only the fee-curve server's key can cancel it before it switches on; your wallet cannot, short of upgrading the program. Devnet uses 750 (about 5 minutes).</p>
+    <p class="cost" id="pool-cost"></p>
+    <p class="info" id="pool-info"></p>
+    <div class="row"><button class="btn" id="do-pool">Open the pool</button><span id="rehearse"><button class="btn ghost" id="do-coin">Make a test coin (rehearsal)</button></span></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-liq">
+    <h2><span class="n">4</span> Add the first liquidity</h2>
+    <p>The amounts you put in set the starting price. Start at pump.fun's price: type either box and the other follows the pump.fun price right now. To seed a set amount of SOL, type it in the SOL box; to put in every coin, use "Use all of them". Add right after opening the pool. If anyone adds to the pool first, this stops. Your wallet gets all the pool shares; step 4b burns them. Pump.fun's price is read again every 10 seconds and when you press Add; if your start is 2% or more away from it, the first press only says so.</p>
+    <div class="grid">
+      <div><label for="liq-a">Coins</label><input id="liq-a" inputmode="decimal" placeholder="e.g. 10000000"></div>
+      <div><label for="liq-b">SOL</label><input id="liq-b" inputmode="decimal" placeholder="e.g. 1"></div>
+    </div>
+    <p class="cost" id="liq-preview"></p>
+    <p class="info" id="liq-info"></p>
+    <div class="row"><button class="btn" id="do-liq">Add liquidity</button></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-burn">
+    <h2><span class="n">4b</span> Burn the team's pool shares</h2>
+    <div class="warnbox">
+      <p><b>This cannot be undone.</b> It burns every pool share this wallet holds, in one approval. The burned part of the pool, coins and SOL, and every fee that later accrues to it, stays in the pool forever: nobody can withdraw it, you included. Everyone else who adds keeps exactly their own part and can withdraw it as usual. Use it again after each later addition from creator fees.</p>
+      <p>Type BURN to confirm.</p>
+    </div>
+    <p class="info" id="burn-info"></p>
+    <div class="row" style="margin-top:10px"><input id="burn-word" style="width:140px" spellcheck="false"> <button class="btn danger" id="do-burn">Burn this wallet's shares</button></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-loop">
+    <h2><span class="n">5</span> Fund the fee-curve server</h2>
+    <p>The server on this computer proposes each new fee policy. It signs with its own key, made on this computer, plus a one-time key from the chain you make in runbook steps 4 and 9. That key can propose, switch on and cancel fee rules, with fees from 0.01% to 10%, each new rule only after the waiting period. It cannot move pool funds, touch pool shares, change the waiting period or change the program. It needs a little SOL for its transaction fees.</p>
+    <p class="info" id="loop-info"></p>
+    <div class="row"><input id="loop-sol" value="0.05" style="width:140px" inputmode="decimal"> <span class="muted">SOL</span> <button class="btn" id="do-loop">Send</button></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-upgrade" hidden>
+    <h2><span class="n">↑</span> Upgrade the program</h2>
+    <p>The program on chain is not this build. Your wallet is its upgrade authority, so it can replace the code, at any time and with no waiting period: the program address, the pool, its funds and its history stay. The helper uploads the new build as in step 2; then one approval makes room if the new build is larger, and one upgrades.</p>
+    <p class="info" id="upgrade-info"></p>
+    <div class="row"><button class="btn" id="do-upgrade">Upgrade the program</button></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="s-lock">
+    <h2><span class="n">6</span> Lock the program forever</h2>
+    <div class="warnbox">
+      <p><b>This cannot be undone.</b> Today your wallet can replace the program's code. Locking removes that power from everyone, you included, forever: no fixes, no new features, and no new pools from this program. The pool keeps working, and fee policies still change through the fee-curve server's key and the timelock above. This locks the program only, not your pool shares. Runbook step 5 sets out the choices.</p>
+      <p>Do this once the pool is open, seeded and its shares burned (4b), and Claude has checked the pool on chain (runbook step 8). Type LOCK to confirm.</p>
+    </div>
+    <div class="row" style="margin-top:10px"><input id="lock-word" style="width:140px" spellcheck="false"> <button class="btn danger" id="do-lock">Lock forever</button> <button class="btn ghost" id="do-close" title="rehearsal only">Close the rehearsal program (refund rent)</button></div>
+    <div class="row" id="return-row" hidden style="margin-top:10px"><input id="return-to" style="width:420px" spellcheck="false" placeholder="send the test wallet's SOL to (address)"> <button class="btn ghost" id="do-return">Return the test wallet's funds (rehearsal)</button></div>
+    <p class="say"></p>
+  </div>
+
+  <div class="step" id="final" hidden>
+    <h2>What to paste to Claude</h2>
+    <p id="final-links"></p>
+    <textarea id="record" readonly></textarea>
+    <div class="row"><button class="btn" id="copy">Copy</button> <span class="muted" id="saved"></span></div>
+  </div>
+
+  <p class="muted" style="font-size:14px">Never type a seed phrase or private key into this page; it never asks. <button class="link" id="restart">Start over</button> (forgets this page's saved progress; nothing on chain changes).</p>
+</main>
+<script type="module" src="/console.js"></script>
+</body>
+</html>

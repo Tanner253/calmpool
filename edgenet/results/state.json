@@ -1,0 +1,30 @@
+{
+ "label": "Edgenet test cluster, not mainnet",
+ "mldsa": "5ckwyh1Qy4EjYwQdn8TdNaEqRfi4ip2MgPU21bowcyJT",
+ "mldsaBump": 255,
+ "programId": "F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM",
+ "programData": "EtPd7cYzhQJtWwTNReN9arECVcMCBoCik5PwSRivhVaa",
+ "hashOk": true,
+ "upgradeAuthority": "5ckwyh1Qy4EjYwQdn8TdNaEqRfi4ip2MgPU21bowcyJT",
+ "mint": "2T4DVmF7wLpRoVvUGzgEegNWd2roALQkAtJRa6rtmcye",
+ "mintSeed": "calm-test-mxwcmep0",
+ "pool": "8ejaDjhcPB6dcSPHTJibHY29mNuwGw4PSTkPwaupFFSD",
+ "vaultA": "AtYPtLEtA94eiaLUPcYmsLuQNSXt1qW76hzFcGKdZAYb",
+ "vaultB": "3ufoPBdpokwdbCQZpJEWS6zwKvjEW6ntSTMnm85F7NBq",
+ "lpMint": "Aq783omodb2eHt6eyYwQR7MMwDCUTByotLY5UDwqSgrY",
+ "timelock": 150,
+ "pq": "6XxJs51RAjpACHLhumztbmJitoeRwEaYHvB6cVac3yzw",
+ "pqBytes": 2232,
+ "proposal": {
+  "gen": 1,
+  "eta": 1393824,
+  "proposed": 1393674,
+  "id": "23b454c220d0bd8e3c5e9af725f174b1f5d82dcac65400293131a930affb4304"
+ },
+ "activate": {
+  "eta": 1393824,
+  "sentAtSlot": 1393836,
+  "activeSince": 1393840,
+  "generation": 1
+ }
+}

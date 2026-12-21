@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>how calm works</title>
+<meta name="description" content="the fee reads the room: about 0.1% when trading is calm, up to 10% when someone panics. it stays in the pool, for the people who provide liquidity.">
+<meta property="og:title" content="how calm works">
+<meta property="og:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
+<meta name="twitter:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/how" aria-current="page">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page">
+  <section class="manifesto" aria-labelledby="why-h">
+    <svg class="mf-line" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 L60 20 L80 6 L100 34 L120 4 L140 36 L160 10 L180 28 L200 20 L600 20"/></svg>
+    <p class="eyebrow" id="why-h">why calm exists</p>
+    <p>red waterfalls everywhere. a chart starts to climb, one wallet panics, ten more follow, and the people who believed in it are left holding the bottom. jeeting is at an all-time high, and holding has started to feel like a mistake.</p>
+    <p class="mf-mid">we wanted to change the math.</p>
+    <p>calm is a pool where the fee reads the room. trade normally and you pay almost nothing. panic sell into a falling chart and you pay up to 10%. buy the dip and you pay less. that fee never leaves. it stays in the pool and pays the people providing its liquidity.<span data-holder-rewards> and with holder rewards on, the coin's creator fees flow back to the people who hold.</span><span data-no-holder-rewards> the pool starts small. the team adds its pump.fun creator fees to it as they come in, and anyone can add liquidity and earn the fees too.</span></p>
+    <p class="mf-big"><span class="r">panic</span> funds the patient.</p>
+    <p>we built calm to make holding make sense again: patience cheap, panic expensive, conviction the winning trade.</p>
+    <p class="mf-big mf-end">stay calm. hold the line.</p>
+  </section>
+  <div class="prose">
+    <p class="eyebrow">how it works</p>
+    <h1>calm is cheap.<br><em>panic is expensive.</em></h1>
+    <p class="lead">calm is a pool on solana you can trade against. every trade pays a fee, and the fee reads the room.</p>
+  </div>
+  <ol class="steps reveal how-steps">
+    <li class="glass">
+      <svg viewBox="0 0 200 90" aria-hidden="true" class="dia d1"><path class="flat" d="M10 45 H190"/><circle class="dot" r="4" cx="10" cy="45"/><circle class="dot b" r="4" cx="10" cy="45"/></svg>
+      <span class="n">1</span><h3>a quiet chart is cheap.</h3><p>about 0.1% while the chart is quiet, for buys and sells alike: less than most pools charge.</p>
+    </li>
+    <li class="glass">
+      <svg viewBox="0 0 200 90" aria-hidden="true" class="dia d2"><path class="zig" d="M10 45 L40 45 L52 20 L64 70 L78 15 L92 72 L106 25 L118 60 L130 45 L190 45"/></svg>
+      <span class="n">2</span><h3>panic pays up to 10%.</h3><p>a big sell moves the market, and the next sell pays at least as much, usually more. the fee settles back on its own as things calm down.</p>
+    </li>
+    <li class="glass">
+      <svg viewBox="0 0 200 90" aria-hidden="true" class="dia d3"><rect class="tank" x="60" y="12" width="80" height="66" rx="10"/><rect class="fill" x="62" y="14" width="76" height="62" rx="8"/><path class="drip" d="M100 0 V10"/></svg>
+      <span class="n">3</span><h3>the fee stays in the pool.</h3><p>the people who provide liquidity earn it. a panic sell pays the most per trade. <a href="/#liquidity">how to earn it →</a></p>
+    </li>
+  </ol>
+  <div class="prose reveal">
+    <h2>why a fee that moves</h2>
+    <p>most pools charge everyone the same. that is too much on a quiet day and far too little when someone dumps a bag and the price falls through the floor. calm charges <b>what the moment costs</b>: almost nothing when it is calm, and a lot to whoever is rushing for the exit.</p>
+    <h2>the fee rule</h2>
+    <p>the fee comes from a public <b>fee rule</b>: how much the market has moved lately, and which way. every trade is priced by it, in the program, on chain. you can see the rule in use, and test any trade against it, on the <a href="/">home page</a>.</p>
+    <h2>versions</h2>
+    <p>new fee rules are tested against real trading. when one does better for the pool, it ships as a new <b>version</b>. before it goes live it sits in a <b>waiting period</b>, in public, so anyone can see it coming. <a class="pf-to" href="/proof#f-wait">proof →</a></p>
+    <h2>the proven cap</h2>
+    <p>the program caps the fee at 10%. it refuses any fee rule above that, and a machine-checked proof shows no trade can be charged more than its rule allows. that is <b>proven, not promised</b>: <a href="/proof#exact">check it yourself</a>. the proof covers the program's lean 4 model; the published build is checked against it by <a href="/proof#difftest">differential tests</a>. the program stores the certificate's hash and does not check the proof on chain. until the program is locked, its upgrade key could replace it; the mainnet policy is <b data-fact="upgrade">posted at launch</b>. <a class="pf-to" href="/proof#upgrade-key">proof →</a></p>
+    <h2>no tax</h2>
+    <p>the token itself has no tax. transfers are free. the only fee is the pool's, and only when you trade through it.</p>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

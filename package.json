@@ -1,0 +1,31 @@
+{
+  "name": "eidos",
+  "private": true,
+  "type": "module",
+  "description": "Eidos: an AI evolves a Solana market maker; Lean proves every version safe before it goes live.",
+  "scripts": {
+    "test": "node tools/test.mjs",
+    "test:rust": "node tools/test.mjs --rust",
+    "test:full": "node tools/test.mjs --full",
+    "loop": "node loop/run.mjs",
+    "console": "node tools/console/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
+    "@noble/post-quantum": "0.7.1",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.98.4",
+    "@vercel/blob": "3.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/cinzel": "5.3.1",
+    "@fontsource/eb-garamond": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@resvg/resvg-wasm": "2.6.2",
+    "esbuild": "0.28.2",
+    "lightweight-charts": "^5.4.0"
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "calm-core"
+description = "Eidos genome interpreter and pool math. Mirrors proofs/Eidos/*.lean exactly."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"

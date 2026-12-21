@@ -1,0 +1,90 @@
+.lock-page { padding-top: clamp(2.25rem, 6vw, 4.5rem); padding-bottom: 5rem; }
+.lc-intro .eyebrow { margin: 0 0 1rem; display: flex; gap: .65rem; align-items: center; }
+.lc-intro .eyebrow a { text-decoration: none; }
+.lc-intro .eyebrow span { color: var(--faint); }
+.lc-intro h1 { margin: 0; text-wrap: balance; }
+.lc-intro h1 em { color: var(--calm-hi); }
+.lc-intro .lead { max-width: 43rem; margin: 1rem 0 2rem; font-size: clamp(1rem, 1.7vw, 1.22rem); }
+.lc-lab {
+  display: grid;
+  grid-template-columns: minmax(330px, 38%) minmax(0, 1fr);
+  --space: clamp(1.35rem, 3vw, 2.2rem);
+  background: radial-gradient(ellipse at 62% 15%, #163048 0, transparent 62%), linear-gradient(135deg, #162635, #0a1621 80%);
+  border-radius: 26px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.lc-settings, .lc-view { min-width: 0; padding: var(--space); }
+.lc-settings { border-right: 1px solid var(--stroke-2); background: #09142066; }
+.lc-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.lc-heading h2 { font-size: 1.42rem; margin: 0; letter-spacing: -.04em; }
+.lc-disclaimer { margin: .25rem 0 1.4rem; font-size: .86rem; color: #e3c27a; }
+.lc-settings label { display: block; margin: 1.25rem 0 .45rem; font-size: .91rem; font-weight: 550; }
+.lc-input { display: flex; gap: .4rem; align-items: center; padding: 0 .94rem; background: #030e189c; border: 1px solid var(--stroke-2); border-radius: 13px; }
+.lc-input:focus-within { border-color: var(--calm-hi); box-shadow: 0 0 0 3px #a9cbe619; }
+.lc-input:has([aria-invalid="true"]) { border-color: var(--panic-hi); }
+.lc-input input { font: inherit; font-size: 1.23rem; font-weight: 550; color: var(--text); width: 100%; min-width: 0; padding: .7rem 0; background: transparent; border: 0; outline: none; }
+.lc-input span { white-space: nowrap; color: var(--calm-hi); font-size: .82rem; font-weight: 550; }
+.lc-settings small { display: block; color: var(--panic-hi); margin-top: .32rem; }
+.lc-settings small:empty { display: none; }
+.lc-presets { display: flex; gap: .48rem; margin-top: .8rem; flex-wrap: wrap; }
+.lc-lab .chip { min-height: 36px; padding: .28rem .85rem; }
+.lc-presets [aria-pressed="true"] { color: #d4edff; border-color: var(--calm); background: #6e9bc025; }
+.lc-help, .lc-readout p { color: var(--mute); font-size: .84rem; margin: .5rem 0 0; }
+.lc-view { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; }
+.lc-view > .lc-help { margin: -.25rem .1rem 0; }
+.lc-picture { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: center; gap: clamp(1rem, 2.6vw, 2.25rem); }
+.lc-dial { position: relative; width: 100%; max-width: 238px; justify-self: center; container-type: inline-size; }
+.lc-dial svg { display: block; width: 100%; }
+#lc-level { transition: transform .65s var(--ease); }
+#lc-level path { animation: lc-wave 9s linear infinite; }
+#lc-level path:last-child { animation-direction: reverse; animation-duration: 13s; }
+@keyframes lc-wave { to { transform: translateX(-240px); } }
+#lc-arc { filter: drop-shadow(0 0 5px #9fd4ff90); transition: stroke-dashoffset .65s var(--ease); }
+.lc-center { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-shadow: 0 1px 6px #020812; }
+.lc-center b { letter-spacing: -.055em; font-size: clamp(1.4rem, 2.9vw, 2.35rem); line-height: 1.12; }
+.lc-center span { font-size: .86rem; color: #cddfee; }
+.lc-readout { overflow-wrap: anywhere; }
+.lc-readout #lc-term { font-weight: 600; color: var(--calm-hi); font-size: .95rem; margin: 0 0 .55rem; }
+.lc-readout strong { display: block; font-size: clamp(2rem, 4.3vw, 3.5rem); line-height: 1; letter-spacing: -.065em; }
+.lc-readout #lc-reward:not(:empty) { font-variant-numeric: normal; }
+.lc-readout:has(.lc-long) strong { font-size: clamp(1.35rem, 2.7vw, 2rem); }
+.lc-readout p:last-child { max-width: 17rem; font-size: .93rem; }
+.lc-options { display: grid; gap: .46rem; }
+.lc-option { min-height: 53px; display: grid; grid-template-columns: minmax(5rem, 1fr) 3rem minmax(4.5rem, 1fr) minmax(0, 1.5fr); align-items: center; gap: .5rem; font: inherit; font-size: .95rem; text-align: left; padding: .75rem 1.05rem; cursor: pointer; border-radius: 14px; color: var(--text); border: 1px solid var(--stroke-2); background: #04101c61; transition: background .2s, border-color .2s; }
+.lc-option:hover { border-color: var(--calm); }
+.lc-option[aria-pressed="true"] { background: linear-gradient(110deg, #6e9bc03b, #6e9bc018); border-color: #93bbdb; }
+.lc-option strong { letter-spacing: -.025em; }
+.lc-option strong::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: .5rem; border-radius: 50%; border: 1px solid #83a0b5; }
+.lc-option[aria-pressed="true"] strong::before { background: #bbddf6; box-shadow: 0 0 12px #b1ddff90; }
+.lc-option span { color: var(--calm-hi); }
+.lc-option b { text-align: right; overflow-wrap: anywhere; }
+.lc-math { margin: 1.7rem 0 0; max-width: 46rem; color: var(--mute); font-size: .93rem; }
+.lc-math summary { color: var(--calm-hi); font-weight: 550; cursor: pointer; }
+@media (max-width: 850px) {
+  .lc-lab { grid-template-columns: 100%; }
+  .lc-settings { border: 0; border-bottom: 1px solid var(--stroke-2); }
+  .lc-dial { max-width: 195px; }
+  .lc-center b { font-size: 1.8rem; }
+  .lc-readout strong { font-size: 2.5rem; }
+}
+@media (max-width: 540px) {
+  .lc-lab { --space: 1.05rem; border-radius: 20px; }
+  .lc-option { grid-template-columns: auto auto 1fr; font-size: .88rem; gap: .25rem .75rem; padding: .66rem .8rem; }
+  .lc-option b { grid-column: 1 / -1; text-align: left; padding-left: 1.2rem; }
+  .lc-option span:last-of-type { text-align: right; }
+  .lc-readout strong { font-size: 1.85rem; }
+  .lc-readout:has(.lc-long) strong { font-size: clamp(1rem, 4.4vw, 1.35rem); line-height: 1.15; }
+  .lc-readout .lc-long { display: inline-block; max-width: 100%; }
+  .lc-readout #lc-term, .lc-readout p:last-child { font-size: .81rem; }
+  .lc-center span { font-size: .72rem; }
+  .lc-center b { font-size: min(5vw, 15cqw); }
+  .lc-input span { font-size: .76rem; }
+  .lc-lab .chip { padding: .25rem .7rem; }
+}
+@media (max-width: 360px) {
+  .lc-option { padding: .6rem; gap: .2rem .45rem; font-size: .8rem; grid-template-columns: auto auto minmax(0, 1fr); }
+  .lc-option span:last-of-type { overflow-wrap: anywhere; }
+  .lc-center span { font-size: .64rem; }
+  .lc-picture { gap: .7rem; }
+}

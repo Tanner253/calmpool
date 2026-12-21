@@ -1,0 +1,350 @@
+[
+ {
+  "name": "04-mint",
+  "purpose": "TEST mint: CreateAccountWithSeed + InitializeMint2 + ATA + MintTo 1B",
+  "id": "ae9548bf40b391219f02972dfc6229f73e3335726fa62c9cef684fef5e38cdaf",
+  "landed": true,
+  "size": 4160,
+  "cuUsed": 17080,
+  "cuLimit": 100000,
+  "fee": 5000,
+  "confirmMs": 652,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": []
+ },
+ {
+  "name": "05-init-pool",
+  "purpose": "InitPool TEST / Token-2022 wSOL, launch genome + cert, timelock 150 slots, ML-DSA creator (upgrade authority) and genome authority",
+  "id": "192c87b1bb0fc5757a85be989ba696ba4f6488f9092b4d65db7e5031ef7dceb0",
+  "landed": true,
+  "size": 4305,
+  "cuUsed": 49366,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 706,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": []
+ },
+ {
+  "name": "06-pq-init",
+  "purpose": "PqInit: commit WOTS+ key 0 hash",
+  "id": "31aa44cd84483130dcd64ed79b67db099a48becc76ce682ac8e584133108420f",
+  "landed": true,
+  "size": 3985,
+  "cuUsed": 9305,
+  "cuLimit": 50000,
+  "fee": 5000,
+  "confirmMs": 717,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": []
+ },
+ {
+  "name": "07-add-liquidity",
+  "purpose": "AddLiquidity: wrap 10 SOL (Token-2022), 100M TEST, share account",
+  "id": "791dd78d7a00f49f12b5165d4511567ed0007b4b81e40edabfcf3939cc95f796",
+  "landed": true,
+  "size": 4325,
+  "cuUsed": 59849,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 722,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": []
+ },
+ {
+  "name": "08-swap-buy-1",
+  "purpose": "Swap SOL to TEST (wrap, swap, unwrap), ML-DSA only",
+  "id": "e2fd332519455d01bf49c03520ae027bef380a0621ad0e327101eb328a371b54",
+  "landed": true,
+  "size": 4284,
+  "cuUsed": 50718,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 364,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=b2a in=100000000 out=955096618161 fee_ppm=7055 vol=646 drift=344"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "08-swap-sell-1",
+  "purpose": "Swap TEST to SOL (unwrap), ML-DSA only",
+  "id": "1988722f8092cd32cc28f1f85537342823c0a94d67eab508657df3843bd92c4c",
+  "landed": true,
+  "size": 4217,
+  "cuUsed": 41911,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 627,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=a2b in=500000000000 out=49837021 fee_ppm=45967 vol=748 drift=242"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "08-swap-buy-2",
+  "purpose": "Swap SOL to TEST (wrap, swap, unwrap), ML-DSA only",
+  "id": "5e497469a576b24fb507647138bd11c5dc5f486e12f3043ed580fdee0c723134",
+  "landed": true,
+  "size": 4284,
+  "cuUsed": 50687,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 352,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=b2a in=100000000 out=883913239983 fee_ppm=72873 vol=944 drift=438"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "08-swap-sell-2",
+  "purpose": "Swap TEST to SOL (unwrap), ML-DSA only",
+  "id": "fb1b57de758874d2ca0a672de60fa2e03ea97487526e7e0f0bd61b106df3066f",
+  "landed": true,
+  "size": 4217,
+  "cuUsed": 41880,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 349,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=a2b in=500000000000 out=47447168 fee_ppm=99924 vol=1046 drift=336"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "08-swap-buy-3",
+  "purpose": "Swap SOL to TEST (wrap, swap, unwrap), ML-DSA only",
+  "id": "59bacf8fbeac2053c19d3034ea09a13318f53349e15387c9287e3e938ed3c420",
+  "landed": true,
+  "size": 4284,
+  "cuUsed": 50688,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 354,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=b2a in=100000000 out=850576039142 fee_ppm=100000 vol=1241 drift=531"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "08-swap-sell-3",
+  "purpose": "Swap TEST to SOL (unwrap), ML-DSA only",
+  "id": "d0eb03cba475083b60c12bb0014efbf10024416a5a084c9322d32f7a802066ca",
+  "landed": true,
+  "size": 4217,
+  "cuUsed": 41880,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 635,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=a2b in=500000000000 out=47861152 fee_ppm=99920 vol=1344 drift=428"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "09a-calm-swap-before",
+  "purpose": "Tiny buy (0.001 SOL) in a calm market, before the proposal: the active rule's floor",
+  "id": "a7c3da0ee73146b5bfa22213544e491f4a7824136e7e91ed691cd613cbfedd06",
+  "landed": true,
+  "size": 4284,
+  "cuUsed": 50512,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 356,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=b2a in=1000000 out=9438292351 fee_ppm=1117 vol=43 drift=14"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "09-propose-wots",
+  "purpose": "PqWrite (all 2176 B of the WOTS+ signature) + Propose generation 1 (fee_min 1,100 → 2,200 ppm), one transaction",
+  "id": "23b454c220d0bd8e3c5e9af725f174b1f5d82dcac65400293131a930affb4304",
+  "landed": true,
+  "size": 6250,
+  "cuUsed": 110672,
+  "cuLimit": 1000000,
+  "fee": 5000,
+  "confirmMs": 343,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:propose rule=1 eta=1393822"
+  ],
+  "logsFrom": "simulateTransaction just before sending",
+  "wotsKey": 0,
+  "wotsHashes": 527
+ },
+ {
+  "name": "10-activate",
+  "purpose": "Activate generation 1 after the 150-slot timelock",
+  "id": "b8fe0eb5b404d8b10eda52edc35ad1d6c08eb0d84043a7704304d74f363934b6",
+  "landed": true,
+  "size": 3887,
+  "cuUsed": 7120,
+  "cuLimit": 50000,
+  "fee": 5000,
+  "confirmMs": 352,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:activate rule=1"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "10a-calm-swap-after",
+  "purpose": "Tiny buy (0.001 SOL) in a calm market, after activation: the new rule's floor",
+  "id": "3c64b32666eaf001eb538469d86aa3793e99bce0a6b5feec3857b131018db2d6",
+  "landed": true,
+  "size": 4284,
+  "cuUsed": 50409,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 345,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": null,
+  "logs": [
+   "Program log: calm:swap dir=b2a in=1000000 out=9426232200 fee_ppm=2200 vol=22 drift=8"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "11a-wots-flipped-byte",
+  "purpose": "Propose with key 1's WOTS+ signature, one byte flipped",
+  "id": "f99d88600364b461520263abb8bbe36b90e8e9c93ee71262969c001d1fb642bf",
+  "landed": true,
+  "size": 6250,
+  "cuUsed": 103148,
+  "cuLimit": 1000000,
+  "fee": 5000,
+  "confirmMs": 360,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": "{\"InstructionError\":[\"1\",{\"Custom\":\"6010\"}]}",
+  "logs": [
+   "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM failed: custom program error: 0x177a"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "11b-wots-key0-reuse",
+  "purpose": "Propose with spent key 0 (its landed signature replayed)",
+  "id": "f3ba5f53ef287fd1295e43f2ca46a852184bc9a39f7107b22503c0c19b6c5672",
+  "landed": true,
+  "size": 6250,
+  "cuUsed": 103148,
+  "cuLimit": 1000000,
+  "fee": 5000,
+  "confirmMs": 630,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": "{\"InstructionError\":[\"1\",{\"Custom\":\"6010\"}]}",
+  "logs": [
+   "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM failed: custom program error: 0x177a"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "11c-mldsa-no-context",
+  "purpose": "Transfer 0.001 SOL signed by the same ML-DSA key without the address context",
+  "id": "cc22346a5ab0d4fe15ab03120673240129ec71572b9c41f9f0b63a43a2a65558",
+  "landed": false,
+  "size": 3898,
+  "cuUsed": null,
+  "cuLimit": 10000,
+  "fee": null,
+  "confirmMs": null,
+  "schemes": null,
+  "err": "SignatureFailure (cluster signature check); never landed",
+  "logs": [],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "11d-wrong-signer-cancel",
+  "purpose": "Cancel on the pool signed by a different ML-DSA key",
+  "id": "3c50aff1af3159d71578a0f93f94f29dd4a929cc23ef581103233ed3961d1acb",
+  "landed": true,
+  "size": 3887,
+  "cuUsed": 2411,
+  "cuLimit": 50000,
+  "fee": 5000,
+  "confirmMs": 343,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": "{\"InstructionError\":[\"0\",{\"Custom\":\"6002\"}]}",
+  "logs": [
+   "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM failed: custom program error: 0x1772"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ },
+ {
+  "name": "11d-wrong-signer-swap",
+  "purpose": "Swap from the main key's TEST account, signed by a different ML-DSA key",
+  "id": "921f0349f631ec0cc0161c92347728cd9e7a5a546f3b5f0df3b733ea62f32c2b",
+  "landed": true,
+  "size": 4209,
+  "cuUsed": 24502,
+  "cuLimit": 200000,
+  "fee": 5000,
+  "confirmMs": 618,
+  "schemes": [
+   "ML-DSA-44"
+  ],
+  "err": "{\"InstructionError\":[\"1\",{\"Custom\":\"4\"}]}",
+  "logs": [
+   "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA failed: custom program error: 0x4",
+   "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM failed: custom program error: 0x4"
+  ],
+  "logsFrom": "simulateTransaction just before sending"
+ }
+]

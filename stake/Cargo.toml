@@ -1,0 +1,10 @@
+﻿# calm-stake: its own workspace, so the AMM's committed Cargo.lock (and its reproducible build) never moves
+[workspace]
+resolver = "2"
+members = ["programs/calm-stake"]
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"

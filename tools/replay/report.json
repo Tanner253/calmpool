@@ -1,0 +1,112 @@
+{
+ "file": "C:\\Users\\perci\\source\\repos\\calm\\web\\data\\replay.json",
+ "bytes": 307238,
+ "source": {
+  "pulledAt": "2026-12-20T22:29:50.177Z",
+  "transactions": 35042,
+  "kinds": {
+   "buy": 4793,
+   "sell": 6376,
+   "liquidityIn": 0,
+   "liquidityOut": 18,
+   "none": 22014,
+   "partial": 1841
+  },
+  "chainBreaks": 0
+ },
+ "label": "replay: real $Pnut trades (Raydium, 2026-12-18 to 2026-12-19 UTC) run through calm's fee rule. not affiliated with $Pnut. not calm's own market.",
+ "history24h": {
+  "name": "24h before open (the page opens on this)",
+  "from": "2026-12-18T00:31:47.000Z",
+  "to": "2026-12-19T00:29:55.000Z",
+  "trades": 8463,
+  "buys": 3587,
+  "sells": 4876,
+  "volumeSol": 22139.16,
+  "calmFeesSol": 1271.777,
+  "realFeesSol": 55.348,
+  "realLpFeesSol": 48.706,
+  "calmAvgPpm": 57445,
+  "medianPpm": 99918,
+  "p90Ppm": 100000,
+  "p99Ppm": 100000,
+  "over1pct": 3776,
+  "over1pctShare": 44.62,
+  "paidByPanicSol": 507.558,
+  "largestTrade": {
+   "realTime": "2026-12-18T23:20:43.000Z",
+   "dir": "a2b",
+   "sol": 4810.62,
+   "coins": 106483025,
+   "feePpm": 1100,
+   "calmFeeSol": 5.2917,
+   "raydiumFeeSol": 12.0266,
+   "sig": "5APm34hkcPZBAk7ov3hQdj1xeCboeLxuA8hGmchBPJTspeRYLex9ddN5MShUw9znooAmNp2SP3q1Quxri2QiYYd1"
+  },
+  "atCap": {
+   "trades": 5706,
+   "buys": 2304,
+   "calmFeesSol": 1184.471
+  },
+  "biggestPanic": {
+   "realTime": "2026-12-18T23:33:11.000Z",
+   "sol": 321.548,
+   "coins": 7163634,
+   "feePpm": 100000,
+   "calmFeeSol": 32.1548,
+   "raydiumFeeSol": 0.8039,
+   "sig": "2VYNC6CurzJoiMrXhsDWBS5wt2SKm6n5TCNn3cokjDbEVevNGJ5QPKFzpmv98V9HsT4WqmcC5i9aqY8LeRY5prtY"
+  }
+ },
+ "liveTail": {
+  "name": "after open (arrives live)",
+  "from": "2026-12-19T00:30:01.000Z",
+  "to": "2026-12-19T05:57:23.000Z",
+  "trades": 2706,
+  "buys": 1206,
+  "sells": 1500,
+  "volumeSol": 4981.74,
+  "calmFeesSol": 20.919,
+  "realFeesSol": 12.454,
+  "realLpFeesSol": 10.96,
+  "calmAvgPpm": 4199,
+  "medianPpm": 2105,
+  "p90Ppm": 6801,
+  "p99Ppm": 29737,
+  "over1pct": 35,
+  "over1pctShare": 1.29,
+  "paidByPanicSol": 2.793,
+  "largestTrade": {
+   "realTime": "2026-12-19T01:59:46.000Z",
+   "dir": "a2b",
+   "sol": 119.06,
+   "coins": 1973284,
+   "feePpm": 1100,
+   "calmFeeSol": 0.131,
+   "raydiumFeeSol": 0.2977,
+   "sig": "2qnBsoMXrc7BhAG2WXiN5czoAwATfGcjGyubk3tyiri9DJ8bStAPHpv3VaDJbHTEN11zZfRofL6rn5powHJQ1LKw"
+  },
+  "atCap": {
+   "trades": 0,
+   "buys": 0,
+   "calmFeesSol": 0
+  },
+  "biggestPanic": {
+   "realTime": "2026-12-19T00:54:12.000Z",
+   "sol": 15.488,
+   "coins": 300000,
+   "feePpm": 45629,
+   "calmFeeSol": 0.7067,
+   "raydiumFeeSol": 0.0387,
+   "sig": "Fx3pxV5FdsXZ41nt3FGjCmYUW7zWskoAboCeUb1Hx2UrCn3MJBBgiWge3rsJngiXxkPb6VMCYFsDtBqYjpVxExE"
+  }
+ },
+ "tracking": {
+  "maxDeviationPct": 5.39,
+  "at": "2026-12-18T23:21:17.000Z",
+  "endCalmPx": 0.00006179237212839478,
+  "endRealPx": 0.00006281901904440665,
+  "endDeviationPct": -1.63
+ },
+ "sigsKept": 308
+}

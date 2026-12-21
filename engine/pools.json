@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sol-usdc",
+    "dex": "Raydium CLMM",
+    "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+    "base": "SOL",
+    "quote": "USDC",
+    "feeRef": 400,
+    "regime": "major pair, deep and calm"
+  },
+  {
+    "id": "trump-usdc",
+    "dex": "Meteora DLMM",
+    "address": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
+    "base": "TRUMP",
+    "quote": "USDC",
+    "feeRef": 2000,
+    "regime": "large memecoin, dynamic-fee venue"
+  },
+  {
+    "id": "claudia-sol",
+    "dex": "PumpSwap",
+    "address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+    "base": "CLAUDIA",
+    "quote": "SOL",
+    "feeRef": 2500,
+    "regime": "young memecoin, violent"
+  }
+]

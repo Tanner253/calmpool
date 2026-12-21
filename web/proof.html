@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>calm: proof</title>
+<meta name="description" content="the code on chain, the fee rule, its certificate, the proven cap and the waiting period, each checked in your browser against the chain.">
+<meta property="og:title" content="calm: proof">
+<meta property="og:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
+<meta name="twitter:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof" aria-current="page">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page">
+  <div class="prose">
+    <p class="eyebrow">proof</p>
+    <h1>proven, not promised.</h1>
+    <p class="lead">each live line below is checked in your browser, against the chain, when this page loads. every section ends with a way to check it yourself. <span class="net" id="net"></span></p>
+  </div>
+  <div class="pf">
+    <nav class="pf-toc" id="pf-toc" aria-label="on this page">
+      <p class="pf-toc-h">on this page</p>
+      <ol>
+        <li><a href="#program">the program on mainnet</a></li>
+        <li><a href="#upgrade-key">the upgrade key</a></li>
+        <li><a href="#fee-rule">the fee rule and its certificate</a></li>
+        <li><a href="#exact">what's proven, exactly</a></li>
+        <li><a href="#difftest">tested against the proofs</a></li>
+        <li><a href="#pq">post-quantum signatures (wots+)</a></li>
+        <li><a href="#edgenet">tested on edgenet</a></li>
+        <li><a href="#keys">every key, and what it can do</a></li>
+        <li><a href="#credits">built with</a></li>
+      </ol>
+    </nav>
+    <div class="pf-body">
+      <section class="pf-sec" id="program" aria-labelledby="program-h">
+        <h2 id="program-h">the program on mainnet</h2>
+        <div class="mn-strip mn-full glass" id="mn-strip" hidden><p class="mn-h"><span class="pill sm mn-pill">mainnet · before launch</span> <span class="small">read live from mainnet, apart from the test-network checks below.</span></p><ul class="mn-list" aria-live="polite"></ul></div>
+        <div class="glass pf-card"><span class="k">the code this site trades on</span><div id="f-program">checking…</div>
+          <div class="pf-v"><b>verify it yourself</b><span>on mainnet, hash the program's code with solana-verify and compare it with the build hash posted here:</span><code class="cmd">solana-verify get-program-hash -u https://api.mainnet-beta.solana.com CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw</code><span>it should print <code>eff64d2773c579a4b59d214d3af513c83555ca9da267b079e5efdf279dc8391f</code>. or open <a class="ext" href="https://explorer.solana.com/address/CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw" target="_blank" rel="noopener">the program on the explorer ↗</a>.</span></div>
+        </div>
+      </section>
+      <section class="pf-sec" id="upgrade-key" aria-labelledby="upgrade-key-h">
+        <h2 id="upgrade-key-h">the upgrade key</h2>
+        <div class="glass pf-card"><span class="k">who can replace the program</span><div id="f-upgrade">checking…</div>
+          <p>until the program is locked, its upgrade key can replace the program's code at any time, with no waiting period and no second signature, and new code could change anything, withdraw rules included. solana checks only an <code>Ed25519</code> signature for upgrades. once the program is locked, nobody can change it again. on mainnet, the policy is <b data-fact="upgrade">posted at launch</b>.</p>
+          <div class="pf-v"><b>verify it yourself</b><span>the "authority" line shows the key, or "none" once the program is locked:</span><code class="cmd">solana program show CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw -u mainnet-beta</code></div>
+        </div>
+      </section>
+      <section class="pf-sec" id="fee-rule" aria-labelledby="fee-rule-h">
+        <h2 id="fee-rule-h">the fee rule and its certificate</h2>
+        <ul class="facts" id="facts">
+          <li class="glass"><span class="k">the fee rule in use</span><div id="f-rule">checking…</div></li>
+          <li class="glass"><span class="k">its certificate</span><div id="f-cert">checking…</div></li>
+          <li class="glass"><span class="k">the proven cap</span><div id="f-cap">checking…</div></li>
+          <li class="glass"><span class="k">the waiting period</span><div id="f-wait">checking…</div></li>
+          <li class="glass"><span class="k">every version so far</span><div id="f-history">checking…</div></li>
+          <li class="glass"><span class="k">what the proof covers</span><div>the proof covers the program's lean 4 model; the published build is checked against it by differential tests. the program stores the certificate's hash and does not check the proof on chain.</div></li>
+          <li class="glass"><span class="k">source</span><div id="f-source">the proofs, in lean 4: <a href="/source/lean/">browse</a>. the certificate for each version: <a href="/source/v1.lean">v1</a>.</div></li>
+        </ul>
+        <div class="pf-v"><b>verify it yourself</b><span>the mainnet launch rule's certificate should hash to the value the pool stores (<code>7f63ea2b…a980</code>):</span><code class="cmd">curl -s https://calmpool.fun/source/lean/Certs/Mainnet/Gen0000.lean | sha256sum</code><span>to re-check every proof, download <a href="/source/lean/">the lean 4 files</a> and run <code>lake build</code> (lean 4.37.1).</span></div>
+      </section>
+      <section class="exact pf-sec" id="exact" aria-labelledby="exact-h">
+        <h2 id="exact-h">what's proven, exactly</h2>
+        <ul class="exact-list">
+          <li class="glass"><b>the fee limits.</b> lean 4 proves every fee rule the program accepts keeps the fee between 0.01% and 10%. the first mainnet rule's own range is 0.11% to 10%. <span class="pf-thm">see <code>fee_bounds</code> in <a href="/source/lean/Calm/Fee.lean"><code>Calm/Fee.lean</code></a></span></li>
+          <li class="glass"><b>direction and speed.</b> lean 4 proves a trade that pushes the price further along its recent move never pays a lower fee than the opposite trade, and the launch rule's certificate proves its fee never falls as volatility rises. <span class="pf-thm">see <code>with_move_pays_more</code> in <a href="/source/lean/Calm/Fee.lean"><code>Calm/Fee.lean</code></a></span></li>
+          <li class="glass"><b>the pool.</b> lean 4 proves a swap never lowers the pool's k (a times b) and never creates shares, and a deposit or withdrawal never lowers the reserves behind each existing share. 1,000 shares are locked at the first deposit and never leave. <span class="pf-thm">see <code>swap_safe</code>, <code>add_safe</code> and <code>remove_safe</code> in <a href="/source/lean/Calm/Pool.lean"><code>Calm/Pool.lean</code></a></span></li>
+          <li class="glass"><b>how the proofs are built.</b> lean 4.37.1 with no mathlib. no <code>sorry</code> and no <code>native_decide</code>, and the main theorems use only lean 4's standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>). <span class="pf-thm">see <a href="/source/lean/Calm/Axioms.lean"><code>Calm/Axioms.lean</code></a></span></li>
+          <li class="glass"><b>what isn't covered.</b> the proofs are about a lean 4 model of the program: account checks and calls to other programs sit outside it, nothing is proven about sha-256 itself, and none of this is an audit.</li>
+        </ul>
+        <div class="pf-v"><b>verify it yourself</b><span>download <a href="/source/lean/">the lean 4 files</a>, keep the folders as shown, then:</span><code class="cmd">lake build</code><span>it checks the model, every theorem above and every certificate. any <code>sorry</code> or failed step stops the build.</span></div>
+      </section>
+      <section class="pf-sec" id="difftest" aria-labelledby="difftest-h">
+        <h2 id="difftest-h">tested against the proofs</h2>
+        <div class="glass pf-card">
+          <p><b>tested, not proven.</b> the rust code the program runs was compared with the lean 4 reference on 4,281,500 random cases with 0 mismatches. that is strong testing, not a proof that the two are equal.</p>
+          <p>as a second check, the fee function was compiled from lean 4 to a solana program with lean-svm: that build passed its strict <code>--certify</code> check and matched the rust core on 700,000 test cases in litesvm with 0 mismatches. it is a research build, not the deployed program.</p>
+          <div class="pf-v"><b>verify it yourself</b><span>the rust source and the test runner are not published on this site, so these counts can't be re-run from here. what you can check: the lean 4 reference itself, with <code>lake build</code> (<a href="#exact">above</a>), and the deployed code's hash (<a href="#program">top of the page</a>).</span></div>
+        </div>
+      </section>
+      <section class="pf-sec" id="pq" aria-labelledby="pq-h">
+        <h2 id="pq-h">post-quantum signatures, for fee-rule proposals only</h2>
+        <div class="glass pf-card">
+          <p><b>new fee rules need a one-time signature.</b> once a pool's one-time key chain is set up, proposing a new fee rule needs a hash-based one-time signature (<code>WOTS+</code>, over <code>SHA-256</code>) on top of the fee key's normal signature, checked on chain. each one-time key can approve at most one proposal, and the chain can be set up only once: both proven in lean 4 and enforced by the program. hash-based signatures are thought to hold up against quantum computers, so a future quantum forgery of the fee key's <code>Ed25519</code> signature alone could not post a rule.</p>
+          <p><b>what it doesn't cover.</b> this covers fee-rule proposals only: swaps, wallets and the upgrade key use solana's usual ed25519 signatures, and until the program is locked its upgrade key can replace the whole program. the one-time keys are kept on the same machine as the fee key, so they are not a second, independent approver. on mainnet it starts once the pool's key chain is set up.</p>
+          <div class="pf-v"><b>verify it yourself</b><span>the rules are <code>pqInit_once</code>, <code>pqUses_mono</code> and <code>propose_pq</code> in <a href="/source/lean/Calm/Gov.lean"><code>Calm/Gov.lean</code></a>. to watch it work on a live cluster, see a real one-time-signed proposal and two forged ones being refused <a href="#edgenet">on edgenet, below</a>.</span></div>
+        </div>
+      </section>
+      <section class="pf-sec" id="edgenet" aria-labelledby="edgenet-h">
+        <h2 id="edgenet-h">tested on edgenet, solana's post-quantum test cluster</h2>
+        <p class="pf-net"><span class="pill sm">edgenet test cluster, not mainnet</span> <span class="small">test sol and fresh keys, 2026-12-20. no mainnet key was used.</span></p>
+        <p class="pf-intro">edgenet is the solana foundation's public test cluster for post-quantum signatures (agave 5.0.0-alpha.2): a transaction in the v2 format (<code>TxV2</code>) can be signed with <code>ML-DSA-44</code> (<code>FIPS 204</code>) instead of <code>Ed25519</code>. we deployed calm's program there and ran the pool end to end, with no ed25519 signature at all.</p>
+        <div class="eg-grid">
+          <div class="glass pf-card eg-card"><span class="k">the same code</span>
+            <p class="eg-big">byte for byte</p>
+            <p>the program on edgenet hashes to <code>eff64d27…391f</code>, the same build as the one on mainnet (<a href="#program">above</a>). its upgrade key is an <code>ML-DSA-44</code> address.</p>
+            <p><a class="ext" href="https://explorer.solana.com/address/F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener">the program on edgenet ↗</a></p>
+          </div>
+          <div class="glass pf-card eg-card"><span class="k">swaps with zero ed25519</span>
+            <p class="eg-big">4,284 <small>of 8,192 bytes</small></p>
+            <p>three buys and three sells through the calm pool, each signed by one <code>ML-DSA-44</code> signature (3,734 bytes) and 0 <code>Ed25519</code>. a buy used about 50.7k compute units, a sell 4,217 bytes and about 41.9k; median confirmation 354 ms.</p>
+            <p class="eg-tx"><span>buys</span><a class="ext" href="https://explorer.solana.com/tx/e2fd332519455d01bf49c03520ae027bef380a0621ad0e327101eb328a371b54?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>e2fd3325…1b54</code> ↗</a> <a class="ext" href="https://explorer.solana.com/tx/5e497469a576b24fb507647138bd11c5dc5f486e12f3043ed580fdee0c723134?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>5e497469…3134</code> ↗</a> <a class="ext" href="https://explorer.solana.com/tx/59bacf8fbeac2053c19d3034ea09a13318f53349e15387c9287e3e938ed3c420?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>59bacf8f…c420</code> ↗</a></p>
+            <p class="eg-tx"><span>sells</span><a class="ext" href="https://explorer.solana.com/tx/1988722f8092cd32cc28f1f85537342823c0a94d67eab508657df3843bd92c4c?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>1988722f…2c4c</code> ↗</a> <a class="ext" href="https://explorer.solana.com/tx/fb1b57de758874d2ca0a672de60fa2e03ea97487526e7e0f0bd61b106df3066f?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>fb1b57de…066f</code> ↗</a> <a class="ext" href="https://explorer.solana.com/tx/d0eb03cba475083b60c12bb0014efbf10024416a5a084c9322d32f7a802066ca?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>d0eb03cb…66ca</code> ↗</a></p>
+          </div>
+          <div class="glass pf-card eg-card"><span class="k">a one-time-signed fee rule</span>
+            <p class="eg-big">6,250 <small>bytes · 110,672 cu</small></p>
+            <p>the whole 2,176-byte <code>WOTS+</code> signature and the proposal in one transaction: 76.3% of the size limit, confirmed in 343 ms. it proposed version 2 (floor 0.11% to 0.22%), which switched on after the pool's 150-slot wait.</p>
+            <p class="eg-tx"><span>propose</span><a class="ext" href="https://explorer.solana.com/tx/23b454c220d0bd8e3c5e9af725f174b1f5d82dcac65400293131a930affb4304?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>23b454c2…4304</code> ↗</a></p>
+            <p class="eg-tx"><span>switch on</span><a class="ext" href="https://explorer.solana.com/tx/b8fe0eb5b404d8b10eda52edc35ad1d6c08eb0d84043a7704304d74f363934b6?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>b8fe0eb5…34b6</code> ↗</a></p>
+            <p class="small">this test rule had no lean 4 certificate: its certificate hash was a labelled placeholder. it tested the signature path, not a real rule.</p>
+          </div>
+        </div>
+        <div class="glass pf-card eg-neg">
+          <span class="k">what it refused</span>
+          <ul class="eg-list">
+            <li><b>one byte flipped in the <code>WOTS+</code> signature</b><span>refused: error 6010 (<code>PqSignature</code>)</span><a class="ext" href="https://explorer.solana.com/tx/f99d88600364b461520263abb8bbe36b90e8e9c93ee71262969c001d1fb642bf?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>f99d8860…42bf</code> ↗</a></li>
+            <li><b>a spent one-time key, replayed</b><span>refused: error 6010 (<code>PqSignature</code>)</span><a class="ext" href="https://explorer.solana.com/tx/f3ba5f53ef287fd1295e43f2ca46a852184bc9a39f7107b22503c0c19b6c5672?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>f3ba5f53…5672</code> ↗</a></li>
+            <li><b>an <code>ML-DSA-44</code> signature made without the address context</b><span>refused by the cluster's signature check (<code>SignatureFailure</code>); it never landed, so it has no explorer page</span><code class="eg-id">cc22346a…a558</code></li>
+            <li><b>a cancel signed by a different <code>ML-DSA-44</code> key</b><span>refused: error 6002 (<code>Unauthorized</code>)</span><a class="ext" href="https://explorer.solana.com/tx/3c50aff1af3159d71578a0f93f94f29dd4a929cc23ef581103233ed3961d1acb?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>3c50aff1…1acb</code> ↗</a></li>
+            <li><b>a swap from the main key's account, signed by a different key</b><span>refused by the token program: error 4 (<code>OwnerMismatch</code>); the balance didn't move</span><a class="ext" href="https://explorer.solana.com/tx/921f0349f631ec0cc0161c92347728cd9e7a5a546f3b5f0df3b733ea62f32c2b?cluster=custom&amp;customUrl=https://edgenet.solana.com" target="_blank" rel="noopener"><code>921f0349…2c2b</code> ↗</a></li>
+          </ul>
+          <p class="small">after the run: version 2 live, nothing waiting, one one-time key spent. every landed transaction paid 5,000 lamports. edgenet's rpc returns no program logs, so the logs we kept come from simulating each transaction just before sending it.</p>
+          <div class="pf-v"><b>verify it yourself</b><span>open any transaction above: the explorer shows its version (v2), its signature scheme (<code>ML-DSA-44</code>), its size and its compute units. edgenet is temporary (it was set up to last about a week), so these links will stop working. the raw outputs stay here: every transaction's full rpc answer, by step, under <code>/source/edgenet/</code> (named as in the table, from <a href="/source/edgenet/04-mint.json"><code>04-mint.json</code></a> to <a href="/source/edgenet/11d-wrong-signer-swap.json"><code>11d-wrong-signer-swap.json</code></a>), and the summaries:</span><span class="eg-raw"><a href="/source/edgenet/table.md"><code>table.md</code></a> <a href="/source/edgenet/txs.json"><code>txs.json</code></a> <a href="/source/edgenet/program-hash.txt"><code>program-hash.txt</code></a> <a href="/source/edgenet/zero-ed25519.txt"><code>zero-ed25519.txt</code></a> <a href="/source/edgenet/negative.txt"><code>negative.txt</code></a> <a href="/source/edgenet/state.json"><code>state.json</code></a></span></div>
+        </div>
+      </section>
+      <section class="pf-sec" id="keys" aria-labelledby="keys-h">
+        <h2 id="keys-h">every key, and what it can do</h2>
+        <dl class="pf-keys">
+          <div class="glass pf-card"><dt>the fee key</dt><dd><span id="f-feekey">checking…</span> it can propose a fee rule, switch it on after the full waiting period, and cancel one still waiting. it can't move the pool's coins, mint or burn pool shares, change the program, the waiting period or itself, or switch a rule on early. <span class="pf-thm">see <a href="/source/lean/Calm/Gov.lean"><code>Calm/Gov.lean</code></a></span></dd></div>
+          <div class="glass pf-card"><dt>the upgrade key</dt><dd>can replace the program until it is locked. it is also the only key that can open a pool. it can't cancel a waiting fee rule. <a href="#upgrade-key">read it live →</a></dd></div>
+          <div class="glass pf-card"><dt>the one-time key chain</dt><dd>one <code>WOTS+</code> key per fee-rule proposal, each naming the next. kept with the fee key, so not an independent approver. <a href="#pq">more →</a></dd></div>
+          <div class="glass pf-card"><dt>pool shares</dt><dd>the program has no lock, limit or delay on shares: whoever holds them can withdraw their part at any time, fees included. locking the program doesn't lock shares. <a href="/#liquidity">earn with the pool →</a></dd></div>
+        </dl>
+        <div class="pf-v"><b>verify it yourself</b><span>the fee key is stored in the pool account; open <a class="ext" id="f-pool-link" href="#fee-rule" rel="noopener">the pool on the explorer ↗</a> or read it with <code>client/state.mjs</code>. the upgrade key: <code>solana program show</code>, <a href="#upgrade-key">above</a>.</span></div>
+      </section>
+      <section class="credits glass pf-sec" id="credits" aria-labelledby="cr-h">
+    <h2 id="cr-h">built with</h2>
+    <ul class="credit-list">
+      <li><a href="https://lean-lang.org/" rel="noopener">lean 4</a>, from the lean fro: the language and proof checker behind every proof here.</li>
+      <li><a href="https://github.com/aeyakovenko/lean-svm" rel="noopener">lean-svm</a>, by anatoly yakovenko (toly): we compiled the fee function from lean 4 to a solana program with it, as a check. that build passed its strict <code>--certify</code> check and matched the rust core on 700,000 test cases in litesvm with 0 mismatches. it is a research build, not the deployed program.</li>
+      <li><a href="https://github.com/LiteSVM/litesvm" rel="noopener">litesvm</a>, by aursen (jean marchand) and kevin heavey: the solana vm our tests run in.</li>
+      <li><a href="https://github.com/anza-xyz/agave" rel="noopener">agave</a>, by anza: the solana runtime calm runs on and tests against.</li>
+      <li><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final" rel="noopener">sha-256</a> (nist fips 180-4): the hash behind the one-time keys.</li>
+      <li><a href="https://eprint.iacr.org/2017/965" rel="noopener">wots+</a>, by andreas hülsing: the one-time signature scheme, with credit to blueshift's <a href="https://github.com/blueshift-gg/solana-winternitz-vault" rel="noopener">solana winternitz vault</a>, earlier one-time-signature work on solana.</li>
+    </ul>
+    <p class="small">credit is thanks, not endorsement: none of these people or projects reviewed calm or stands behind it.</p>
+  </section>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/proof.js"></script>
+</body>
+</html>

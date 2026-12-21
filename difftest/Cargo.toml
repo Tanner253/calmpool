@@ -1,0 +1,9 @@
+[package]
+name = "calm-difftest"
+description = "Differential tests: the Rust core against the Lean reference executable."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+calm-core = { path = "../core" }

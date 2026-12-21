@@ -1,0 +1,11 @@
+{
+  "name": "calm-edgenet",
+  "private": true,
+  "type": "module",
+  "description": "calm on Solana's Edgenet test cluster (not mainnet): post-quantum (ML-DSA-44 v2 transactions, WOTS+ fee rules). Isolated from the root mainnet stack.",
+  "dependencies": {
+    "@solana/kit": "8.7.0-experimental-20261218140548",
+    "@noble/post-quantum": "0.8.0",
+    "@noble/hashes": "2.5.0"
+  }
+}

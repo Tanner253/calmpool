@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>trade calm: the chart, the fee and the swap</title>
+<meta name="description" content="calm's live chart with the pool's fee underneath, the activity feed and the swap, with the fee here against pump.fun's for the same trade.">
+<meta property="og:title" content="trade calm">
+<meta property="og:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
+<meta name="twitter:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="modulepreload" href="/assets/trade.js">
+</head>
+<body>
+<body class="trade">
+<a class="skip" href="#main">skip to content</a>
+<div class="sky" aria-hidden="true"></div>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="#swap">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade" aria-current="page">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <div class="view-t" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="#swap">buy $calm</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="trade-pg">
+  <div class="wrap">
+    <div class="mkt" id="mkt">
+  <div class="mk-head glass">
+    <div class="mk-id"><span class="mk-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg></span><b>$calm</b><span class="muted">/ sol</span><span class="pill demo sm" data-demo-label hidden>demo data</span></div>
+    <dl class="mk-stats">
+      <div tabindex="0" data-tip="what one calm costs right now."><dt>price</dt><dd data-k="price">·</dd></div>
+      <div tabindex="0" data-tip="price times the full supply of one billion."><dt>market cap</dt><dd data-k="mc">·</dd></div>
+      <div tabindex="0" data-tip="everything in the pool, in sol."><dt>liquidity</dt><dd data-k="liq">·</dd></div>
+      <div tabindex="0" data-tip="traded in the last 24 hours."><dt>24h volume</dt><dd data-k="vol">·</dd></div>
+      <div tabindex="0" data-tip="price now against 24 hours ago."><dt>24h</dt><dd data-k="chg">·</dd></div>
+      <div tabindex="0" data-tip="wallets holding calm."><dt>holders</dt><dd data-k="holders">·</dd></div>
+      <div tabindex="0" data-tip="what a sell pays the pool right now."><dt>fee now</dt><dd data-k="fee">·</dd></div>
+    </dl>
+  </div>
+      <div class="nowfee nf-wide" data-nowfee aria-live="polite" hidden></div>
+      <div class="tr-grid">
+      <div class="glass mk-chart">
+        <div class="mk-bar">
+          <div class="tf" role="group" aria-label="timeframe"><button type="button" data-tf="60" aria-pressed="false">1m</button><button type="button" data-tf="300" aria-pressed="true">5m</button><button type="button" data-tf="900" aria-pressed="false">15m</button><button type="button" data-tf="3600" aria-pressed="false">1h</button></div>
+          <div class="tf" role="group" aria-label="axis"><button type="button" data-unit="usd" aria-pressed="true">mcap $</button><button type="button" data-unit="sol" aria-pressed="false">mcap sol</button><button type="button" data-unit="price" aria-pressed="false">price</button></div>
+          <p class="ohlc" data-ohlc aria-live="off"></p>
+        </div>
+        <div class="chart-box" data-chart role="img" aria-label="calm's price as candles, with volume, and the pool's fee as a band underneath"></div>
+        <div class="mk-legend"><span class="rib-key" aria-hidden="true"><i></i><span><b>0.1%</b><b>1%</b><b>10%</b></span></span><p><b>the fee ribbon</b>, under the candles: what the pool charged, candle by candle. blue and low while calm, tall and red exactly where the panic is.</p></div>
+      </div>
+      <div class="glass swapcard term" id="swap" aria-labelledby="swap-h">
+        <div class="card-head"><h2 id="swap-h">swap</h2><span class="pill demo sm" data-demo-label hidden>demo</span></div>
+        <div class="seg" role="group" aria-label="buy or sell">
+          <button type="button" data-side="buy" aria-pressed="true">buy</button>
+          <button type="button" data-side="sell" aria-pressed="false">sell</button>
+        </div>
+        <label class="field"><span class="fl">you pay</span><input id="amt" inputmode="decimal" autocomplete="off" value="1" aria-label="amount to pay"><span class="unit" id="unit">sol</span></label>
+        <div class="quick" aria-label="amounts"><button type="button" data-amt="0.5">0.5</button><button type="button" data-amt="1">1</button><button type="button" data-amt="5">5</button><button type="button" data-amt="25">25</button></div>
+        <div class="field out"><span class="fl">you get about</span><output id="q-out">0</output><span class="unit" id="unit-out">calm</span></div>
+        <dl class="qrows">
+          <div><dt data-tip="set by how hard recent trades moved this pool, buys and sells alike: the floor on a quiet chart, more right after big moves. buying a vertical candle can pay up to 10%. buying a dip gets about a tenth off.">fee on this trade</dt><dd id="q-fee">·</dd></div>
+          <div><dt>rate</dt><dd id="q-rate">·</dd></div>
+          <div><dt data-tip="how far this trade moves the price, before the fee.">price impact</dt><dd id="q-impact">·</dd></div>
+          <div><dt data-tip="the trade fails rather than give you less than this.">minimum received</dt><dd id="q-min">·</dd></div>
+          <div><dt>slippage</dt><dd class="slip" role="group" aria-label="slippage"><button type="button" data-slip="50" aria-pressed="false">0.5%</button><button type="button" data-slip="100" aria-pressed="true">1%</button><button type="button" data-slip="300" aria-pressed="false">3%</button></dd></div>
+        </dl>
+  <div class="vs2" aria-live="polite">
+    <p class="vs-h">this trade: here vs pump</p>
+    <div class="vs-row calm"><span>calm</span><i><b id="vs-calm-bar"></b></i><em id="vs-calm">·</em></div>
+    <div class="vs-row ps"><span>pumpswap</span><i><b id="vs-ps-bar"></b></i><em id="vs-ps">·</em></div>
+    <div class="vs-row pc"><span>pump curve</span><i><b id="vs-pc-bar"></b></i><em id="vs-pc">·</em></div>
+    <div class="vs-row pn" id="vs-pn-row" hidden><span>calm, mid-panic</span><i><b id="vs-pn-bar"></b></i><em id="vs-pn">·</em></div>
+    <p class="vs-say" id="vs-say"></p>
+    <p class="vs-src" id="vs-src"></p>
+  </div>
+        <button class="btn primary wide" id="go" type="button">buy calm</button>
+        <div class="chips" id="wallets" hidden></div>
+        <div class="who" id="who"></div>
+        <div class="status" id="st" role="status"></div>
+      </div>
+      </div>
+      <div class="tr-low">
+      <div class="glass feed">
+        <div class="feed-h"><h3>activity</h3><span class="pill demo sm" data-demo-label hidden>demo data</span><label class="tog"><input type="checkbox" data-panics><span>panics only</span></label></div>
+        <div class="feed-cols" aria-hidden="true"><span>side</span><span>value</span><span class="c-sol">sol</span><span class="c-tok">calm</span><span class="c-mc">mcap</span><span>fee</span><span class="c-w">wallet</span><span>age</span></div>
+        <ul class="feed-l" data-feed aria-live="off"></ul>
+      </div>
+        <div class="glass tr-why">
+          <h3>why the band matters</h3>
+          <p>every candle on this chart was traded through one pool. the band underneath is what that pool charged. a quiet chart pays about 0.1%, less than pump.fun. a panic dump pays up to 10%, and every bit of it stays in the pool for the people providing its liquidity.</p>
+          <a class="more" href="/#liquidity">earn the fees: add liquidity →</a>
+          <p class="nh"><b>new here?</b> a candle is one slice of time: where the price opened, how high and low it went, where it closed. blue went up, red went down.</p>
+          <a class="more" href="/how">how calm works →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <p class="fine tv">charts by <a href="https://www.tradingview.com/" rel="noopener">tradingview</a> lightweight charts™, copyright tradingview inc., apache 2.0.</p>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="toast glass" id="toast" role="status" hidden></div>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/trade.js"></script>
+</body>
+</html>

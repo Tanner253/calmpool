@@ -1,0 +1,1 @@
+Edgenet test cluster, not mainnet: program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM executable sha256 eff64d2773c579a4b59d214d3af513c83555ca9da267b079e5efdf279dc8391f == mainnet commitment eff64d2773c579a4b59d214d3af513c83555ca9da267b079e5efdf279dc8391f; upgrade authority 5ckwyh1Qy4EjYwQdn8TdNaEqRfi4ip2MgPU21bowcyJT

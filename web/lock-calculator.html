@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>staking preview · calm</title>
+<meta name="description" content="compare three proposed $calm lock periods and see how a hypothetical sol deposit would be split.">
+<meta property="og:title" content="staking preview · calm">
+<meta property="og:description" content="compare three proposed $calm lock periods and see how a hypothetical sol deposit would be split.">
+<meta name="twitter:description" content="compare three proposed $calm lock periods and see how a hypothetical sol deposit would be split.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/lock-calculator.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity" aria-current="location">earn</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page lock-page">
+  <section id="lock-calculator" aria-labelledby="lc-h">
+    <div class="lc-intro">
+      <p class="eyebrow"><a href="/#liquidity">earn</a> <span aria-hidden="true">/</span> staking preview</p>
+      <h1 id="lc-h">lock $calm. <em>see your share.</em></h1>
+      <p class="lead">compare three proposed lock periods. see how one deposit of sol from creator fees would split among stakers.</p>
+    </div>
+    <div class="glass lc-lab">
+      <div class="lc-settings">
+        <div class="lc-heading"><h2>your example</h2><button type="button" class="chip" id="lc-reset">reset</button></div>
+        <p class="lc-disclaimer">simulation only. no wallet, no funds locked.</p>
+        <label for="lc-amount">your lock</label>
+        <div class="lc-input"><input id="lc-amount" inputmode="decimal" maxlength="64" value="100,000" aria-describedby="lc-amount-error" autocomplete="off"><span>$calm</span></div>
+        <small id="lc-amount-error" role="alert"></small>
+        <label for="lc-others">everyone else’s combined weight</label>
+        <div class="lc-input"><input id="lc-others" inputmode="decimal" maxlength="64" value="850,000" aria-describedby="lc-others-error lc-other-help" autocomplete="off"><span>weighted $calm</span></div>
+        <small id="lc-others-error" role="alert"></small>
+        <p class="lc-help" id="lc-other-help">other locks after their multipliers, excluding yours.</p>
+        <label for="lc-funding">one hypothetical reward deposit</label>
+        <div class="lc-input"><input id="lc-funding" inputmode="decimal" maxlength="64" value="1" aria-describedby="lc-funding-error" autocomplete="off"><span>sol</span></div>
+        <small id="lc-funding-error" role="alert"></small>
+        <div class="lc-presets" id="lc-presets" role="group" aria-label="example deposit in sol">
+          <button type="button" class="chip" data-sol="0">0 sol</button>
+          <button type="button" class="chip" data-sol="1">1 sol</button>
+          <button type="button" class="chip" data-sol="5">5 sol</button>
+        </div>
+      </div>
+      <div class="lc-view">
+        <div class="lc-picture" aria-live="polite" aria-atomic="true">
+          <div class="lc-dial">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <defs>
+                <linearGradient id="lc-water" x1="0" x2="0.18" y1="0" y2="1">
+                  <stop stop-color="#b6e3ff" stop-opacity=".43"/><stop offset="1" stop-color="#2d648d" stop-opacity=".04"/>
+                </linearGradient>
+                <clipPath id="lc-mask"><circle cx="120" cy="120" r="96"/></clipPath>
+              </defs>
+              <circle cx="120" cy="120" r="115" pathLength="120" stroke="#9cbed8" opacity=".48" stroke-dasharray=".14 .86" stroke-width="5" fill="none"/>
+              <circle cx="120" cy="120" r="104" stroke="#7297ba" stroke-opacity=".23" stroke-width="3" fill="#0c2031"/>
+              <circle cx="120" cy="120" r="104" stroke="#b8e2ff" stroke-width="4" transform="rotate(-90 120 120)" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" id="lc-arc"/>
+              <g clip-path="url(#lc-mask)"><g id="lc-level">
+                <path d="M-360 0 Q-300 -12 -240 0 T-120 0 T0 0 T120 0 T240 0 T360 0 T480 0 L480 250 H-360Z" fill="url(#lc-water)"/>
+                <path d="M-360 0 Q-300 -12 -240 0 T-120 0 T0 0 T120 0 T240 0 T360 0 T480 0" stroke="#bce5ff" fill="none"/>
+                <path d="M-360 2 Q-300 14 -240 2 T-120 2 T0 2 T120 2 T240 2 T360 2 T480 2" stroke="#9eceee" opacity=".5" fill="none"/>
+              </g></g>
+            </svg>
+            <div class="lc-center"><b id="lc-share">—</b><span>your share</span></div>
+          </div>
+          <div class="lc-readout">
+            <p id="lc-term">one deposit</p>
+            <strong><span id="lc-reward">—</span> sol</strong>
+            <p id="lc-description">choose a lock period below.</p>
+          </div>
+        </div>
+        <div class="lc-options" role="group" aria-label="compare lock periods" id="lc-options"></div>
+        <p class="lc-help">each row uses the same deposit. longer locks carry more weight. the proposed terms allow no early exit.</p>
+      </div>
+    </div>
+    <noscript>turn on javascript to try the calculator.</noscript>
+    <details class="lc-math">
+      <summary>how the split works</summary>
+      <p>multiply the $calm received by the vault by the lock multiplier. divide that weight by the total weight, including yours, to find your share of the next deposit. the calculation rounds down at funding and again to whole lamports when claiming.</p>
+      <p>this example assumes a fresh pool and one deposit. creator fees would have to be deposited first. no funding means no rewards. actual terms could change. trading fees from <a href="/#liquidity">providing liquidity</a> are separate.</p>
+    </details>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

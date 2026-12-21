@@ -1,0 +1,5 @@
+{
+ "sources": "9a1250dd6220818d55d4dc44a77240b53d77b1f57b09a21cf419ec3385525e5b",
+ "wasm": "c72bf57ad6bdba0b18a246ce46e3bf79f8ad23cf74c416e1bd44cf4d7998d845",
+ "rustc": "rustc 1.89.0 (29483883e 2025-08-04)"
+}

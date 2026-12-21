@@ -1,0 +1,9 @@
+[package]
+name = "calm-sim"
+description = "Replays real Solana swap flow against candidate genomes and scores LP net."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+calm-core = { path = "../../core" }

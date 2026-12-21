@@ -1,0 +1,7 @@
+Edgenet test cluster, not mainnet
+(a) WOTS+ signature, one byte flipped: {"InstructionError":["1",{"Custom":"6010"}]}
+(b) spent key 0 replayed: {"InstructionError":["1",{"Custom":"6010"}]}
+(c) ML-DSA-44 signed without the address context: SignatureFailure (simulateTransaction with sigVerify: true; the same key signing with the context: ok). Sent without preflight it never landed (not confirmed in 90 s); sent with preflight the RPC refused it (Transaction simulation failed); destination balance after: 0
+(d) different ML-DSA key, Cancel: {"InstructionError":["0",{"Custom":"6002"}]}
+(d) different ML-DSA key, swap from the main key's account: {"InstructionError":["1",{"Custom":"4"}]}; source balance unchanged: true
+pool after: generation 1, pending false, one-time key in use 1

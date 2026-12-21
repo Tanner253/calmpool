@@ -1,0 +1,16 @@
+[package]
+name = "calm-program"
+description = "Eidos on-chain program: a fixed constant-product pool run by an evolving genome."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+calm-core = { path = "../core" }
+solana-program = { version = "6.0.0", default-features = false }

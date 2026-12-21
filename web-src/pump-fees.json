@@ -1,0 +1,196 @@
+{
+ "asOf": "2026-12-21",
+ "source": "pump.fun fee config accounts on mainnet (pump-fees program), read by tools/calm-pump-fees.mjs; tier rule as in client/pumpmath.mjs and client/pumpswapmath.mjs",
+ "curve": {
+  "tiers": [
+   {
+    "mcapLamports": "0",
+    "bps": 125,
+    "lp": 0,
+    "protocol": 95,
+    "creator": 30
+   }
+  ],
+  "fallbackBps": 100
+ },
+ "pumpswap": {
+  "tiers": [
+   {
+    "mcapLamports": "0",
+    "bps": 125,
+    "lp": 2,
+    "protocol": 93,
+    "creator": 30
+   },
+   {
+    "mcapLamports": "420000000000",
+    "bps": 120,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 95
+   },
+   {
+    "mcapLamports": "1470000000000",
+    "bps": 115,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 90
+   },
+   {
+    "mcapLamports": "2460000000000",
+    "bps": 110,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 85
+   },
+   {
+    "mcapLamports": "3440000000000",
+    "bps": 105,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 80
+   },
+   {
+    "mcapLamports": "4420000000000",
+    "bps": 100,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 75
+   },
+   {
+    "mcapLamports": "9820000000000",
+    "bps": 95,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 70
+   },
+   {
+    "mcapLamports": "14740000000000",
+    "bps": 90,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 65
+   },
+   {
+    "mcapLamports": "19650000000000",
+    "bps": 85,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 60
+   },
+   {
+    "mcapLamports": "24560000000000",
+    "bps": 80,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 55
+   },
+   {
+    "mcapLamports": "29470000000000",
+    "bps": 75,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 50
+   },
+   {
+    "mcapLamports": "34380000000000",
+    "bps": 70,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 45
+   },
+   {
+    "mcapLamports": "39300000000000",
+    "bps": 65,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 40
+   },
+   {
+    "mcapLamports": "44210000000000",
+    "bps": 60,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 35
+   },
+   {
+    "mcapLamports": "49120000000000",
+    "bps": 55,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 30
+   },
+   {
+    "mcapLamports": "54030000000000",
+    "bps": 53,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 28
+   },
+   {
+    "mcapLamports": "58940000000000",
+    "bps": 50,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 25
+   },
+   {
+    "mcapLamports": "63860000000000",
+    "bps": 48,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 23
+   },
+   {
+    "mcapLamports": "68770000000000",
+    "bps": 45,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 20
+   },
+   {
+    "mcapLamports": "73681000000000",
+    "bps": 43,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 18
+   },
+   {
+    "mcapLamports": "78590000000000",
+    "bps": 40,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 15
+   },
+   {
+    "mcapLamports": "83500000000000",
+    "bps": 38,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 13
+   },
+   {
+    "mcapLamports": "88400000000000",
+    "bps": 35,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 10
+   },
+   {
+    "mcapLamports": "93330000000000",
+    "bps": 33,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 8
+   },
+   {
+    "mcapLamports": "98240000000000",
+    "bps": 30,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 5
+   }
+  ],
+  "fallbackBps": 30
+ }
+}

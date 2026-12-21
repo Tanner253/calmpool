@@ -1,0 +1,10 @@
+name = "calm"
+version = "1.0.0"
+defaultTargets = ["Calm", "Certs"]
+
+[[lean_lib]]
+name = "Calm"
+
+[[lean_lib]]
+name = "Certs"
+globs = ["Certs.+"]

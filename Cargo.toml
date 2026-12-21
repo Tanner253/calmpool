@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["core", "difftest", "engine/sim", "engine/sim-wasm", "program"]
+default-members = ["core", "difftest", "engine/sim"]
+
+[workspace.package]
+edition = "2021"
+version = "1.0.0"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

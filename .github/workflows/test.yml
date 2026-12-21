@@ -1,0 +1,30 @@
+# Checks on every push and pull request. Prepared for when the repository is hosted; nothing here
+# deploys, signs or reaches a cluster. Only GitHub's own actions are used.
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      # the identity list is private: a repository secret, written outside the tree; the bundle test fails closed without it
+      - run: printf '%s\n' "$DENYLIST" > "$RUNNER_TEMP/denylist.txt"
+        env: { DENYLIST: '${{ secrets.EIDOS_DENYLIST_TEXT }}' }
+      - run: test -s "$RUNNER_TEMP/denylist.txt" || { echo "EIDOS_DENYLIST_TEXT secret missing"; exit 1; }
+      - run: npm test
+        env:
+          EIDOS_DENYLIST: ${{ runner.temp }}/denylist.txt
+  proofs-and-core:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+      - run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: cd proofs && lake build && lake build calmref && lake env lean Calm/Axioms.lean
+      - run: cargo test --release -p calm-core -q
+      - run: cargo run --release -q -p calm-difftest -- --scale 0.012 --lean proofs/.lake/build/bin/calmref

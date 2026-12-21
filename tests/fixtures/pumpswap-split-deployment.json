@@ -1,0 +1,22 @@
+{
+ "cluster": "mainnet",
+ "programId": "Eidos5mwBX8xoyTt6swyHkVfzrrSKh73yCvWTeJ8j2ip",
+ "pool": "Cz7wNViUrkj4oFfSGuRm9mEvgMRrQZ13vFRgVjgBHpTV",
+ "mintA": "4SEbZXjtYpsxCeMPnoswTH3iGezRjsNs4UHLh5Depump",
+ "mintB": "So11111111111111111111111111111111111111112",
+ "symbolA": "EIDOS",
+ "symbolB": "SOL",
+ "decimalsA": 6,
+ "decimalsB": 9,
+ "tokenProgramA": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+ "tokenProgramB": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+ "vaultA": "6fX1ueYdAxTvxYWkcgNKiQ5J4fE6WDWheR8KvDknNYTy",
+ "vaultB": "Adgtr55ucfNEffk8KhHuPZDpXib5coYBDgQMRjUwuo9d",
+ "lpMint": "AhTVuPxtkBbV5bKqLqkPpq1UbxG7KtfdmNpjunPLwAQc",
+ "authority": "CYAwavajdLZ15kDS3A5wEUvcDiJMtT1zYpyZimfck4nA",
+ "timelockSlots": 21600,
+ "createdAt": "2026-12-18T23:06:37.740Z",
+ "initTx": "dTGhYbNWs7wyeJ4yA1zcQu75QSSmbqpnYKDSRvoTBq7V45HpUqa5vGJvW68cTMpjnEEyK6dWUGjB1SeT8xfWscE",
+ "depositTx": "5aemixKLAHzaE6vDyebtvmFEckJw2FuJjgiCwNFyBeUSURvpJMjwhN7KD6P1bbqEx1dykbwtQssCgRPnqtpRgxem",
+ "gen0Cert": "dd4c717148f434ee507049ae101f57d9bb9e3b2ea1c8c1411deecf9a51634cfe"
+}

@@ -1,0 +1,66 @@
+{
+ "label": "Edgenet test cluster, not mainnet",
+ "purpose": "Cancel on the pool signed by a different ML-DSA key",
+ "id": "3c50aff1af3159d71578a0f93f94f29dd4a929cc23ef581103233ed3961d1acb",
+ "size": 3887,
+ "cuLimit": 50000,
+ "confirmMs": 343,
+ "getTransaction": {
+  "blockTime": "1797801927",
+  "meta": {
+   "computeUnitsConsumed": "2411",
+   "costUnits": "3755",
+   "err": {
+    "InstructionError": [
+     "0",
+     {
+      "Custom": "6002"
+     }
+    ]
+   },
+   "fee": "5000",
+   "innerInstructions": null,
+   "loadedAccountsDataSize": 86097,
+   "loadedAddresses": {
+    "readonly": [],
+    "writable": []
+   },
+   "logMessages": null,
+   "postBalances": [
+    "999995000",
+    "10356480",
+    "1141440"
+   ],
+   "postTokenBalances": [],
+   "preBalances": [
+    "1000000000",
+    "10356480",
+    "1141440"
+   ],
+   "preTokenBalances": [],
+   "rewards": [],
+   "status": {
+    "Err": {
+     "InstructionError": [
+      "0",
+      {
+       "Custom": "6002"
+      }
+     ]
+    }
+   }
+  },
+  "slot": "1394371",
+  "transaction": [
+   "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",
+   "base64"
+  ],
+  "transactionIndex": 0,
+  "version": 2
+ },
+ "logsFromSimulationBeforeSend": [
+  "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM invoke [1]",
+  "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM consumed 2411 of 50000 compute units",
+  "Program F9CYwgmhpu8RFvsjmodxhUm1ELpdCsPmojHYttwnhQRM failed: custom program error: 0x1772"
+ ]
+}

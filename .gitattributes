@@ -1,3 +1,4 @@
 *.cmd text eol=crlf
 lean-sbpf/ export-ignore
 *.sh text eol=lf
+*.lean text eol=lf

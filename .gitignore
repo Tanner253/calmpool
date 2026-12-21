@@ -1,5 +1,5 @@
 # secrets
-keys/
+/keys/
 *.keypair.json
 *-keypair.json
 id.json
@@ -110,10 +110,11 @@ site/data/attempts.json
 site/data/progress.json
 
 # never publish
-keys/
-data/
-brand/
-launch/
+/keys/
+/data/
+/brand/
+/launch/
+/teaser/
 *.pem
 *.key
 **/*keypair*.json

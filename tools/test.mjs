@@ -2,10 +2,12 @@
 //   npm test                 fast: wallet allowlist, loader encodings, swap math, the calm site (builds it first)
 //   npm test -- --rust       + core crate tests and a differential-test sample (Rust core vs Lean, ~50k cases)
 //   npm test -- --full       + the full 4.3M-case differential run and the JS interpreter check
+//   npm test -- --serial     one step at a time with live output (the independent checks run side by side by default)
 //   npm test -- --validator  + adversarial, crash-recovery, SOL and Token-2022 tests on a running local validator
 //                              (tools/local-validator.sh, then EIDOS_CLUSTER=local node loop/setup.mjs)
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SEEDS } from '../client/v1.mjs';
@@ -36,6 +38,7 @@ const steps = [
   ['holder desk: balances, arena minimum and simulated splits', 'node', ['tests/holders.mjs']],
   ['unlock tracker: network clock and wallet lookups', 'node', ['tests/unlocks-core.mjs']],
   ['unlock tracker: private calendar export', 'node', ['tests/unlock-calendar.mjs']],
+  ['quantum check: size model, pasted input and lookups', 'node', ['tests/quantum.mjs']],
   ['beat the AI: local history and claim recovery', 'node', ['tests/arena-records.mjs']],
   ['beat the AI: remix links and editor undo', 'node', ['tests/arena-remix.mjs']],
   ['staking preview: lock weights and reward rounding', 'node', ['tests/lock-preview.mjs']],
@@ -71,6 +74,27 @@ if (has('--validator')) {
   steps.push(['coin/SOL pools (SPL Token and Token-2022), mainnet site build', 'node', ['tests/token2022-local.mjs'], env]);
 }
 const failed = [];
+// Everything before the site build only reads the repo and works in its own temp folder and port, so
+// it runs side by side. The build and what follows it share web/, so they stay in order.
+const firstShared = steps.findIndex(([, , args]) => args[0] === 'tools/calm-web-build.mjs');
+const together = has('--serial') || firstShared < 0 ? [] : steps.splice(0, firstShared);
+const JOBS = Math.max(1, Math.min(6, Math.floor(availableParallelism() / 3)));
+const runQuiet = ([name, cmd, args, env]) => new Promise((done) => {
+  const t = Date.now();
+  const out = [];
+  const p = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, ...env } });
+  p.stdout.on('data', (b) => out.push(b));
+  p.stderr.on('data', (b) => out.push(b));
+  const end = (code) => {
+    process.stdout.write(`\n== ${name}\n${Buffer.concat(out)}== ${name}: ${code === 0 ? 'ok' : 'FAILED'} (${((Date.now() - t) / 1000).toFixed(1)} s)\n`);
+    if (code !== 0) failed.push(name);
+    done();
+  };
+  let ended = false;
+  p.on('error', (e) => { if (!ended) { ended = true; out.push(Buffer.from(`${e.message}\n`)); end(1); } });
+  p.on('close', (code) => { if (!ended) { ended = true; end(code); } });
+});
+await Promise.all(Array.from({ length: JOBS }, async () => { while (together.length) await runQuiet(together.shift()); }));
 for (const [name, cmd, args, env] of steps) {
   if (name === 'difftest' && !existsSync(lean)) { console.log(`\n== ${name}: skipped (build the Lean reference first: cd proofs && lake build calmref)`); continue; }
   console.log(`\n== ${name}`);

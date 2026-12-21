@@ -26,7 +26,7 @@ const NET = DEP.cluster;
 if (NET !== 'devnet' && NET !== 'mainnet') throw new Error(`deployment cluster must be devnet or mainnet, not ${NET}`);
 // what the browser gets: public addresses, numbers and flags only (PUBLIC_KEYS in calm-api-build.mjs)
 const PUB = publicRecord(DEP);
-const X_URL = process.env.CALM_X_URL || null;
+const X_URL = process.env.CALM_X_URL || 'https://x.com/CalmPool';
 // set once the coin leaves pump.fun's curve: the swap sheet then compares against PumpSwap, not the curve.
 // The record carries it (tools/calm-record.mjs reads it from chain), so a plain rebuild keeps it.
 const GRADUATED = process.env.CALM_GRADUATED === '1' || DEP.graduated === true;

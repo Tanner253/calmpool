@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.22.0",
+    "@noble/curves": "1.9.7",
     "@noble/hashes": "1.8.2",
     "@noble/post-quantum": "0.7.1",
     "@solana/spl-token": "0.4.15",

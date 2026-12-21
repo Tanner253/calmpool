@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>quantum check · calm</title>
+<meta name="description" content="is your swap ready for post-quantum signatures? see how big any solana transaction would be with ml-dsa-44, next to a calm swap measured on edgenet.">
+<meta property="og:title" content="quantum check · calm">
+<meta property="og:description" content="is your swap ready for post-quantum signatures? see how big any solana transaction would be with ml-dsa-44, next to a calm swap measured on edgenet.">
+<meta name="twitter:description" content="is your swap ready for post-quantum signatures? see how big any solana transaction would be with ml-dsa-44, next to a calm swap measured on edgenet.">
+<meta property="og:image" content="https://calmpool.fun/assets/quantum-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="a calm swap measured in bytes, today and with an ml-dsa-44 signature">
+<meta property="og:url" content="https://calmpool.fun/quantum">
+<meta name="twitter:title" content="quantum check · calm">
+<meta name="twitter:image" content="https://calmpool.fun/assets/quantum-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/quantum.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page qc">
+  <section id="quantum-check" aria-labelledby="qc-title">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>quantum check</p>
+    <h1 id="qc-title">is your swap ready for <em><span>post-quantum</span> signatures?</em></h1>
+    <p class="lead">calm’s is tested. signed with <code>ML-DSA-44</code>, a calm swap ran on edgenet, solana’s test cluster, at <b>4,284 of 8,192 bytes</b>. below is a real calm swap from mainnet, today and after.</p>
+
+    <article class="glass qc-stage" id="qc-stage" data-mode="today" data-fit="yes" aria-label="transaction size">
+      <div class="qc-top">
+        <div class="qc-id"><b id="qc-name">calm swap</b><span id="qc-meta">mainnet · 21 dec 2026 · legacy · 1 signer</span></div>
+        <div class="qc-toggle" role="group" aria-label="signatures">
+          <button type="button" id="qc-today" aria-pressed="true">today</button>
+          <button type="button" id="qc-after" aria-pressed="false">post-quantum</button>
+        </div>
+      </div>
+      <div class="qc-verdict" aria-hidden="true">
+        <strong id="qc-verdict">fits with 232 bytes to spare</strong>
+        <span><b id="qc-bytes">1,000</b> <span id="qc-of">of 1,232 bytes · today’s legacy limit</span></span>
+      </div>
+      <div class="qc-chart" id="qc-chart" role="img" aria-label="1,000 of 1,232 bytes">
+        <div class="qc-plot">
+          <div class="qc-lane qc-main"><div class="qc-track" id="qc-track"></div><i class="qc-hatch" id="qc-hatch"></i><div class="qc-names" id="qc-names" aria-hidden="true"></div></div>
+          <div class="qc-lane qc-ref"><div class="qc-track"><i class="qc-b rest" id="qc-ref-rest"></i><i class="qc-b sig pq" id="qc-ref-sig"></i></div></div>
+          <div class="qc-was" id="qc-was"><i></i><span id="qc-was-text">1,000 today</span></div>
+          <div class="qc-line" id="qc-line"><i></i><span id="qc-line-text">1,232 limit</span></div>
+        </div>
+        <div class="qc-axis" id="qc-axis"></div>
+      </div>
+      <p class="qc-refnote"><i aria-hidden="true"></i><span><b>calm swap on edgenet: 4,284 bytes, measured.</b> <span id="qc-refnote"></span></span></p>
+      <p class="qc-sr" id="qc-live"></p>
+
+      <fieldset class="qc-limits" id="qc-limits">
+        <legend>size limit</legend>
+        <label><input type="radio" name="qc-limit" value="4096"><span><b>4,096</b><small>live on mainnet · v1</small><em id="qc-l4096"></em></span></label>
+        <label><input type="radio" name="qc-limit" value="8192" checked><span><b>8,192</b><small>proposed · draft</small><em id="qc-l8192"></em></span></label>
+        <label><input type="radio" name="qc-limit" value="12288"><span><b>12,288</b><small>proposed · idea</small><em id="qc-l12288"></em></span></label>
+      </fieldset>
+      <div class="qc-tools">
+        <div class="qc-step" role="group" aria-label="signers using ML-DSA-44">
+          <span>signers on <code>ML-DSA-44</code></span>
+          <button type="button" id="qc-less" aria-label="one fewer">−</button>
+          <output id="qc-count">1 of 1</output>
+          <button type="button" id="qc-more" aria-label="one more">+</button>
+        </div>
+        <div class="qc-share">
+          <button type="button" class="btn glass sm" id="qc-copy">copy result</button>
+          <button type="button" class="btn glass sm" id="qc-link">copy link</button>
+          <button type="button" class="btn glass sm" id="qc-image">save image</button>
+        </div>
+      </div>
+    </article>
+
+    <form id="qc-form" class="qc-ask" autocomplete="off" novalidate>
+      <h2><label for="qc-input">now check yours</label></h2>
+      <div class="qc-field">
+        <input id="qc-input" type="text" placeholder="transaction signature, explorer link or base64" aria-describedby="qc-tip" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="go">
+        <button class="btn primary" id="qc-submit" type="submit">check</button>
+      </div>
+      <p class="qc-message" id="qc-message" role="alert" hidden></p>
+      <div class="qc-try" id="qc-try" role="group" aria-label="real examples"><span>or try</span></div>
+      <p class="qc-note" id="qc-tip">read only, no wallet. a signature is looked up through calm’s own mainnet relay. base64 never leaves your browser. never paste a secret key.</p>
+    </form>
+
+    <div class="qc-cols">
+      <section aria-labelledby="qc-parts-h">
+        <h2 id="qc-parts-h">what takes the space</h2>
+        <table class="qc-parts">
+          <thead><tr><th scope="col">bytes</th><th scope="col">today</th><th scope="col">after</th></tr></thead>
+          <tbody id="qc-parts"></tbody>
+          <tfoot><tr><th scope="row">total</th><td id="qc-t0">1,000</td><td id="qc-t1">4,642</td></tr></tfoot>
+        </table>
+        <p class="qc-advice" id="qc-advice"></p>
+      </section>
+      <section aria-labelledby="qc-why-h">
+        <h2 id="qc-why-h">why it grows</h2>
+        <svg class="qc-sizes" viewBox="0 0 480 116" role="img" aria-label="to scale: an Ed25519 signature is 64 bytes. an ML-DSA-44 public key is 1,312 bytes and its signature 2,420.">
+          <text x="0" y="14">Ed25519 · 64</text><rect class="s" x="0" y="23" width="8.2" height="24" rx="2"/>
+          <text x="0" y="74">ML-DSA-44 · key 1,312 + signature 2,420</text><rect class="k" x="0" y="83" width="168.7" height="24" rx="2"/><rect class="s" x="168.7" y="83" width="311.3" height="24" rx="2"/>
+        </svg>
+        <p>today a signer adds a 64-byte <code>Ed25519</code> signature. <code>ML-DSA-44</code>, the scheme in <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">fips 204 ↗</a>, needs a 2,420-byte signature, and its 1,312-byte public key travels with it.</p>
+        <p>with two bytes for the type and bump, that is <b>3,734 bytes a signer</b>. a signer who stays on <code>Ed25519</code> takes 65. both sizes come from the proposed v2 format, <a href="https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0759-typed-transaction-signers.md" target="_blank" rel="noopener">simd-0759 ↗</a>.</p>
+        <p>v2 also writes every account in full. lookup tables, which save space today, are not part of it.</p>
+      </section>
+    </div>
+
+    <section class="glass qc-calm" aria-labelledby="qc-calm-h">
+      <div>
+        <h2 id="qc-calm-h">what calm has tested</h2>
+        <p>we ran calm’s program on edgenet and signed its swaps with <code>ML-DSA-44</code> only. edgenet is a solana test cluster, not mainnet. on mainnet, swaps use solana’s usual <code>Ed25519</code> signatures.</p>
+        <p>new fee rules have their own post-quantum step in the program: a one-time <code>WOTS+</code> signature. on mainnet it starts once the pool’s key chain is set up.</p>
+        <p class="qc-links"><a href="/proof#pq">how rule changes are signed →</a><a href="/proof#edgenet">the edgenet tests →</a><a href="/source/edgenet/table.md">raw results ↗</a></p>
+      </div>
+      <dl>
+        <div><dt>swap sol to test</dt><dd>4,284 <small>bytes, measured</small></dd></div>
+        <div><dt>swap test to sol</dt><dd>4,217 <small>bytes, measured</small></dd></div>
+        <div><dt>edgenet’s limit</dt><dd>8,192 <small>bytes</small></dd></div>
+      </dl>
+    </section>
+
+    <details class="glass qc-how">
+      <summary>how this is measured, and where the limits come from</summary>
+      <div>
+        <p><b>this is a size model.</b> it does not verify signatures, it does not predict solana’s final format, and it does not say whether anyone’s funds are safe.</p>
+        <p>today’s number is the transaction’s real size. the second number lays the same transaction out in the proposed v2 format: every account in full, compute settings in the header, and typed signatures.</p>
+        <ul>
+          <li><b>1,232 bytes</b> is today’s limit for legacy and v0 transactions. one <code>ML-DSA-44</code> signature is already larger than that.</li>
+          <li><b>4,096 bytes</b> is live on mainnet, for v1 transactions. <a href="https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0385-transaction-v1.md" target="_blank" rel="noopener">simd-0385, activated ↗</a></li>
+          <li><b>8,192 bytes</b> is a proposal, and the limit edgenet used in our test. <a href="https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0742-increase-txv1-size-limit.md" target="_blank" rel="noopener">simd-0742, draft ↗</a></li>
+          <li><b>12,288 bytes</b> is a newer proposal, still an open pull request. <a href="https://github.com/solana-foundation/solana-improvement-documents/pull/784" target="_blank" rel="noopener">simd-0784, idea ↗</a></li>
+        </ul>
+        <p class="qc-note">statuses as of 21 december 2026. mainnet does not accept <code>ML-DSA-44</code> signatures yet.</p>
+      </div>
+    </details>
+
+    <div class="qc-end">
+      <div><h2>swap on calm</h2><p>the fee moves with the market, between 0.01% and 10%.</p></div>
+      <a class="btn primary" href="/trade">trade on calm →</a>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

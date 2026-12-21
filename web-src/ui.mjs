@@ -91,7 +91,7 @@ export function tween(el, to, fmt, ms = 700) {
   const st = { cur: from };
   tweens.set(el, st);
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / ms);
+    const k = Math.min(1, Math.max(0, (now - t0) / ms)); // a frame can carry a time from before t0
     st.cur = from + (to - from) * ease(k);
     el.textContent = fmt(st.cur);
     if (k < 1) st.raf = requestAnimationFrame(step);

@@ -158,7 +158,7 @@ such key.
 - **Content policy** (`web/vercel.json`): scripts and connections only from the site itself. No framing, plugins or form posts.
 - **RPC relay** (`web-src/rpc.mjs`): only listed methods and the site's own origins, with size and rate limits. It checks that its
   upstream is the right network. It sees the addresses you query.
-- **Devnet faucet** (`web-src/stake-faucet.mjs`): 10,000 test calm and 0.01 devnet SOL, once per wallet per day, with a cap of 30 a day.
+- **Devnet faucet** (`web-src/stake-faucet.mjs`): 10,000 test calm and 0.003 devnet SOL, once per wallet per day, with a cap of 90 a day.
 
 ## Dependencies
 
@@ -177,11 +177,10 @@ They remain open, because fixing them needs breaking upgrades of the Solana pack
 
 | Issue | Affects | Status |
 |---|---|---|
-| `initialize` can be front-run | calm-stake | Open; matters at a mainnet deployment. Devnet is already initialized |
 | Off-chain gates are not enforced by the chain | AMM fee rules | By design; the program cannot change |
 | The timelock is short, about 8 minutes | AMM fee rules | Fixed for good in the mainnet pool |
 
-Three calm-stake issues found by our own review were fixed on 2026-12-21. Details, with the tests:
+Four calm-stake issues found by our own review were fixed in the source on 2026-12-21; the fix to `initialize` is not on devnet yet. Details, with the tests:
 [docs/STAKING.md](docs/STAKING.md#known-issues).
 
 ## Not verified

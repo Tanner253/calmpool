@@ -7,7 +7,7 @@ Rust tests are in `core/`, `stake/` and `jupiter/`.
 
 Each of these passed on its own in a fresh clone on 2026-12-21:
 
-`api-load`, `archive`, `arena-records`, `calm-mainnet-strip`, `cert-commit`, `console-loader`, `gt-adapter`, `gt-pump`, `gt-stats`,
+`api-load`, `archive`, `arena-records`, `arena-remix`, `calm-mainnet-strip`, `cert-commit`, `console-loader`, `gt-adapter`, `gt-pump`, `gt-stats`,
 `lock-preview`, `position`, `pq`, `proof-trail`, `publish-switch`, `pumpswap`, `rpc-mainnet`, `rpc-relay`, `select`, `stake`,
 `stake-web`, `trade-api`, `tree`, `tree-gates`, `wallet-allowlist`.
 

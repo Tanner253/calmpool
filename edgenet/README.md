@@ -2,10 +2,11 @@
 
 Edgenet (https://edgenet.solana.com) is the Solana Foundation's public test cluster for post-quantum signatures:
 Agave 5.0.0-alpha.2, v2 transactions, ML-DSA-44 typed signers. It was created 2026-12-17 with a 7-day TTL.
-Everything here used test SOL from the faucet and fresh keys made only for this run. No mainnet key or
+The cluster may no longer be online, so the files in `results/` are the record of the run. Everything here used test SOL from the faucet and fresh keys made only for this run. No mainnet key or
 transaction was involved.
 
-- `hash.mjs` reads the deployed program's ProgramData and compares it with `launch/commitment.json`.
+- `hash.mjs` reads the deployed program's ProgramData and compares it with `launch/commitment.json`. That file is not in the
+  public repository, so this script does not run from a public clone. The recorded result is in `results/program-hash.txt`.
 - `run.mjs <step>` runs one step. The steps, in order: `mint pool pqinit liquidity swaps baseline propose activate negative negative-c table`.
 - `lib.mjs` holds the keys (kept in `~/.calm-cold/*.edgenet.json`, never printed), the v2 send, and the measurements.
 

@@ -1,8 +1,7 @@
 # Jupiter AMM integration: form answers (draft, not submitted)
 
 Plain text for Jupiter's AMM integrator request (https://support.jup.ag/requests/new/amm-integrators).
-Contact fields, the GitHub account that hosts the SDK and the decision to submit are the owner's, so
-they are left out of this file. Nothing here has been sent to Jupiter.
+Contact fields are left out of this file. Nothing here has been sent to Jupiter.
 
 ## Basics
 
@@ -18,7 +17,7 @@ they are left out of this file. Nothing here has been sent to Jupiter.
 | Swap modes | ExactIn only |
 | Accounts per swap | 7, plus the Token-2022 program when either mint uses it (8 for this pool) |
 | Swap variant | `Swap::Placeholder { data: Some([dir]) }` until Jupiter assigns one; instruction data `[1, amount_in u64, min_out u64, dir u8]` |
-| SDK | Private repo, shared with Jupiter with fork access |
+| SDK | This folder, in the public repository https://github.com/Tanner253/calmpool |
 | Website | https://www.calmpool.fun |
 | Audit | None |
 | Team | Anonymous |
@@ -67,13 +66,13 @@ Differential testing: the Rust the program compiles is checked against the Lean 
 Token-2022: the program admits a Token-2022 mint only when its extensions are informational (metadata and group pointers), so transfers carry no fee or hook. The adapter checks the same rule on update.
 ```
 
-## Notes for the owner
+## Before submitting
 
 - Jupiter's listed criteria are code health, a security audit, traction, and team and backers. A
   market is routed only if a $500 round trip loses under 30%, or, failing that, the price impact
   of a $1,000 buy is within 20% of a $500 buy's. Liquidity is re-checked every 30 minutes. There's no audit,
   and the team is anonymous.
-- The program's Rust source is not published (web/data/program.json). Jupiter asks to fork the
-  SDK, which holds calm-core (the pool math the program runs) but not the program itself.
+- The program's Rust source is now public, in `program/` and `core/` of this repository. Jupiter asks to
+  fork the SDK.
 - Before submitting, refresh the snapshot (`node jupiter/snapshot.mjs`) and rerun the tests, then
   build the standalone SDK folder with `node jupiter/package.mjs`.

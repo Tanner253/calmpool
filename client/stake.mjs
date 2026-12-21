@@ -6,6 +6,8 @@ import { PublicKey, TransactionInstruction, SystemProgram } from '@solana/web3.j
 export const STAKE_PROGRAM_ID = new PublicKey('stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr');
 export const ATA_PROGRAM_ID = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
 export const PRECISION = 10n ** 18n;
+// Equal to ENTRY_TAG in calm-stake. Both versions use the same account layout.
+export const ENTRY_TAG = 1n << 127n;
 export const CONFIG_SIZE = 220; // 8 + Config::INIT_SPACE
 export const POSITION_SIZE = 116; // 8 + Position::INIT_SPACE
 
@@ -51,15 +53,34 @@ export function decodePosition(data) {
   const d = Uint8Array.from(data);
   if (d.length < POSITION_SIZE) throw new Error('not a calm-stake position account');
   const v = view(d);
+  const rewardDebt = u128At(v, 91);
+  const rewardEntry = rewardDebt & ENTRY_TAG ? rewardDebt ^ ENTRY_TAG : null;
   return {
     owner: keyAt(d, 8), id: v.getBigUint64(40, true), amount: v.getBigUint64(48, true), tier: d[56], weightBps: v.getUint16(57, true),
     weighted: u128At(v, 59), start: Number(v.getBigInt64(75, true)), unlock: Number(v.getBigInt64(83, true)),
-    rewardDebt: u128At(v, 91), claimed: v.getBigUint64(107, true), bump: d[115],
+    rewardDebt, rewardEntry, rewardModel: rewardEntry === null ? 'legacy' : 'checkpoint',
+    claimed: v.getBigUint64(107, true), bump: d[115],
   };
 }
 
-/** Lamports a position can claim now (the program's own formula). */
-export const claimable = (config, position) => (position.weighted * config.accRewardPerShare) / PRECISION - position.rewardDebt;
+/** Unpaid earnings in lamports, before the program's funded-balance cap. */
+export function earnedDue(config, position) {
+  const { weighted, rewardDebt, claimed } = position;
+  const acc = config.accRewardPerShare;
+  const due = rewardDebt & ENTRY_TAG
+    ? (weighted * (acc - (rewardDebt ^ ENTRY_TAG))) / PRECISION - claimed
+    : (weighted * acc) / PRECISION - rewardDebt;
+  // RPC snapshots of the config and the position can straddle a claim.
+  return due > 0n ? due : 0n;
+}
+
+/** Lamports payable now. Pure calculations without a funding ledger return gross due. */
+export function claimable(config, position) {
+  const due = earnedDue(config, position);
+  if (config.fundedTotal == null || config.claimedTotal == null) return due;
+  const remaining = config.fundedTotal - config.claimedTotal;
+  return remaining <= 0n ? 0n : due < remaining ? due : remaining;
+}
 /** A position's share of the pool's weighted stake, 0..1. */
 export const shareOf = (config, position) => (config.totalWeighted ? Number((position.weighted * 1_000_000n) / config.totalWeighted) / 1e6 : 0);
 

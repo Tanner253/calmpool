@@ -17,6 +17,11 @@ declare_id!("stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr");
 
 /// reward-per-share precision
 pub const PRECISION: u128 = 1_000_000_000_000_000_000;
+/// The high bit distinguishes an immutable entry accumulator from a v1 whole-lamport debt.
+/// v1 debt was at most u128::MAX / PRECISION. The accumulator can grow by at most
+/// funded_total * PRECISION, since each nonempty pool has at least one unit of weight.
+pub const ENTRY_TAG: u128 = 1u128 << 127;
+const _: () = assert!((u64::MAX as u128) * PRECISION < ENTRY_TAG);
 pub const BPS: u128 = 10_000;
 pub const TIERS: usize = 3;
 pub const CONFIG_SEED: &[u8] = b"config";
@@ -46,7 +51,7 @@ pub mod calm_stake {
         let config = ctx.accounts.config.key();
         let mint = ctx.accounts.mint.key();
         let (ata, _) = Pubkey::find_program_address(&[config.as_ref(), tp.as_ref(), mint.as_ref()], &ATA);
-        require_keys_eq!(ctx.accounts.vault.key(), ata, StakeError::BadTokenAccount);
+        require!(ctx.accounts.vault.key() == ata, StakeError::BadTokenAccount);
         let v = read_token(&ctx.accounts.vault, &tp)?;
         require!(v.mint == mint && v.owner == config, StakeError::BadTokenAccount);
         let c = &mut ctx.accounts.config;
@@ -98,7 +103,9 @@ pub mod calm_stake {
         p.weighted = weighted;
         p.start = now;
         p.unlock = now.checked_add(t.days as i64 * 86_400).ok_or(StakeError::Math)?;
-        p.reward_debt = mul_div(weighted, c.acc_reward_per_share)?;
+        // Snapshot before multiplying. Rounding the entry balance down used to give
+        // new positions a fraction of the SOL deposited before they joined.
+        p.reward_debt = ENTRY_TAG | c.acc_reward_per_share;
         p.claimed = 0;
         p.bump = ctx.bumps.position;
         c.total_weighted = c.total_weighted.checked_add(weighted).ok_or(StakeError::Math)?;
@@ -178,16 +185,20 @@ pub mod calm_stake {
     }
 }
 
-/// floor(a * b / PRECISION)
-fn mul_div(a: u128, b: u128) -> Result<u128> {
-    Ok(a.checked_mul(b).ok_or(StakeError::Math)? / PRECISION)
+/// Legacy positions keep the original floor(weight * accumulator / PRECISION) - debt.
+/// Split off the whole part first. A large, old accumulator can otherwise cause
+/// an intermediate overflow even when the resulting balance fits.
+fn legacy_due(weight: u128, acc: u128, debt: u128) -> Result<u128> {
+    let whole = weight.checked_mul(acc / PRECISION).ok_or(StakeError::Math)?;
+    let part = weight.checked_mul(acc % PRECISION).ok_or(StakeError::Math)? / PRECISION;
+    whole.checked_add(part).and_then(|x| x.checked_sub(debt)).ok_or_else(|| error!(StakeError::Math))
 }
 
 /// The base layout every token account shares (SPL Token and Token-2022): mint, owner, amount, state.
 pub struct TokenBase { pub mint: Pubkey, pub owner: Pubkey, pub amount: u64 }
 
 fn read_token(a: &AccountInfo, tp: &Pubkey) -> Result<TokenBase> {
-    require_keys_eq!(*a.owner, *tp, StakeError::BadTokenAccount);
+    require!(*a.owner == *tp, StakeError::BadTokenAccount);
     let d = a.try_borrow_data()?;
     // a token account is 165 bytes, or more with Token-2022 extensions (then byte 165 says "account", 2)
     require!(d.len() == 165 || (d.len() > 165 && d[165] == 2), StakeError::BadTokenAccount);
@@ -201,7 +212,7 @@ fn read_token(a: &AccountInfo, tp: &Pubkey) -> Result<TokenBase> {
 
 /// A mint's decimals, after checking it is an initialized mint of that token program.
 fn read_mint(a: &AccountInfo, tp: &Pubkey) -> Result<u8> {
-    require_keys_eq!(*a.owner, *tp, StakeError::BadTokenAccount);
+    require!(*a.owner == *tp, StakeError::BadTokenAccount);
     let d = a.try_borrow_data()?;
     require!(d.len() == 82 || (d.len() > 165 && d[165] == 1), StakeError::BadTokenAccount);
     require!(d[45] == 1, StakeError::BadTokenAccount);
@@ -209,9 +220,9 @@ fn read_mint(a: &AccountInfo, tp: &Pubkey) -> Result<u8> {
 }
 
 fn check_accounts(tp_acc: &AccountInfo, tp: &Pubkey, mint_acc: &AccountInfo, mint: &Pubkey, vault_acc: &AccountInfo, vault: &Pubkey) -> Result<()> {
-    require_keys_eq!(tp_acc.key(), *tp, StakeError::BadTokenAccount);
-    require_keys_eq!(mint_acc.key(), *mint, StakeError::BadTokenAccount);
-    require_keys_eq!(vault_acc.key(), *vault, StakeError::BadTokenAccount);
+    require!(tp_acc.key() == *tp, StakeError::BadTokenAccount);
+    require!(mint_acc.key() == *mint, StakeError::BadTokenAccount);
+    require!(vault_acc.key() == *vault, StakeError::BadTokenAccount);
     Ok(())
 }
 
@@ -232,16 +243,27 @@ fn transfer_checked<'info>(tp: &AccountInfo<'info>, from: &AccountInfo<'info>, m
     Ok(())
 }
 
-/// What a position can claim now.
+/// What a position can claim now. A v1 rounding shortfall must never block
+/// withdrawal of the principal or consume rent or unrelated SOL transfers.
 pub fn claimable(c: &Config, p: &Position) -> Result<u64> {
-    let due = mul_div(p.weighted, c.acc_reward_per_share)?.checked_sub(p.reward_debt).ok_or(StakeError::Math)?;
-    u64::try_from(due).map_err(|_| error!(StakeError::Math))
+    let due = if p.reward_debt & ENTRY_TAG != 0 {
+        let entry = p.reward_debt & !ENTRY_TAG;
+        let delta = c.acc_reward_per_share.checked_sub(entry).ok_or(StakeError::Math)?;
+        // For every deposit while open, weighted <= total_weighted. Thus weighted *
+        // delta <= (funding since entry) * PRECISION and fits in u128. Subtracting
+        // claims after the lifetime floor carries the fraction across claims.
+        let earned = p.weighted.checked_mul(delta).ok_or(StakeError::Math)? / PRECISION;
+        earned.checked_sub(u128::from(p.claimed)).ok_or(StakeError::Math)?
+    } else {
+        legacy_due(p.weighted, c.acc_reward_per_share, p.reward_debt)?
+    };
+    let remaining = c.funded_total.saturating_sub(c.claimed_total);
+    Ok(due.min(u128::from(remaining)) as u64)
 }
 
 /// Pay a position its claimable SOL out of the config account, which keeps its own rent.
 fn pay<'info>(c: &mut Account<'info, Config>, p: &mut Account<'info, Position>, to: &AccountInfo<'info>) -> Result<u64> {
     let due = claimable(c, p)?;
-    p.reward_debt = mul_div(p.weighted, c.acc_reward_per_share)?;
     if due == 0 {
         return Ok(0);
     }
@@ -250,6 +272,9 @@ fn pay<'info>(c: &mut Account<'info, Config>, p: &mut Account<'info, Position>, 
     require!(from.lamports().checked_sub(due).ok_or(StakeError::Math)? >= keep, StakeError::Math);
     **from.try_borrow_mut_lamports()? -= due;
     **to.try_borrow_mut_lamports()? = to.lamports().checked_add(due).ok_or(StakeError::Math)?;
+    if p.reward_debt & ENTRY_TAG == 0 {
+        p.reward_debt = p.reward_debt.checked_add(u128::from(due)).ok_or(StakeError::Math)?;
+    }
     p.claimed = p.claimed.checked_add(due).ok_or(StakeError::Math)?;
     c.claimed_total = c.claimed_total.checked_add(due).ok_or(StakeError::Math)?;
     Ok(due)
@@ -290,6 +315,7 @@ pub struct Position {
     pub weighted: u128,
     pub start: i64,
     pub unlock: i64,
+    /// ENTRY_TAG | accumulator at entry, or a v1 running lamport debt with the tag clear.
     pub reward_debt: u128,
     pub claimed: u64,
     pub bump: u8,

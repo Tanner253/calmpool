@@ -17,6 +17,8 @@ const SYSTEM: Address = Address::new_from_array([0; 32]);
 const DAY: i64 = 86_400;
 const ONE: u64 = 1_000_000; // one $calm (6 decimals)
 const SOL: u64 = 1_000_000_000;
+const PRECISION: u128 = 1_000_000_000_000_000_000;
+const ENTRY_TAG: u128 = 1 << 127;
 
 fn pid() -> Address { PROGRAM.parse().unwrap() }
 fn t22() -> Address { spl_token::ID }
@@ -31,8 +33,11 @@ struct Env { svm: LiteSVM, admin: Keypair, mint: Address, clock: i64 }
 
 impl Env {
     fn new() -> Env {
-        let mut svm = LiteSVM::new();
         let so = std::env::var("CALM_STAKE_SO").expect("CALM_STAKE_SO: the built calm_stake.so");
+        Self::from_program(so)
+    }
+    fn from_program(so: String) -> Env {
+        let mut svm = LiteSVM::new();
         svm.add_program_from_file(pid(), so).unwrap();
         let admin = Keypair::new();
         svm.airdrop(&admin.pubkey(), 100 * SOL).unwrap();
@@ -117,10 +122,25 @@ impl Env {
     fn tokens(&self, a: &Address) -> u64 { let d = self.data(a); u64::from_le_bytes(d[64..72].try_into().unwrap()) }
     fn cfg(&self) -> Cfg { Cfg::read(&self.data(&config())) }
     fn pos(&self, owner: &Address, id: u64) -> Option<Pos> { let d = self.data(&position(owner, id)); if d.len() < 8 { None } else { Some(Pos::read(&d)) } }
-    /// what a position could claim now: floor(weighted * acc / 1e18) - debt
+    /// Read either on-chain layout and limit payouts to recorded funds.
     fn claimable(&self, owner: &Address, id: u64) -> u64 {
         let (c, p) = (self.cfg(), self.pos(owner, id).unwrap());
-        (p.weighted * c.acc / 1_000_000_000_000_000_000u128 - p.debt) as u64
+        let due = if p.debt & ENTRY_TAG != 0 {
+            p.weighted * (c.acc - (p.debt ^ ENTRY_TAG)) / PRECISION - p.claimed as u128
+        } else {
+            p.weighted * (c.acc / PRECISION) + p.weighted * (c.acc % PRECISION) / PRECISION - p.debt
+        };
+        due.min((c.funded - c.claimed) as u128) as u64
+    }
+    /// Emulate the exact debt a position opened with on the original program.
+    fn legacy_at_entry(&mut self, owner: &Address, id: u64) {
+        let addr = position(owner, id);
+        let mut account = self.svm.get_account(&addr).unwrap();
+        let p = Pos::read(&account.data);
+        assert_eq!(p.claimed, 0);
+        let old_debt = p.weighted * self.cfg().acc / PRECISION;
+        account.data[91..107].copy_from_slice(&old_debt.to_le_bytes());
+        self.svm.set_account(addr, account).unwrap();
     }
 }
 
@@ -219,6 +239,147 @@ fn rewards_split_by_weighted_stake_and_late_stakers_get_only_later_funding() {
     let c = e.cfg();
     assert_eq!((c.funded, c.claimed, c.positions, c.total_staked), (7_750_000_000, 2 * SOL, 3, 2_500 * ONE));
     assert_eq!(c.total_weighted, (1_000 + 2_500 + 750) * ONE as u128);
+}
+
+#[test]
+#[ignore = "set CALM_STAKE_V1_SO to the previous binary and run with --include-ignored"]
+fn upgrade_preserves_real_legacy_positions_and_claims() {
+    let old = std::env::var("CALM_STAKE_V1_SO").unwrap();
+    let new = std::env::var("CALM_STAKE_SO").unwrap();
+    let mut e = Env::from_program(old);
+    e.init().unwrap();
+    let keep = e.lamports(&config());
+    let (a, aa) = e.user(1_000 * ONE);
+    let (b, ba) = e.user(500 * ONE);
+    let (c, ca) = e.user(1_000 * ONE);
+    let (funder, _) = e.user(0);
+    e.stake(&a, &aa, 1_000 * ONE, 0, 1).unwrap();
+    e.stake(&b, &ba, 500 * ONE, 1, 1).unwrap();
+    e.fund(&funder, 1_750_000_000).unwrap();
+    e.claim(&a, 1).unwrap();
+    let before = e.data(&position(&a.pubkey(), 1));
+    assert_eq!(Pos::read(&before).debt, SOL as u128);
+
+    // Replace only the executable in this VM. The config, token accounts and
+    // positions remain the original program's, including a partially paid pool.
+    e.svm.add_program_from_file(pid(), new).unwrap();
+    assert_eq!(e.data(&position(&a.pubkey(), 1)), before);
+    e.claim(&a, 1).unwrap();
+    assert_eq!(e.cfg().claimed, SOL);
+    e.claim(&b, 1).unwrap();
+    assert_eq!(e.cfg().claimed, 1_750_000_000);
+    e.stake(&c, &ca, 1_000 * ONE, 0, 1).unwrap();
+    assert_eq!(e.pos(&c.pubkey(), 1).unwrap().debt, ENTRY_TAG | PRECISION);
+    e.fund(&funder, 2_750_000_000).unwrap();
+    e.set_time(e.clock + 30 * DAY);
+    for (user, ata, amount, due) in [
+        (&a, &aa, 1_000 * ONE, SOL), (&b, &ba, 500 * ONE, 750_000_000), (&c, &ca, 1_000 * ONE, SOL),
+    ] {
+        let rent = e.lamports(&position(&user.pubkey(), 1));
+        let balance = e.lamports(&user.pubkey());
+        e.unstake(user, ata, 1).unwrap();
+        assert_eq!(e.lamports(&user.pubkey()) - balance + 5_000, rent + due);
+        assert_eq!(e.tokens(ata), amount);
+    }
+    assert_eq!((e.cfg().positions, e.cfg().claimed, e.lamports(&config())), (0, 4_500_000_000, keep));
+}
+
+#[test]
+fn changing_membership_preserves_funding_and_fractional_carry() {
+    let mut e = Env::new();
+    e.init().unwrap();
+    let (a, aa) = e.user(3 * ONE);
+    let (b, ba) = e.user(2 * ONE);
+    let (c, ca) = e.user(2 * ONE);
+    let (funder, _) = e.user(0);
+    e.stake(&a, &aa, 3 * ONE, 0, 1).unwrap();
+    e.fund(&funder, SOL).unwrap();
+    e.claim(&a, 1).unwrap();
+    assert_eq!(e.cfg().claimed, SOL - 1);
+    let entry = e.cfg().acc;
+    for (user, ata) in [(&b, &ba), (&c, &ca)] {
+        e.stake(user, ata, 2 * ONE, 0, 1).unwrap();
+        assert_eq!(e.pos(&user.pubkey(), 1).unwrap().debt, ENTRY_TAG | entry);
+        e.claim(user, 1).unwrap();
+        assert_eq!(e.pos(&user.pubkey(), 1).unwrap().claimed, 0);
+    }
+    e.fund(&funder, 600_000_000).unwrap();
+    // v1 rounded twice, allocating one lamport more than the total funding.
+    for (user, expected) in [(&b, 171_428_571), (&c, 171_428_571), (&a, 1_257_142_857)] {
+        e.claim(user, 1).unwrap();
+        e.claim(user, 1).unwrap();
+        assert_eq!(e.pos(&user.pubkey(), 1).unwrap().claimed, expected);
+    }
+    assert_eq!(e.cfg().claimed, 1_599_999_999);
+    e.set_time(e.clock + 7 * DAY);
+    for (user, ata, amount) in [(&a, &aa, 3 * ONE), (&b, &ba, 2 * ONE), (&c, &ca, 2 * ONE)] {
+        e.unstake(user, ata, 1).unwrap();
+        assert_eq!(e.tokens(ata), amount);
+    }
+    assert_eq!(e.cfg().positions, 0);
+    assert_eq!(e.cfg().funded - e.cfg().claimed, 1);
+}
+
+#[test]
+fn legacy_rounding_dust_cannot_block_an_unstake_in_either_order() {
+    for legacy_last in [true, false] {
+        let mut e = Env::new();
+        e.init().unwrap();
+        let keep = e.lamports(&config());
+        let (a, aa) = e.user(3 * ONE);
+        let (b, ba) = e.user(2 * ONE);
+        let (c, ca) = e.user(2 * ONE);
+        let (funder, _) = e.user(0);
+        e.stake(&a, &aa, 3 * ONE, 0, 1).unwrap();
+        e.fund(&funder, SOL).unwrap();
+        for (user, ata) in [(&b, &ba), (&c, &ca)] {
+            e.stake(user, ata, 2 * ONE, 0, 1).unwrap();
+            e.legacy_at_entry(&user.pubkey(), 1);
+        }
+        e.fund(&funder, 600_000_000).unwrap();
+        e.claim(&b, 1).unwrap();
+        assert_eq!(e.pos(&b.pubkey(), 1).unwrap().claimed, 171_428_572);
+        e.claim(&b, 1).unwrap();
+        assert_eq!(e.cfg().claimed, 171_428_572);
+        e.set_time(e.clock + 7 * DAY);
+        e.unstake(&b, &ba, 1).unwrap();
+        let mut order = [(&a, &aa), (&c, &ca)];
+        if !legacy_last { order.reverse(); }
+        for (user, ata) in order {
+            e.unstake(user, ata, 1).unwrap();
+        }
+        let cfg = e.cfg();
+        assert_eq!((cfg.positions, cfg.total_staked, cfg.total_weighted), (0, 0, 0));
+        assert_eq!(cfg.claimed, cfg.funded);
+        assert_eq!(e.lamports(&config()), keep);
+        assert_eq!((e.tokens(&aa), e.tokens(&ba), e.tokens(&ca)), (3 * ONE, 2 * ONE, 2 * ONE));
+    }
+}
+
+#[test]
+fn large_accumulator_is_safe_for_new_and_existing_positions() {
+    for legacy in [false, true] {
+        let mut e = Env::new();
+        e.init().unwrap();
+        let (a, aa) = e.user(1);
+        let (funder, _) = e.user(0);
+        e.stake(&a, &aa, 1, 0, 1).unwrap();
+        e.fund(&funder, SOL).unwrap();
+        let limit = (u128::MAX / e.cfg().acc) as u64;
+        let amount = if legacy { limit } else { 1_000_000 * ONE };
+        let (b, ba) = e.user(amount);
+        e.stake(&b, &ba, amount, 0, 1).unwrap();
+        if legacy { e.legacy_at_entry(&b.pubkey(), 1); }
+        e.fund(&funder, SOL).unwrap();
+        assert!((amount as u128).checked_mul(e.cfg().acc).is_none());
+        e.claim(&b, 1).unwrap();
+        assert_eq!(e.pos(&b.pubkey(), 1).unwrap().claimed, SOL - 1);
+        e.set_time(e.clock + 7 * DAY);
+        e.unstake(&b, &ba, 1).unwrap();
+        e.unstake(&a, &aa, 1).unwrap();
+        assert_eq!(e.tokens(&ba), amount);
+        assert_eq!(e.cfg().positions, 0);
+    }
 }
 
 #[test]

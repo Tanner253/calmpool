@@ -6,6 +6,7 @@ import { caCopy } from './launch.mjs';
 applySite();
 caCopy();
 if (document.getElementById('lock-calculator')) import('./lock-calculator.mjs');
+if (document.getElementById('holder-desk')) import('./holders.mjs');
 
 const { demo } = await config();
 demoLabel(demo, 'demo data: the home page replays real trades from another solana memecoin through calm\u2019s fee rule. it is not calm\u2019s own market, and nothing there is live.');
@@ -13,4 +14,4 @@ reveals();
 
 // /arena: the fee-curve challenge, loaded only there
 if (document.getElementById('arena')) import('./arena.mjs');
-if (document.getElementById('stake-app')) import('./stake.mjs'); // the devnet staking preview (/stake, unlinked)
+if (document.getElementById('stake-app')) import('./stake.mjs'); // the devnet staking preview (/stake)

@@ -29,10 +29,10 @@ test('invalid amounts cannot be silently regrouped, truncated or wrapped', () =>
   for (const d of [-1, 1.1, 19, null, '6']) assert.equal(toUnits('1', d), null);
 });
 
-const table = [{ tier: 0, days: 1, weight: 1 }, { tier: 1, days: 28, weight: 1.3333 }, { tier: 2, days: 3650, weight: 5 }];
+const table = [{ tier: 0, days: 1, weight: 1 }, { tier: 1, days: 28, weight: 1.3333 }, { tier: 2, days: 30, weight: 5 }];
 test('tiers follow mutable contract settings and reject malformed or inconsistent terms', () => {
   assert.deepEqual(tiersOf(table).map(t => t.weightBps), [10000, 13333, 50000]);
-  for (const change of [{ tier: 2 }, { days: 0 }, { days: 3651 }, { days: 2.5 }, { weight: 0.9999 }, { weight: 5.01 }, { weight: 1.00001 }, { weightBps: 12500 }]) {
+  for (const change of [{ tier: 2 }, { days: 0 }, { days: 31 }, { days: 2.5 }, { weight: 0.9999 }, { weight: 5.01 }, { weight: 1.00001 }, { weightBps: 12500 }]) {
     assert.throws(() => tiersOf([table[0], { ...table[1], ...change }, table[2]]), /lock terms/);
   }
   assert.throws(() => tiersOf(table.slice(1)), /lock terms/);

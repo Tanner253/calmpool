@@ -1,0 +1,85 @@
+.holder { max-width: 1190px; padding-block: clamp(2.5rem, 6vh, 4rem) 4rem; font-variant-numeric: tabular-nums; }
+.holder h1 { margin: .7rem 0; font-size: clamp(2.45rem, 5vw, 4.1rem); }
+.holder h1 em, .holder a:not(.btn), .hd-text, .hd-read .k, .hd-preview .k { color: var(--calm-hi); }
+.holder a:hover, .hd-text:hover { color: white; }
+.holder button:disabled { opacity: .55; cursor: default; }
+.hd-top, .hd-actions, .hd-next, #hd-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.hd-top { justify-content: space-between; font-size: .86rem; }
+.hd-check, .hd-lab { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); margin-top: 1.7rem; overflow: hidden; }
+.hd-check > div, .hd-lab > div { padding: clamp(1.25rem, 2.5vw, 2rem); overflow-wrap: anywhere; }
+.hd-status, .hd-preview { border-left: 1px solid var(--stroke); background: radial-gradient(ellipse 75% 320px at 85% 0%, #76b6e515, transparent), #05121e66; }
+.hd-text { border: 0; background: transparent; padding: .22rem 0; font: inherit; font-size: .83rem; cursor: pointer; }
+#hd-form { display: flex; gap: .55rem; margin: .85rem 0; }
+#hd-check { padding-inline: 1rem; white-space: nowrap; font-size: .92rem; }
+.hd-input, .hd-field { display: flex; align-items: center; min-width: 0; flex: 1; border: 1px solid var(--stroke-2); background: #02091280; border-radius: 12px; color: var(--text); font: inherit; padding: .75rem .9rem; }
+.hd-input { font-size: .94rem; }
+.hd-input:focus, .hd-field:focus-within { outline: 2px solid var(--calm-hi); outline-offset: 2px; }
+.hd-input::placeholder { color: var(--mute); }
+.hd-actions { margin: .65rem 0; font-size: .84rem; color: var(--mute); }
+.hd-actions .chip { font-size: .8rem; }
+.hd-small, #hd-message { font-size: .83rem; line-height: 1.5; color: var(--mute); margin: .8rem 0 0; max-width: 63ch; }
+#hd-message:empty { display: none; }
+#hd-message, #hd-result { color: #b0e7dc; }
+#hd-total, #hd-locked { display: block; margin: 1.1rem 0 .9rem; font-weight: 580; letter-spacing: -.045em; line-height: 1.08; font-size: clamp(1.8rem, 3.1vw, 2.9rem); }
+.hd-track, #hd-bar { display: flex; width: 100%; overflow: hidden; border-radius: 8px; height: 7px; margin: .75rem 0; background: #8dc2f118; }
+#hd-progress, #hd-bar i { width: 0; background: #94d7c9; transition: width .32s var(--ease); }
+#hd-minimum, .hd-legend, #hd-mode { color: var(--mute); }
+#hd-retry { margin-top: .5rem; }
+.hd-plan { margin-top: 2.7rem; }
+.hd-heading { justify-content: flex-start; gap: .7rem 1rem; }
+.hd-heading h2 { margin: 0; letter-spacing: -.04em; font-weight: 560; font-size: clamp(1.8rem, 3vw, 2.4rem); }
+.hd-badge { display: inline-block; padding: .34rem .7rem; border: 1px solid #edc98240; color: #f5d7a0; background: #edc9820b; border-radius: 30px; font-size: .8rem; }
+.hd-intro { margin: .45rem 0 0; color: var(--mute); line-height: 1.5; }
+.hd-lab { grid-template-columns: minmax(0, .82fr) minmax(0, 1.35fr); margin-top: 1.2rem; }
+.hd-settings label { font-size: .88rem; font-weight: 500; }
+.hd-settings > div + div label { display: block; margin-top: 1.25rem; }
+.hd-field { margin-top: .45rem; font-size: .82rem; color: var(--calm-hi); }
+.hd-field input { padding: 0; outline: none; color: var(--text); background: none; border: 0; min-width: 0; flex: 1; font: inherit; font-size: 1.08rem; }
+.hd-field span { white-space: nowrap; margin-left: .5rem; }
+.hd-field input:read-only { color: var(--calm-hi); }
+.hd-field:has([aria-invalid=true]) { border-color: var(--panic-hi); }
+.hd-settings small:not(:empty) { display: block; margin-top: .3rem; color: var(--panic-hi); }
+#hd-cushion { margin-top: .45rem; }
+.hd-warn { color: #f5d7a0; }
+.hd-preview { --short: #93c6ec; --mid: #87d6c4; --long: #f1ce90; }
+#hd-bar { height: 13px; margin-bottom: .6rem; }
+#hd-bar i { background: #506478; }
+#hd-bar i:nth-child(2), .hd-table tr:first-child th::before { background: var(--short); }
+#hd-bar i:nth-child(3), .hd-table tr:nth-child(2) th::before { background: var(--mid); }
+#hd-bar i:nth-child(4), .hd-table tr:nth-child(3) th::before { background: var(--long); }
+#hd-choice { margin: 1.6rem 0 .8rem; }
+#hd-choice .chip { flex: auto; min-height: 38px; padding-inline: .55rem; }
+#hd-choice [aria-pressed=true] { background: var(--calm-hi); color: var(--deep); border-color: var(--calm-hi); font-weight: 600; }
+.hd-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: right; font-size: .93rem; }
+.hd-table th, .hd-table td { padding: .72rem .12rem; font-weight: 500; border-bottom: 1px solid var(--stroke); }
+.hd-table th:first-child { text-align: left; width: 23%; }
+.hd-table thead th, .hd-table th span, .hd-empty td { color: var(--mute); font-size: .81rem; }
+.hd-table th span { display: inline-block; margin-left: .4rem; }
+.hd-table tbody th::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .47rem; border-radius: 50%; }
+.hd-outcome { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1.2rem; color: var(--mute); font-size: .85rem; }
+.hd-outcome b { display: block; line-height: 1.15; letter-spacing: -.035em; margin-top: .25rem; color: var(--calm-hi); font-size: clamp(1.5rem, 2.6vw, 2.2rem); }
+.hd-outcome div + div { text-align: right; }
+.hd-outcome div + div b { color: var(--mid); }
+.hd-next { gap: 1rem; margin-top: 1.4rem; font-size: .88rem; }
+@media (max-width: 960px) {
+  .hd-check, .hd-lab { grid-template-columns: minmax(0, 1fr); }
+  .hd-status, .hd-preview { border: 0; border-top: 1px solid var(--stroke); }
+  .hd-small { max-width: none; }
+}
+@media (min-width: 681px) and (max-width: 960px) {
+  .hd-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .hd-settings label, .hd-settings > div + div label { display: flex; align-items: center; min-height: 1.75rem; margin: 0; }
+}
+@media (max-width: 680px) {
+  .holder { padding-inline: 1rem; }
+  .hd-read .hd-top { gap: .35rem; }
+  .hd-check > div, .hd-lab > div { padding: 1.05rem; }
+  #hd-form { flex-direction: column; }
+  .hd-input { font-size: 1rem; width: 100%; flex: none; }
+  .hd-table { font-size: clamp(.7rem, 3.3vw, .89rem); }
+  .hd-table thead th, .hd-table th span, .hd-empty td { font-size: .74rem; }
+  .hd-table th span { display: block; margin-left: .9rem; }
+  .hd-table tbody th::before { margin-right: .35rem; width: .4rem; height: .4rem; }
+  #hd-choice { display: grid; grid-template-columns: 1fr 1fr; }
+  .hd-top, .hd-outcome, .hd-top .k, .hd-text { font-size: .8rem; }
+}

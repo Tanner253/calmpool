@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>holder desk · calm</title>
+<meta name="description" content="check a public $calm balance against the arena minimum. try a simulated split across 7, 14 and 30 days.">
+<meta property="og:title" content="holder desk · calm">
+<meta property="og:description" content="check a public $calm balance against the arena minimum. try a simulated split across 7, 14 and 30 days.">
+<meta name="twitter:description" content="check a public $calm balance against the arena minimum. try a simulated split across 7, 14 and 30 days.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/holders.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity" aria-current="location">earn</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page holder">
+  <section id="holder-desk" aria-labelledby="hd-title">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>holder desk</p>
+    <h1 id="hd-title">your $calm, <em>at a glance.</em></h1>
+    <p class="lead">check the arena minimum and plan how much to keep unlocked.</p>
+    <div class="hd-check glass">
+      <div class="hd-read">
+        <div class="hd-top"><label class="k" for="hd-address">solana mainnet · read only</label><button type="button" class="hd-text" id="hd-example">try an example ↘</button></div>
+        <form id="hd-form" autocomplete="off">
+          <input id="hd-address" class="hd-input" type="text" placeholder="public wallet address" aria-label="solana public wallet address" aria-describedby="hd-privacy" maxlength="64" spellcheck="false" autocorrect="off" autocapitalize="none">
+          <button class="btn primary" type="submit" id="hd-check">check balance</button>
+        </form>
+        <div class="hd-actions"><button type="button" class="chip" id="hd-connect">use wallet</button><button type="button" class="chip" id="hd-clear" hidden>clear</button><span id="hd-slot"></span></div>
+        <div id="hd-wallets" class="hd-actions" hidden></div>
+        <p class="hd-small" id="hd-privacy">only a public address goes to the rpc relay. no signature or transfer. never enter a recovery phrase.</p>
+        <p role="status" id="hd-message"></p>
+      </div>
+      <div class="hd-status" id="hd-status" aria-live="polite" aria-atomic="true">
+        <div class="hd-top"><span class="k">arena holding check</span><a href="/arena">open arena ↗</a></div>
+        <strong id="hd-total">—</strong>
+        <div class="hd-track" aria-hidden="true"><i id="hd-progress"></i></div>
+        <div class="hd-top"><b id="hd-result">enter an address</b><span id="hd-minimum">reading rules…</span></div>
+        <p class="hd-small" id="hd-limit">meeting the balance minimum is one step. sign a qualifying curve in the arena. holdings are checked again before selection.</p>
+        <button type="button" id="hd-retry" class="hd-text" hidden>retry arena rules</button>
+      </div>
+    </div>
+    <section class="hd-plan" id="hd-plan" aria-labelledby="hd-plan-title">
+      <div class="hd-top hd-heading">
+        <h2 id="hd-plan-title">plan a lock</h2>
+        <span class="hd-badge">simulation · mainnet staking is off</span>
+      </div>
+      <p class="hd-intro">try one term or spread your tokens across three. this plan never locks or reserves tokens.</p>
+      <div class="glass hd-lab">
+        <div class="hd-settings">
+          <div>
+            <div class="hd-top"><label for="hd-balance" id="hd-balance-label">example balance</label><button type="button" id="hd-reset" class="hd-text">reset plan</button></div>
+            <div class="hd-field"><input id="hd-balance" inputmode="decimal" maxlength="34" autocomplete="off" value="250,000" aria-describedby="hd-balance-error"><span>$calm</span></div>
+            <small id="hd-balance-error" role="alert"></small>
+          </div>
+          <div>
+            <label for="hd-keep">keep unlocked</label>
+            <div class="hd-field"><input id="hd-keep" inputmode="decimal" maxlength="34" autocomplete="off" value="100,000" aria-describedby="hd-keep-error"><span>$calm</span></div>
+            <small id="hd-keep-error" role="alert"></small>
+            <div class="hd-actions"><button type="button" class="chip" id="hd-reserve" disabled>keep the arena minimum</button><button type="button" class="chip" id="hd-all">keep zero</button></div>
+            <p class="hd-small" id="hd-cushion"></p>
+          </div>
+          <div>
+            <label for="hd-others">other positions after weighting</label>
+            <div class="hd-field"><input id="hd-others" inputmode="decimal" maxlength="50" autocomplete="off" value="750,000" aria-describedby="hd-others-error"><span>$calm</span></div>
+            <small id="hd-others-error" role="alert"></small>
+          </div>
+          <div>
+            <label for="hd-funding">one hypothetical deposit</label>
+            <div class="hd-field"><input id="hd-funding" inputmode="decimal" maxlength="34" autocomplete="off" value="1" aria-describedby="hd-funding-error"><span>sol</span></div>
+            <small id="hd-funding-error" role="alert"></small>
+          </div>
+        </div>
+        <div class="hd-preview">
+          <div class="hd-top"><span class="k">planned locks</span><span id="hd-mode">example balance</span></div>
+          <strong id="hd-locked">—</strong>
+          <div id="hd-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="hd-top hd-legend"><span id="hd-free">—</span><span id="hd-weight">—</span></div>
+          <div id="hd-choice" role="group" aria-label="divide your planned amount">
+            <button class="chip" type="button" data-mode="split" aria-pressed="true">split evenly</button>
+            <button class="chip" type="button" data-mode="7">7 days</button>
+            <button class="chip" type="button" data-mode="14">14 days</button>
+            <button class="chip" type="button" data-mode="30">30 days</button>
+          </div>
+          <table class="hd-table" aria-label="simulated lock breakdown">
+            <thead><tr><th scope="col">term</th><th scope="col">$calm</th><th scope="col">weighted</th><th scope="col">simulated sol</th></tr></thead>
+            <tbody id="hd-rows"></tbody>
+          </table>
+          <div class="hd-outcome" role="status" aria-atomic="true">
+            <div><span>share of total weight</span><b id="hd-share">—</b></div>
+            <div><span>simulated total</span><b id="hd-reward">—</b></div>
+          </div>
+          <p class="hd-small" id="hd-explain">one hypothetical deposit while all three locks are active. each position rounds down to whole lamports.</p>
+        </div>
+      </div>
+      <div class="hd-next">
+        <a href="/stake" class="btn glass sm">try staking with test tokens →</a>
+        <a href="/lock-calculator">compare individual locks ↗</a>
+      </div>
+    </section>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

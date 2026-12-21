@@ -21,7 +21,7 @@ export function tiersOf(tiers) {
   if (!Array.isArray(tiers) || tiers.length !== 3) throw new Error('could not read the lock terms. refresh to retry.');
   return tiers.map((t, i) => {
     const weightBps = t.weightBps ?? Math.round(t.weight * 10000);
-    if (t.tier !== i || !Number.isSafeInteger(t.days) || t.days < 1 || t.days > 3650 ||
+    if (t.tier !== i || !Number.isSafeInteger(t.days) || t.days < 1 || t.days > 30 ||
         !Number.isSafeInteger(weightBps) || weightBps < 10000 || weightBps > 50000 ||
         weightBps / 10000 !== t.weight) throw new Error('unrecognized lock terms. refresh to retry.');
     return { tier: i, days: t.days, weight: t.weight, weightBps };

@@ -14,7 +14,7 @@ export const LOCK_TIERS = Object.freeze([
 ]);
 
 // The input never passes through a floating point conversion.
-function readUnits(input, decimals, max, key, errors) {
+export function readUnits(input, decimals, max, key, errors) {
   const s = typeof input === 'string' ? input.trim() : '';
   if (!s) {
     errors[key] = 'enter an amount.';
@@ -32,14 +32,14 @@ function readUnits(input, decimals, max, key, errors) {
   }
 }
 
-function formatUnits(units, decimals) {
+export function formatUnits(units, decimals) {
   const scale = 10n ** BigInt(decimals);
   const whole = (units / scale).toLocaleString('en-US');
   const fraction = String(units % scale).padStart(decimals, '0').replace(/0+$/, '');
   return fraction ? whole + '.' + fraction : whole;
 }
 
-function formatShare(weight, total) {
+export function formatShare(weight, total) {
   if (weight === total) return '100%';
   const bps = (weight * BPS + total / 2n) / total;
   if (bps === 0n) return '<0.01%';

@@ -1,9 +1,11 @@
 // Opt-in, real devnet, after node tools/calm-web-build.mjs. Requires Chrome and Playwright.
-//   node tools/stake-browser-devnet.mjs --run             one faucet drip, 3 stakes, one fund, one claim
-//   node tools/stake-browser-devnet.mjs --withdraw-ready  only close this run's matured positions
+//   node tools/stake-browser-devnet.mjs --withdraw-ready            original 7/30/90-day run
+//   node tools/stake-browser-devnet.mjs --run --current             7/14/30 days, one drip, fund and claim
+//   node tools/stake-browser-devnet.mjs --withdraw-ready --current  only close mature 7/14/30-day locks
+// --current needs a separate, unused keys/stake-lab-current.devnet.json on the first run.
+// Keep data/site-devnet/stake-browser-report-current.json for resumption. Never delete a report to restart.
 // Never included in the offline test suite. Keep the report and the dedicated test wallet for later runs.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
@@ -15,26 +17,26 @@ import { ComputeBudgetProgram, Connection, Keypair, PublicKey, SYSVAR_CLOCK_PUBK
 import { createAssociatedTokenAccountIdempotentInstruction, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import { b58encode } from '../web-src/bounty-core.mjs';
 import * as S from '../client/stake.mjs';
+import { runTerms, checkBudget, checkDrip, checkSavedRun, verifyProgram } from './stake-run-terms.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8').trim();
-const REPORT = join(ROOT, 'data/site-devnet/stake-browser-report.json');
 const GENESIS = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
-const ONE = 1_000_000n, FUND = 3_600_000;
-const tiers = [100, 200, 240].map((amount, tier) => ({
-  amount, tier, days: [7, 30, 90][tier], bps: [10000, 15000, 25000][tier],
-}));
-const mode = process.argv[2];
-if (!['--run', '--withdraw-ready'].includes(mode) || process.argv.length !== 3) {
-  console.log('usage: node tools/stake-browser-devnet.mjs --run | --withdraw-ready');
+const ONE = 1_000_000n;
+const run = runTerms(process.argv.slice(2));
+if (!run) {
+  console.log('usage: node tools/stake-browser-devnet.mjs (--run | --withdraw-ready) [--current]');
   process.exit(2);
 }
-const withdraw = mode === '--withdraw-ready';
+const { withdraw, tiers, fund: FUND } = run;
+const REPORT = join(ROOT, run.reportFile);
 let server, browser, page;
 const safe = (s) => String(s).replace(/(?:https?|wss?):\/\/\S+/gi, '[url]').replace(/\[[\d,\s]{80,}\]/g, '[redacted]').slice(0, 420);
 const iso = (ts) => new Date(ts * 1000).toISOString();
 
 async function main() {
+  const resuming = existsSync(REPORT);
+  assert(resuming || (run.current && !withdraw), 'missing report. Only --run --current can begin a new test.');
   const { chromium } = createRequire(import.meta.url)('playwright');
   const record = JSON.parse(read('web/data/stake.json')).devnet;
   const rpc = read('keys/rpc.devnet.txt'), conn = new Connection(rpc, 'confirmed');
@@ -50,18 +52,24 @@ async function main() {
   assert.equal(executable.data.readUInt32LE(0), 2);
   const programData = await conn.getAccountInfo(new PublicKey(executable.data.subarray(4, 36)), 'finalized');
   assert(programData?.owner.equals(executable.owner) && programData.data.readUInt32LE(0) === 3);
-  const hash = createHash('sha256').update(programData.data.subarray(45)).digest('hex');
-  assert.equal(hash, record.programSha256, 'devnet program changed, review the deployed code first');
-  assert.equal(Number(programData.data.readBigUInt64LE(4)), record.upgradeSlot, 'unexpected program deployment slot');
-  const wallet = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(read('keys/stake-lab.devnet.json'))));
+  const hash = verifyProgram(programData.data, record);
+  const wallet = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(read(run.keyFile))));
   const owner = wallet.publicKey, address = owner.toBase58(), ata = S.ataOf(owner, mint, tokenProgram);
-  const report = existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, 'utf8')) : {
-    cluster: 'devnet', genesis: GENESIS, wallet: address, ...expected, started: new Date().toISOString(), actions: {},
+  const report = resuming ? JSON.parse(readFileSync(REPORT, 'utf8')) : {
+    cluster: 'devnet', genesis: GENESIS, wallet: address, ...expected, programSha256: hash, started: new Date().toISOString(), actions: {},
   };
-  for (const [k, v] of Object.entries({ ...expected, wallet: address, genesis: GENESIS })) assert.equal(report[k], v);
-  if (report.programSha256) assert.equal(report.programSha256, hash, 'program has changed since this run');
-  report.programSha256 = hash;
+  for (const [k, v] of Object.entries({ ...expected, cluster: 'devnet', wallet: address, genesis: GENESIS })) assert.equal(report[k], v);
+  // Preserve the original signing record. Allow only the reviewed Dec 21
+  // migration for this one lab's older positions, and only on withdrawal.
+  if (report.programSha256 !== hash) {
+    assert(withdraw && !run.current && address === '2XCrPEPfgStyCcETYwLHY7ycXbpK7Hvgs4cSRFbqwjsr');
+    assert.equal(report.programSha256, '06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb');
+    assert.equal(hash, '5aaa55a867e9ac7e39e0e3cd6a70c363c9387b9e9215d30953a627b664c5f2a4');
+    assert.equal(record.upgradeSlot, 535632273);
+    report.reviewedUpgrade = { slot: record.upgradeSlot, programSha256: hash };
+  }
   const log = report.actions;
+  checkSavedRun(run, log);
   function save() {
     report.updated = new Date().toISOString();
     mkdirSync(dirname(REPORT), { recursive: true });
@@ -70,8 +78,8 @@ async function main() {
   }
   const position = (tier) => S.positionAddress(owner, BigInt(log['stake' + tier].id));
   const chainTime = async () => Number((await conn.getAccountInfo(SYSVAR_CLOCK_PUBKEY)).data.readBigInt64LE(32));
-  async function state() {
-    const { context, value: [cfg, balance, tokens, pool] } = await conn.getMultipleAccountsInfoAndContext([config, owner, ata, vault]);
+  async function state(minContextSlot) {
+    const { context, value: [cfg, balance, tokens, pool] } = await conn.getMultipleAccountsInfoAndContext([config, owner, ata, vault], { commitment: 'confirmed', minContextSlot });
     assert(cfg.owner.equals(S.STAKE_PROGRAM_ID) && pool.owner.equals(tokenProgram));
     const c = S.decodeConfig(cfg.data);
     assert(c.mint.equals(mint) && c.vault.equals(vault) && c.tokenProgram.equals(tokenProgram) && c.decimals === 6);
@@ -82,6 +90,7 @@ async function main() {
       vault: String(vaultRaw), staked: String(c.totalStaked), weighted: String(c.totalWeighted), funded: String(c.fundedTotal), claimed: String(c.claimedTotal) };
   }
   async function getPos(t) {
+    const entry = log['stake' + t.tier];
     const key = position(t.tier), account = await conn.getAccountInfo(key);
     assert(account?.owner.equals(S.STAKE_PROGRAM_ID), 'missing position ' + key);
     const p = S.decodePosition(account.data);
@@ -90,23 +99,35 @@ async function main() {
     assert.equal(p.tier, t.tier); assert.equal(p.weightBps, t.bps);
     assert.equal(p.weighted, p.amount * BigInt(t.bps) / 10000n);
     assert.equal(p.unlock - p.start, 86400 * t.days);
+    if (entry.verified) {
+      assert.equal(key.toBase58(), entry.position);
+      assert.equal(iso(p.start), entry.start);
+      assert.equal(iso(p.unlock), entry.unlock);
+    }
     return { key, p, rent: account.lamports };
   }
   const cfg = async () => S.decodeConfig((await conn.getAccountInfo(config)).data);
   const first = await state();
-  if (existsSync(REPORT)) save();
-  if (withdraw) assert(log.fund?.verified && log.claim?.verified, 'run the flow first');
-  if (!existsSync(REPORT)) {
+  if (!resuming) {
     assert(first.lamports === 0 && first.tokens === '0', 'need an empty dedicated devnet wallet');
     assert.equal((await conn.getSignaturesForAddress(owner, { limit: 1 })).length, 0, 'previous transactions found without a report');
-    report.initial = first; save();
   }
   console.log('devnet wallet', address, 'report', REPORT);
   if (!withdraw && log.claim?.verified) { console.log('flow already verified, no new transactions'); return; }
-  if (!withdraw) {
+  const verifyTerms = async () => {
     const c = await cfg();
     for (const t of tiers) assert.deepEqual(c.tiers[t.tier], { tier: t.tier, days: t.days, weightBps: t.bps });
+  };
+  let walletRent, positionRent;
+  if (!withdraw) {
+    assert(run.current, 'the original run is closed to new deposits. Use --run --current for a new test.');
+    await verifyTerms();
+    if (!log.fund) {
+      [walletRent, positionRent] = await Promise.all([0, S.POSITION_SIZE].map(n => conn.getMinimumBalanceForRentExemption(n)));
+      checkBudget(run, run.drip, walletRent, positionRent, tiers.length);
+    }
   }
+  if (!resuming) { report.initial = first; save(); }
   const port = 24000 + Math.floor(Math.random() * 10000), origin = 'http://127.0.0.1:' + port;
   assert(read('tools/calm-serve.mjs').includes('CALM_SERVE_HOST'), 'need a loopback-only local server');
   server = spawn(process.execPath, ['tools/calm-serve.mjs', String(port)], {
@@ -143,8 +164,10 @@ async function main() {
     const args = { owner, mint, tokenProgram, id };
     const want = new Transaction({ feePayer: owner, recentBlockhash: tx.recentBlockhash })
       .add(ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 }));
-    if (r.kind === 'stake') want.add(S.stakeIx({ ...args, tier, amount: BigInt(r.t.amount) * ONE }));
-    else if (r.kind === 'claim') want.add(S.claimIx(args));
+    if (r.kind === 'stake') {
+      await verifyTerms();
+      want.add(S.stakeIx({ ...args, tier, amount: BigInt(r.t.amount) * ONE }));
+    } else if (r.kind === 'claim') want.add(S.claimIx(args));
     else {
       assert(withdraw && r.kind === 'unstake');
       assert((await getPos(r.t)).p.unlock <= await chainTime());
@@ -173,7 +196,7 @@ async function main() {
     await page.locator('.sk-wpick').click();
     await page.locator('.sk-bal').filter({ hasText: /devnet/i }).waitFor();
   };
-  const row = (t) => page.locator('.sk-li:not(.hd)')
+  const row = (t) => page.locator('.sk-li[data-position="' + log['stake' + t.tier].id + '"]')
     .filter({ has: page.locator('.sk-amtc', { hasText: t.amount + ' $calm' }) })
     .filter({ has: page.locator('[data-k="lock"]', { hasText: t.days + ' days' }) });
   async function submit(label, kind, t) {
@@ -208,7 +231,7 @@ async function main() {
     const token = (side, key) => BigInt(tx.meta[side + 'TokenBalances'].find(a => a.accountIndex === at(key))?.uiTokenAmount.amount || '0');
     entry.tokenDelta = String(token('post', ata) - token('pre', ata));
     entry.vaultDelta = String(token('post', vault) - token('pre', vault));
-    entry.after = await state();
+    entry.after = await state(tx.slot);
     save();
     console.log(label, entry.signature, 'slot', entry.slot);
     return entry;
@@ -227,6 +250,7 @@ async function main() {
       }
       const exit = log['stake' + t.tier].exit;
       const entry = await receipt(label);
+      assert.equal(entry.id, log['stake' + t.tier].id);
       assert.equal(BigInt(entry.tokenDelta), BigInt(t.amount) * ONE);
       assert.equal(entry.vaultDelta, '-' + entry.tokenDelta);
       assert.equal(await conn.getAccountInfo(position(t.tier)), null);
@@ -254,14 +278,14 @@ async function main() {
   }
   if (!log.faucet.verified) {
     const drip = await receipt('faucet');
-    assert.equal(drip.tokenDelta, String(10000n * ONE));
-    assert.equal(drip.ownerLamportsDelta, 10_000_000);
+    checkDrip(run, drip);
     drip.verified = true; save();
     await sleep(2300); // the local balance endpoint may still have the pre-drip value
   }
   for (const t of tiers) {
     const label = 'stake' + t.tier;
     if (log[label]?.verified) { await getPos(t); continue; }
+    if (!log[label]) checkBudget(run, (await state()).lamports, walletRent, positionRent, tiers.length - t.tier);
     await submit(label, 'stake', t);
     const entry = await receipt(label);
     const { key, p, rent } = await getPos(t);
@@ -283,7 +307,7 @@ async function main() {
   }
   if (!log.fund) {
     const before = await state();
-    assert(before.lamports > FUND + 50_000);
+    checkBudget(run, before.lamports, walletRent, positionRent, 0);
     const tx = new Transaction({ feePayer: owner, recentBlockhash: (await conn.getLatestBlockhash()).blockhash })
       .add(S.fundIx({ funder: owner, lamports: FUND }));
     tx.sign(wallet);
@@ -307,6 +331,7 @@ async function main() {
   const middle = tiers[1];
   await submit('claim', 'claim', middle);
   const claimed = await receipt('claim');
+  assert.equal(claimed.id, log.stake1.id);
   assert.equal(BigInt(claimed.ownerLamportsDelta + claimed.fee), BigInt(log.stake1.rewardLamports));
   const { p } = await getPos(middle);
   assert.equal(p.claimed, BigInt(log.stake1.rewardLamports));
@@ -317,7 +342,7 @@ async function main() {
   await again.waitFor();
   assert(await again.isDisabled(), 'second claim should be unavailable');
   Object.assign(claimed, { secondClaimDisabled: true, verified: true }); save();
-  console.log('stake flow verified. Run --withdraw-ready at each unlock to check the return of principal.');
+  console.log('stake flow verified. Run --withdraw-ready --current at each unlock to check the return of principal.');
 }
 
 try { await main(); }

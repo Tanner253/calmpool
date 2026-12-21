@@ -2,7 +2,7 @@
 # Deploy calm-stake to devnet (devnet only; the mainnet deploy is the owner's): bash stake/deploy-devnet.sh
 set -uo pipefail
 export PATH=$HOME/.local/share/solana/install/active_release/bin:$PATH
-K=/mnt/c/Users/perci/source/repos/calm/keys
+K="${CALM_KEYS:-$(cd "$(dirname "$0")/.." && pwd)/keys}"
 RPC=$(cat $K/rpc.devnet.txt | tr -d '\r\n')
 G=$(solana genesis-hash -u "$RPC" 2>/dev/null)
 [ "$G" = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG" ] || { echo "not devnet ($G): stopping"; exit 1; }

@@ -38,7 +38,7 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>>
 const hex12 = (s) => (hashU(`a${s}`).toString(16).padStart(8, '0') + hashU(`b${s}`).toString(16).padStart(8, '0')).slice(0, 12);
 export function demoTree(now = Date.now(), live = 42) {
   const r = rng(4207), N = () => (r() + r() + r() - 1.5) * 1.6;
-  const CYC = 30 * 60_000, FAST = 9 * 60_000, NOW = 10;
+  const CYC = 120 * 60_000, FAST = 9 * 60_000, NOW = 10; // the loop's beat: a search every 2 hours
   // ten searches so far, the tenth running now at the demo's quick pace
   const cNow = now - 3.2 * 60_000;
   const startOf = (c) => cNow - (NOW - c) * CYC;
@@ -196,7 +196,7 @@ function trailEls(n) {
 /* ── the gate's record: every search since the live version shipped had to beat it on unseen data
    by a set margin, and each one's result is kept. cycle.gate carries it when the tree API gives it;
    older records carry the same numbers in their note ("held out X vs live Y bps/day; needs +Z"). ── */
-const CADENCE = 30 * 60_000;
+const CADENCE = 120 * 60_000; // the loop's beat (every 2 hours since 2026-12-21); /api/gt/tree's next.everyMin overrides it
 export function gateOf(c, trunk = []) {
   if (!c) return null;
   const G = c.gate || {};
@@ -220,10 +220,11 @@ export function gateRecord(cycles = [], trunk = [], now = Date.now(), next = nul
   const last = cs[cs.length - 1];
   const lastStart = last ? Date.parse(last.started) : NaN;
   // next.at is null while a proposal waits out its public wait: no next-search time then
-  let nextAt = next ? (next.at ? Date.parse(next.at) : NaN) : Number.isFinite(lastStart) ? lastStart + CADENCE : NaN;
-  // the loop runs every half hour; a record more than two beats old means it is resting, so no promise
-  if (Number.isFinite(lastStart) && now - lastStart > 2.5 * CADENCE && !next?.at) nextAt = NaN;
-  const running = last && !last.finished && now - lastStart < CADENCE;
+  const beat = Number(next?.everyMin) > 0 ? Number(next.everyMin) * 60_000 : CADENCE;
+  let nextAt = next ? (next.at ? Date.parse(next.at) : NaN) : Number.isFinite(lastStart) ? lastStart + beat : NaN;
+  // the loop runs once a beat; a record more than two beats old means it is resting, so no promise
+  if (Number.isFinite(lastStart) && now - lastStart > 2.5 * beat && !next?.at) nextAt = NaN;
+  const running = last && !last.finished && now - lastStart < beat;
   return {
     live, version: live?.version ?? null,
     searches: rollup?.live?.version === live?.version && rollup?.heldSinceLive != null ? rollup.heldSinceLive : held.length,

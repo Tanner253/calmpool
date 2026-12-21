@@ -1,0 +1,6 @@
+{
+ "note": "the hash of the program build deployed with calm, as tools/build-program.sh prints it. the site checks the program on chain against this hash; the rust source is not published yet",
+ "bytes": 84400,
+ "toolchain": "cargo-build-sbf 4.5.0",
+ "executableHash": "eff64d2773c579a4b59d214d3af513c83555ca9da267b079e5efdf279dc8391f"
+}

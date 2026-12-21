@@ -1,0 +1,12 @@
+{
+ "note": "Kept by hand: newest first. The home page's What's new strip shows the first five.",
+ "items": [
+  { "date": "2026-12-19", "title": "Fee Lab board: 20 busiest pools", "detail": "Once a day on Solana's 20 most-traded pools: Gen I, and a rule bred for each pool scored on trades it never saw, against each pool's own fee read from chain. Wins and losses.", "href": "/lab/board" },
+  { "date": "2026-12-19", "title": "Gen II retry held back by the gate", "detail": "The best new fee rule lost to the live one on market data it never trained on, so nothing was proposed. Generation I stays.", "href": "/log" },
+  { "date": "2026-12-19", "title": "Live $EIDOS burn counter", "detail": "How much $EIDOS has been burned, read from the mint on chain each time the page loads.", "href": "/#token" },
+  { "date": "2026-12-19", "title": "lean-svm certified compile", "detail": "The fee rule compiled to Solana by lean-svm with its strict certifier passing, from a Lean function proved equal to our proved rule. A research build.", "href": "/docs#lean-svm" },
+  { "date": "2026-12-19", "title": "Fee Lab share previews, and get a pool", "detail": "Each Fee Lab result has its own link preview, and a button to ask for an Eidos pool for that coin.", "href": "/lab" },
+  { "date": "2026-12-19", "title": "Many pools, one program", "detail": "One program runs a pool per coin, each with its own fee lineage. All of them on one page.", "href": "/pools" },
+  { "date": "2026-12-19", "title": "Post-quantum signed generations", "detail": "Every generation's record is signed with ML-DSA-65 and SLH-DSA, and the verify page checks both.", "href": "/verify#pq" }
+ ]
+}

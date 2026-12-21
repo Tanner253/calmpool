@@ -1,0 +1,20 @@
+{
+ "cluster": "mainnet",
+ "programId": "CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw",
+ "programData": "AswPaqM9pvK5EdyM92rMZXnTAT3mE78vVcREpJykCekR",
+ "rule": {
+  "hex": "4547013b4c040000a0860100bc00000011000000bc01000023010000501a0000f1010000621b000054030000a08601000c00000063000000ae02000095000000e704000013010000db140000b3000000",
+  "floorPct": 0.11,
+  "capPct": 10,
+  "halfLifeSlots": 188
+ },
+ "certificate": {
+  "path": "/source/lean/Certs/Mainnet/Gen0000.lean",
+  "sha256": "7f63ea2b51ef5b7e818555d8d5bfa447f3ee95f8356a8884ac71165011f9a980"
+ },
+ "program": {
+  "executableHash": "eff64d2773c579a4b59d214d3af513c83555ca9da267b079e5efdf279dc8391f",
+  "bytes": 84400,
+  "toolchain": "cargo-build-sbf 4.5.0"
+ }
+}

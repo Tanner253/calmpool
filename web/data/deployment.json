@@ -1,0 +1,29 @@
+{
+ "cluster": "devnet",
+ "programId": "CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw",
+ "pool": "737KZe9A3vP72SfLNpPRjGX4HwWe7JAeqH3y3DF3RbFh",
+ "mintA": "DCmcFTdqCGdd1MMwHUFMeVt4fTwzPo5ibBQzg9rEnwRo",
+ "mintB": "So11111111111111111111111111111111111111112",
+ "symbolA": "CALM",
+ "symbolB": "SOL",
+ "decimalsA": 6,
+ "decimalsB": 9,
+ "tokenProgramA": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+ "tokenProgramB": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+ "vaultA": "DKT4KbXPd975XRiqofYwkcgeDHjkYTRD2ZTduphkooEa",
+ "vaultB": "H4Q2u888EpYkM2Ew1UDPVB7XSd7dDkiMHBJtmEijxbsz",
+ "lpMint": "5svg41S5y9KsKx3VVRdXpmjhUzixpYAJB8jWt5PCTRhh",
+ "authority": "B7HxKCfG2cj4xXF4rZmGY43mFybNav6d43QsvtWjk96J",
+ "faucet": "9KabTBHBTFZp5JjpR6CUuWjDXpp8rg4FhWS4YTwZvZH1",
+ "supplyA": "1008000000000000",
+ "timelockSlots": 750,
+ "createdAt": "2026-12-20T08:10:35.293Z",
+ "initTx": "5x7jYbBJqBg1GwXEXVLDPZXo8hqdatE5k5gpQ3VS2HeyBK2hNNuXU48voVEcn5egftguChcQqcfY9RmXUAoeig2Q",
+ "depositTx": "4xFxNbxDc37pukQKVDTUivnqyZMqapQiWTGdy3RkPRtF3gvBjXx6SVWjNkdBXHZ8oaU57SMAcE5fs1ShDgauNRSQ",
+ "gen0Cert": "afa05815ae935831f2d6f9930af2a63c6d9cf0644b44f3d4fce51f0ada4ba559",
+ "reserves": {
+  "a": "300000000000000",
+  "b": "1500000000"
+ },
+ "teamWallet": "FEok6DkHEmsAkoKhfJYR7sECPMpBgKMQw8fQXFQdAmiZ"
+}

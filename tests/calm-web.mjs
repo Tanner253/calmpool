@@ -230,12 +230,12 @@ for (const page of ['index.html', 'how.html', 'arena.html', 'proof.html']) check
   check(/id="gate"[^>]*hidden/.test(idx) && /id="gate-body"/.test(idx), 'index: the gate record has its slot, hidden until real data');
   const trunk = [{ id: 'a', version: 1, status: 'retired' }, { id: 'b', version: 2, status: 'live', proof: { proposed: { tx: 'T'.repeat(88) } } }];
   const t0 = Date.parse('2026-12-21T00:00:00Z');
-  const cyc = (n, live, extra) => ({ cycle: n, started: new Date(t0 + (n - 1) * 1800e3).toISOString(), finished: new Date(t0 + (n - 1) * 1800e3 + 120e3).toISOString(), live, evaluated: 1000 + n, ...extra });
+  const cyc = (n, live, extra) => ({ cycle: n, started: new Date(t0 + (n - 1) * 7200e3).toISOString(), finished: new Date(t0 + (n - 1) * 7200e3 + 120e3).toISOString(), live, evaluated: 1000 + n, ...extra });
   const cycles = [cyc(1, 'a', { outcome: 'proposed', shipped: 2 }), cyc(2, 'b', { outcome: 'rejected', note: 'held out 11.49 vs live 11.16 bps/day; needs +1' }), cyc(3, 'b', { outcome: 'rejected', gate: { scored: 1500, train: { best: 22, live: 20 }, heldOut: { best: 13, live: 13.3 }, margin: 1, verdict: 'rejected' } })];
-  const rec = gateRecord(cycles, trunk, t0 + 2 * 1800e3 + 600e3);
+  const rec = gateRecord(cycles, trunk, t0 + 2 * 7200e3 + 600e3);
   check(rec.version === 2 && rec.searches === 2 && rec.challengers === 1002 + 1003, 'gate: live version, searches it held, challengers summed');
-  check(rec.nextMin === 20, 'gate: next search half an hour after the last began');
-  check(gateRecord(cycles, trunk, t0 + 10 * 1800e3).nextMin === null, 'gate: no next-search promise when the loop is resting');
+  check(rec.nextMin === 110, 'gate: next search 2 hours after the last began (the loop\'s beat since 2026-12-21)');
+  check(gateRecord(cycles, trunk, t0 + 10 * 7200e3).nextMin === null, 'gate: no next-search promise when the loop is resting');
   const g2 = gateOf(cycles[1], trunk), g3 = gateOf(cycles[2], trunk), g1 = gateOf(cycles[0], trunk);
   check(g2.heldBest === 11.49 && g2.heldLive === 11.16 && g2.margin === 1 && g2.liveV === 2, 'gate: a note-only record still reads');
   check(g3.scored === 1500 && Math.abs(g3.trainGain - 10) < 1e-9 && g3.heldBest === 13, 'gate: structured gate fields win');

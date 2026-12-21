@@ -1,0 +1,16 @@
+{
+  "devnet": {
+    "programId": "stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr",
+    "config": "GtBNErvz5XmAg4XFxKrq5L36tPrvP9qrrMQzcwAAqV4k",
+    "vault": "3BPvjfbQkFSkPHxgwSY8LBoWqDQd7Uc2Fzxum1NumNn3",
+    "mint": "58YHYuDFeRqbdr2umNfM6R9ALKYTVYcGamvBZp46PtP7",
+    "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "testMint": true,
+    "mintTx": "2p59j4pkCE2Xd9aAS9VXrdXSVmvVEwmR1ELvQ1Ee5nu8g9YtPgeHbbVWki8jGxwuT5i8S4hBQbPsT59REvyXJnG3",
+    "initTx": "3xfjzeWBS9qDhBhWfEiY2ATjugcFsUmarLrpTyZZV3H16pbZ66P3MBLJEtb658Eh94hVi4NtD8UQ5qpVmKqgGeq",
+    "deployTx": "4Xbo5B2XFJeFZkbyboW9sBQL6j8zJY4pauTvsr7ojqBUwxfv3kUZRq4fEG2eJiu4CxjXzUSiA1wquqrxYqKERBs1",
+    "at": "2026-12-21T19:18:01.743Z",
+    "faucet": "EmPW1cZkd9mwuKPLm3TH816grTLQayv9eLZDbggnj3qY",
+    "faucetTx": "3sMvUig2R2LfbqrrhFcVjUc9vbZgTWN9idXXjRxi7YKJzLCjLunqp1fzfpuPRBpoPf746pbk8iaun2xyN6w973N8"
+  }
+}

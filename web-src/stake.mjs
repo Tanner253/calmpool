@@ -64,7 +64,7 @@ export function mountStake(root) {
   }
   async function balances() {
     if (!me || !sum?.deployed) return;
-    if (MOCK) { bal = { calm: 25_000, sol: 1.42 }; return paintWallet(); }
+    if (MOCK) { bal = bal ?? (/empty/.test(location.search) ? { calm: 0, sol: 0 } : { calm: 25_000, sol: 1.42 }); return paintWallet(); }
     const call = (method, params) => fetch('/api/rpc-devnet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).then((r) => r.json());
     try {
       const [t, s] = await Promise.all([
@@ -138,7 +138,7 @@ export function mountStake(root) {
     $('sk-amt-k') && ($('sk-amt-k').textContent = bal ? `in this wallet: ${fmt(bal.calm)} test $calm` : '');
     if (!u) { preview.textContent = 'enter an amount to see your share.'; go.disabled = true; return; }
     const w = (Number(u) / 10 ** dec) * t.weight;
-    const total = (n(sum?.weightedStake) ?? 0) / 10 ** dec;
+    const total = n(sum?.weightedStake) ?? 0; // whole tokens, weighted (the summary's units)
     const share = w / (total + w);
     preview.replaceChildren('your share of anything funded from now on: ', el('b', '', pct(share)), `, while the others stay as they are. unlocks ${day(Date.now() + t.days * 86_400_000)}.`);
     go.disabled = !me || busy;
@@ -162,6 +162,13 @@ export function mountStake(root) {
     if (bal) b.append(el('span', '', `${fmt(bal.calm)} test $calm`), el('span', '', `${solTxt(bal.sol)} devnet`));
     else b.append(el('span', '', 'reading balances\u2026'));
     wal.replaceChildren(row, b);
+    // the test faucet (devnet only): 10,000 test $calm and a little devnet sol, once a day per wallet
+    if (sum?.testMint && bal && bal.calm < 1) {
+      const f = el('button', 'btn glass sk-faucet', 'get 10,000 test $calm');
+      f.type = 'button';
+      f.addEventListener('click', () => faucet(f));
+      wal.append(f, el('p', 'sk-fine', 'free test tokens and a pinch of devnet sol for fees, once a day per wallet. they have no value.'));
+    }
     updatePreview();
   }
   async function pick() {
@@ -184,6 +191,18 @@ export function mountStake(root) {
       return b;
     }));
     wal.replaceChildren(list);
+  }
+
+  async function faucet(btn) {
+    btn.disabled = true; btn.textContent = 'sending test tokens\u2026';
+    try {
+      const j = MOCK ? { ok: true } : await fetch('/api/stake/faucet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me.address }) }).then((r) => r.json());
+      if (!j?.ok) throw new Error(j?.error || 'the faucet is not answering. try again in a minute.');
+      msg.textContent = '10,000 test $calm and 0.01 devnet sol are on the way.';
+      if (MOCK) { bal = { calm: 10_000, sol: 0.01 }; return paintWallet(); }
+      for (let i = 0; i < 8 && !(bal?.calm >= 1); i++) { await new Promise((r) => setTimeout(r, 1500)); await balances(); }
+      if (bal?.calm >= 1) msg.textContent = 'test tokens arrived. lock some above.';
+    } catch (e) { msg.textContent = String(e.message).toLowerCase(); btn.disabled = false; btn.textContent = 'get 10,000 test $calm'; }
   }
 
   function paintPositions() {
@@ -301,7 +320,7 @@ export function mountStake(root) {
     summary() {
       const funded = /unfunded/.test(location.search) ? '0' : '3.5';
       return { ok: true, cluster: 'devnet', deployed: true, testMint: true, program: 'stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr', mint: 'Mint111111111111111111111111111111111111111', tokenProgram: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', decimals: 6,
-        totalStaked: String(this.total), weightedStake: String(this.total * 1.6 * 1e6), positions: 14, fundedSol: funded, claimedSol: funded === '0' ? '0' : '1.12', unclaimedSol: '2.38',
+        totalStaked: String(this.total), weightedStake: String(this.total * 1.6), positions: 14, fundedSol: funded, claimedSol: funded === '0' ? '0' : '1.12', unclaimedSol: '2.38',
         tiers: TIERS, ...(me ? { wallet: { address: me.address, staked: '15000', claimableSol: '0.0514', share: 0.098, positions: this.positions } } : {}) };
     },
     apply(act) {

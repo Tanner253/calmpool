@@ -1,0 +1,45 @@
+{
+ "cluster": "mainnet",
+ "programId": "CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw",
+ "pool": "Hos8GnjfJXuNnGP7Kxo4yj3XHxjEyWtVWJBijzpUx1hM",
+ "mintA": "5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump",
+ "mintB": "So11111111111111111111111111111111111111112",
+ "decimalsA": 6,
+ "decimalsB": 9,
+ "tokenProgramA": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+ "tokenProgramB": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+ "vaultA": "AAZXv1msXUHbJznXMrgRtRU97B4Qf1udEw6G6p3cPTBn",
+ "vaultB": "75mLjAoDWaNej11HfssHNXc4LECHmpiSCpENL6JQXHHb",
+ "lpMint": "FTBcDcWaFK8c2obPAFA5jhjFZXxN5S1ZGoV9HH5DFbC7",
+ "authority": "Duk2fqhNw963YeixCqP8bk7EYD4vNVuLbxhcZF9j9hM",
+ "upgradeAuthority": "3Ykhfh3cHx1mB8eWuFkqJzGadUvtq42UEfL5J48oRJW8",
+ "timelockSlots": 2250,
+ "initTx": "3HADQtCiVVwkAX6LDBZwL8jHWwLPfBTtqSGutd2sSPcxSVxX9KGeNLeot5BUN3UGyedttZXp5JSLZ2fhvfQk9wTw",
+ "depositTx": "4QUm48fm9UBXGQLkyYajVqdwup3ctW1UAeuuHkzGD7m96bPH5cb54QUdDqLbbLQByZVQDE1xfwKrmyrSHnaFRb8g",
+ "gen0Cert": "7f63ea2b51ef5b7e818555d8d5bfa447f3ee95f8356a8884ac71165011f9a980",
+ "createdAt": "2026-12-20T23:29:16.803Z",
+ "symbolA": "CALM",
+ "symbolB": "SOL",
+ "supplyA": "952315359995265",
+ "pump": {
+  "curve": "3S1jbAQkzXVxbhfprQiLYvontsPLBaRXLtz3qUoMPZ9Q",
+  "curveAtas": [
+   "A9MSLorunWdwLgVU5VXyvYKrNLJmok6Law9K3TmcUk3N",
+   "DnBmsiiS6MGsk5A5TFvDiXgyTdNoRtYFb8p75s4JozpM"
+  ],
+  "coinSide": "A",
+  "ammPool": "3WPzd8xkkfXDs6q1K9Lxwr33QBA1aaDf2kmqJfytLbbX"
+ },
+ "graduated": true,
+ "teamWallet": "3Ykhfh3cHx1mB8eWuFkqJzGadUvtq42UEfL5J48oRJW8",
+ "holderRewards": false,
+ "launch": {
+  "date": "2026-12-20",
+  "upgrade": "none · locked 2026-12-20. the program can never change.",
+  "lp": "the team holds its seed shares in 3Ykh…RJW8, not burned.",
+  "links": {
+   "upgrade": "https://solscan.io/tx/2xxfvxJKs6KFaMQgwwuAe5TXrZzfLXSQwBaTYCobyRndGF5KnSgzxRt4vtq9KYdfzyQXbSTHMqtUQk2YSLJjX2b3",
+   "lp": "https://solscan.io/tx/4QUm48fm9UBXGQLkyYajVqdwup3ctW1UAeuuHkzGD7m96bPH5cb54QUdDqLbbLQByZVQDE1xfwKrmyrSHnaFRb8g"
+  }
+ }
+}

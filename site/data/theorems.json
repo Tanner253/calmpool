@@ -1,0 +1,359 @@
+{
+ "lean": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+ "sorry": false,
+ "axioms": "'Eidos.fee_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.fee_mono_vol' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.with_move_pays_more' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.swap_safe' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.add_safe' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.remove_safe' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.genome_change_authorized' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.propose_eta' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.authority_timelock_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.reachable_inv' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.propose_pq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.pqKey_change' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.pqInit_once' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.no_key_no_proposal' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.pqUses_mono' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.genome_change_pq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.pools_isolated' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.open_isolated' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.pools_inv' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.pools_genome_change' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.genomeSafe_of_decode' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.volMonotone_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.feeOfU64_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Eidos.acceptU64_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+ "theorems": [
+  {
+   "name": "decode_valid",
+   "file": "proofs/Eidos/Basic.lean",
+   "line": 92,
+   "doc": "",
+   "statement": "theorem decode_valid {b : List Nat} {g : Genome} (h : decode b = some g) : valid g = true",
+   "headline": null
+  },
+  {
+   "name": "valid_bounds",
+   "file": "proofs/Eidos/Basic.lean",
+   "line": 103,
+   "doc": "What `valid` says, as plain inequalities.",
+   "statement": "theorem valid_bounds {g : Genome} (h : valid g = true) :\n    g.rebate ≤ 100 ∧ MIN_FEE ≤ g.feeMin ∧ g.feeMin ≤ g.feeMax ∧ g.feeMax ≤ MAX_FEE ∧\n    HL_MIN ≤ g.halfLife ∧ g.halfLife ≤ HL_MAX",
+   "headline": null
+  },
+  {
+   "name": "valid_curves",
+   "file": "proofs/Eidos/Basic.lean",
+   "line": 109,
+   "doc": "",
+   "statement": "theorem valid_curves {g : Genome} (h : valid g = true) :\n    xsIncreasing g.vol = true ∧ xsIncreasing g.drift = true",
+   "headline": null
+  },
+  {
+   "name": "clampFee_bounds",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 53,
+   "doc": "",
+   "statement": "theorem clampFee_bounds {r lo hi : Nat} (h : lo ≤ hi) : lo ≤ clampFee r lo hi ∧ clampFee r lo hi ≤ hi",
+   "headline": null
+  },
+  {
+   "name": "fee_bounds",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 58,
+   "doc": "For every genome the program accepts, at every volatility, drift and direction: the fee lies inside the genome's own bounds, and those lie inside the protocol envelope [0.01%, 10%].",
+   "statement": "theorem fee_bounds {g : Genome} (hv : valid g = true) (vol : Nat) (drift : Int) (dir : Dir) :\n    MIN_FEE ≤ g.feeMin ∧ g.feeMin ≤ feeOf g vol drift dir ∧ feeOf g vol drift dir ≤ g.feeMax ∧\n    g.feeMax ≤ MAX_FEE",
+   "headline": "Fee bounds"
+  },
+  {
+   "name": "fee_lt_den",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 66,
+   "doc": "The fee rate is always below 100%, so a swap can never be charged its whole input.",
+   "statement": "theorem fee_lt_den {g : Genome} (hv : valid g = true) (vol : Nat) (drift : Int) (dir : Dir) :\n    feeOf g vol drift dir < FEE_DEN",
+   "headline": null
+  },
+  {
+   "name": "lerp_ge",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 79,
+   "doc": "",
+   "statement": "theorem lerp_ge {x0 y0 x1 y1 s : Nat} (h : y0 ≤ y1) : y0 ≤ lerp x0 y0 x1 y1 s",
+   "headline": null
+  },
+  {
+   "name": "lerp_le",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 82,
+   "doc": "",
+   "statement": "theorem lerp_le {x0 y0 x1 y1 s : Nat} (h : y0 ≤ y1) (hs : s ≤ x1) (hx : x0 < x1) :\n    lerp x0 y0 x1 y1 s ≤ y1",
+   "headline": null
+  },
+  {
+   "name": "lerp_mono",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 92,
+   "doc": "",
+   "statement": "theorem lerp_mono {x0 y0 x1 y1 s t : Nat} (h : y0 ≤ y1) (hst : s ≤ t) :\n    lerp x0 y0 x1 y1 s ≤ lerp x0 y0 x1 y1 t",
+   "headline": null
+  },
+  {
+   "name": "interp_ge_head",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 101,
+   "doc": "",
+   "statement": "theorem interp_ge_head (p : Point) (rest : List Point) (hx : xsIncreasing (p :: rest) = true)\n    (hy : ysMono (p :: rest) = true) (s : Nat) : p.y ≤ interp (p :: rest) s",
+   "headline": null
+  },
+  {
+   "name": "interp_mono",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 114,
+   "doc": "",
+   "statement": "theorem interp_mono (l : List Point) (hx : xsIncreasing l = true) (hy : ysMono l = true)\n    {s t : Nat} (hst : s ≤ t) : interp l s ≤ interp l t",
+   "headline": null
+  },
+  {
+   "name": "clampFee_mono",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 144,
+   "doc": "",
+   "statement": "theorem clampFee_mono {r1 r2 lo hi : Nat} (hl : lo ≤ hi) (h : r1 ≤ r2) :\n    clampFee r1 lo hi ≤ clampFee r2 lo hi",
+   "headline": null
+  },
+  {
+   "name": "feeRaw_mono_vol",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 148,
+   "doc": "",
+   "statement": "theorem feeRaw_mono_vol (g : Genome) (hx : xsIncreasing g.vol = true) (hy : ysMono g.vol = true)\n    {v1 v2 : Nat} (h : v1 ≤ v2) (drift : Int) (dir : Dir) :\n    feeRaw g v1 drift dir ≤ feeRaw g v2 drift dir",
+   "headline": null
+  },
+  {
+   "name": "fee_mono_vol",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 159,
+   "doc": "If the volatility curve rises, the fee never falls as volatility rises (drift and direction fixed).",
+   "statement": "theorem fee_mono_vol {g : Genome} (hv : valid g = true) (hy : ysMono g.vol = true)\n    {v1 v2 : Nat} (h : v1 ≤ v2) (drift : Int) (dir : Dir) :\n    feeOf g v1 drift dir ≤ feeOf g v2 drift dir",
+   "headline": "Monotone in volatility"
+  },
+  {
+   "name": "with_move_pays_more",
+   "file": "proofs/Eidos/Fee.lean",
+   "line": 166,
+   "doc": "For every genome: a trade that pushes the price further along the recent move never pays less than the opposite trade at the same moment.",
+   "statement": "theorem with_move_pays_more {g : Genome} (hv : valid g = true) (vol : Nat) (drift : Int)\n    (hd : drift ≠ 0) :\n    feeOf g vol drift (if 0 < drift then .aToB else .bToA) ≤\n    feeOf g vol drift (if 0 < drift then .bToA else .aToB)",
+   "headline": "Direction"
+  },
+  {
+   "name": "withRes_supply",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 78,
+   "doc": "",
+   "statement": "theorem withRes_supply (p : Pool) (dir : Dir) (x y : Nat) (s : Sig) :\n    (withRes p dir x y s).supply = p.supply",
+   "headline": null
+  },
+  {
+   "name": "withRes_in",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 81,
+   "doc": "",
+   "statement": "theorem withRes_in (p : Pool) (dir : Dir) (x y : Nat) (s : Sig) :\n    inRes (withRes p dir x y s) dir = x",
+   "headline": null
+  },
+  {
+   "name": "withRes_out",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 84,
+   "doc": "",
+   "statement": "theorem withRes_out (p : Pool) (dir : Dir) (x y : Nat) (s : Sig) :\n    outRes (withRes p dir x y s) dir = y",
+   "headline": null
+  },
+  {
+   "name": "prod_eq",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 87,
+   "doc": "",
+   "statement": "theorem prod_eq (p : Pool) (dir : Dir) : p.ra * p.rb = inRes p dir * outRes p dir",
+   "headline": null
+  },
+  {
+   "name": "k_core",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 91,
+   "doc": "The arithmetic heart: with the fee kept in the pool, x·y never falls.",
+   "statement": "theorem k_core (x y amtIn feeAmt : Nat) (hf : feeAmt ≤ amtIn) :\n    x * y ≤ (x + amtIn) * (y - (amtIn - feeAmt) * y / (x + (amtIn - feeAmt)))",
+   "headline": null
+  },
+  {
+   "name": "out_lt",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 104,
+   "doc": "The output is strictly less than the output reserve, so a swap never empties the pool.",
+   "statement": "theorem out_lt (x y e : Nat) (hx : 0 < x) (hy : 0 < y) : e * y / (x + e) < y",
+   "headline": null
+  },
+  {
+   "name": "feeAmt_le",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 112,
+   "doc": "",
+   "statement": "theorem feeAmt_le (amtIn f : Nat) (hf : f < FEE_DEN) : (amtIn * f + (FEE_DEN - 1)) / FEE_DEN ≤ amtIn",
+   "headline": null
+  },
+  {
+   "name": "feeAmt_ge",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 121,
+   "doc": "The fee actually charged is at least the quoted rate (rounded up, never down).",
+   "statement": "theorem feeAmt_ge (amtIn f : Nat) : amtIn * f ≤ (amtIn * f + (FEE_DEN - 1)) / FEE_DEN * FEE_DEN",
+   "headline": null
+  },
+  {
+   "name": "swap_safe",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 127,
+   "doc": "Everything a successful swap guarantees, for any genome the program accepts.",
+   "statement": "theorem swap_safe {g : Genome} (hv : valid g = true) {p : Pool} {dir : Dir}\n    {amtIn minOut now : Nat} {r : SwapResult}\n    (h : swapCore g p dir amtIn minOut now = some r) :\n    -- k = A·B never decreases\n    p.ra * p.rb ≤ r.pool.ra * r.pool.rb ∧\n    -- no LP shares are minted or burned\n    r.pool.supply = p.supply ∧\n    -- conservation: the pool receives exactly amtIn and pays exactly out\n    inRes r.pool dir = inRes p dir + amtIn ∧\n    outRes r.pool dir + r.out = outRes p dir ∧\n    -- the output reserve stays positive\n    0 < outRes r.pool dir ∧\n    -- the fee rate is inside the genome's bounds, which are inside the protocol's\n    MIN_FEE ≤ g.feeMin ∧ g.feeMin ≤ r.fee ∧ r.fee ≤ g.feeMax ∧ g.feeMax ≤ MAX_FEE ∧\n    -- the fee taken is at least the rate times the input\n    amtIn * r.fee ≤ r.feeAmt * FEE_DEN ∧\n    -- the user gets at least what they asked for\n    minOut ≤ r.out",
+   "headline": "Swaps"
+  },
+  {
+   "name": "ceilDiv_ge",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 215,
+   "doc": "",
+   "statement": "theorem ceilDiv_ge (a b : Nat) (hb : 0 < b) : a ≤ ceilDiv a b * b",
+   "headline": null
+  },
+  {
+   "name": "ceilDiv_le_of",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 220,
+   "doc": "",
+   "statement": "theorem ceilDiv_le_of (a b m : Nat) (hb : 0 < b) (h : a ≤ m * b) : ceilDiv a b ≤ m",
+   "headline": null
+  },
+  {
+   "name": "add_safe",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 227,
+   "doc": "A later deposit: tokens in match the pool's books, never exceed the caps, and never dilute existing shares (reserves per share do not fall, for each token).",
+   "statement": "theorem add_safe {p : Pool} {maxA maxB minSh : Nat} {r : AddResult}\n    (hs : 0 < p.supply) (h : addLiq p maxA maxB minSh = some r) :\n    r.pool.ra = p.ra + r.aIn ∧ r.pool.rb = p.rb + r.bIn ∧ r.pool.supply = p.supply + r.shares ∧\n    r.aIn ≤ maxA ∧ r.bIn ≤ maxB ∧ minSh ≤ r.shares ∧\n    p.ra * r.pool.supply ≤ r.pool.ra * p.supply ∧ p.rb * r.pool.supply ≤ r.pool.rb * p.supply",
+   "headline": "Deposits"
+  },
+  {
+   "name": "remove_safe",
+   "file": "proofs/Eidos/Pool.lean",
+   "line": 260,
+   "doc": "A withdrawal: tokens out match the books, never more than the proportional share, reserves stay positive, and the locked MIN_LIQ shares never leave.",
+   "statement": "theorem remove_safe {p : Pool} {sh minA minB : Nat} {r : RemoveResult}\n    (h : removeLiq p sh minA minB = some r) :\n    r.pool.ra + r.aOut = p.ra ∧ r.pool.rb + r.bOut = p.rb ∧ r.pool.supply + sh = p.supply ∧\n    minA ≤ r.aOut ∧ minB ≤ r.bOut ∧ MIN_LIQ ≤ r.pool.supply ∧\n    p.ra * r.pool.supply ≤ r.pool.ra * p.supply ∧ p.rb * r.pool.supply ≤ r.pool.rb * p.supply ∧\n    (0 < p.ra → 0 < r.pool.ra) ∧ (0 < p.rb → 0 < r.pool.rb)",
+   "headline": "Withdrawals"
+  },
+  {
+   "name": "genome_change_authorized",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 101,
+   "doc": "The active genome changes only through `activate`, signed by the authority, at or after the pending genome's eta, and only to that pending genome, which decodes.",
+   "statement": "theorem genome_change_authorized {s s' : State} {signer now : Nat} {ix : Ix}\n    (h : step s signer now ix = some s') (hne : s'.genome ≠ s.genome) :\n    ix = .activate ∧ signer = s.authority ∧\n    ∃ p, s.pending = some p ∧ p.eta ≤ now ∧ s'.genome = p.genome ∧ s'.cert = p.cert ∧ s'.generation = s.generation + 1",
+   "headline": "Upgrades"
+  },
+  {
+   "name": "propose_pq",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 147,
+   "doc": "A proposal is accepted only with the authority's signature and a valid one-time signature under the committed key; it is scheduled exactly one timelock ahead, and the committed key moves on to the next key the proposal named.",
+   "statement": "theorem propose_pq {s s' : State} {signer now : Nat} {g c n sg : List Nat}\n    (h : step s signer now (.propose g c n sg) = some s') :\n    signer = s.authority ∧ s.pqKey.length = 32 ∧ Wots.verify s.pqKey sg (pqMessage s g c n) = true ∧\n    s'.pending = some { genome",
+   "headline": null
+  },
+  {
+   "name": "propose_eta",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 160,
+   "doc": "A proposal is always scheduled exactly one timelock after the slot it was made.",
+   "statement": "theorem propose_eta {s s' : State} {signer now : Nat} {g c n sg : List Nat}\n    (h : step s signer now (.propose g c n sg) = some s') :\n    signer = s.authority ∧ ∃ p, s'.pending = some p ∧ p.genome = g ∧ p.cert = c ∧ p.eta = now + s.timelock",
+   "headline": "Timelock"
+  },
+  {
+   "name": "pqKey_change",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 168,
+   "doc": "The committed key changes only by a proposal carrying a valid one-time signature under the old key (and then to the next key that proposal signed), or by `pqInit`, only while there is no key.",
+   "statement": "theorem pqKey_change {s s' : State} {signer now : Nat} {ix : Ix}\n    (h : step s signer now ix = some s') (hne : s'.pqKey ≠ s.pqKey) :\n    signer = s.authority ∧\n    ((∃ g c sg, ix = .propose g c s'.pqKey sg ∧ Wots.verify s.pqKey sg (pqMessage s g c s'.pqKey) = true) ∨\n     (s.pqKey = [] ∧ ix = .pqInit s'.pqKey))",
+   "headline": null
+  },
+  {
+   "name": "pqInit_once",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 212,
+   "doc": "Once a key is set, `pqInit` can never run again: the chain of keys cannot be restarted with Ed25519 alone.",
+   "statement": "theorem pqInit_once {s : State} {signer now : Nat} {k : List Nat} (hk : s.pqKey ≠ []) :\n    step s signer now (.pqInit k) = none",
+   "headline": null
+  },
+  {
+   "name": "no_key_no_proposal",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 220,
+   "doc": "Without a key, no proposal is accepted.",
+   "statement": "theorem no_key_no_proposal {s : State} {signer now : Nat} {g c n sg : List Nat} (hk : s.pqKey = []) :\n    step s signer now (.propose g c n sg) = none",
+   "headline": null
+  },
+  {
+   "name": "pqUses_mono",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 228,
+   "doc": "The count of used keys never goes down, and goes up exactly at each accepted proposal.",
+   "statement": "theorem pqUses_mono {s s' : State} {signer now : Nat} {ix : Ix}\n    (h : step s signer now ix = some s') : s.pqUses ≤ s'.pqUses",
+   "headline": null
+  },
+  {
+   "name": "authority_timelock_fixed",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 259,
+   "doc": "Nothing can change the authority, the timelock, or the program and pool a signature names.",
+   "statement": "theorem authority_timelock_fixed {s s' : State} {signer now : Nat} {ix : Ix}\n    (h : step s signer now ix = some s') :\n    s'.authority = s.authority ∧ s'.timelock = s.timelock ∧ s'.programId = s.programId ∧ s'.poolId = s.poolId",
+   "headline": "Fixed governance"
+  },
+  {
+   "name": "inv_init",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 303,
+   "doc": "",
+   "statement": "theorem inv_init {pid pl : List Nat} {auth tl : Nat} {g c : List Nat} {a b now : Nat} {s : State}\n    (h : init pid pl auth tl g c a b now = some s) : Inv s",
+   "headline": null
+  },
+  {
+   "name": "inv_step",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 329,
+   "doc": "",
+   "statement": "theorem inv_step {s s' : State} {signer now : Nat} {ix : Ix} (hi : Inv s)\n    (h : step s signer now ix = some s') : Inv s'",
+   "headline": null
+  },
+  {
+   "name": "reachable_inv",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 391,
+   "doc": "In every reachable state: the active genome decodes inside the envelope, both reserves are positive, at least MIN_LIQ shares exist, any pending genome also decodes, and any pending genome carries a valid one-time signature.",
+   "statement": "theorem reachable_inv {s : State} (h : Reachable s) : Inv s",
+   "headline": "Every reachable state"
+  },
+  {
+   "name": "genome_change_pq",
+   "file": "proofs/Eidos/Gov.lean",
+   "line": 400,
+   "doc": "Quantum-safe governance, end to end: in any reachable state, the active genome changes only to a genome that a valid WOTS+ one-time signature signed, for exactly the generation it becomes, in this program and this pool, under a key that was the pool's committed key when it was proposed (`propose_pq`), with the authority's signature and after the timelock.",
+   "statement": "theorem genome_change_pq {s s' : State} {signer now : Nat} {ix : Ix} (hr : Reachable s)\n    (h : step s signer now ix = some s') (hne : s'.genome ≠ s.genome) :\n    signer = s.authority ∧ ∃ p, s.pending = some p ∧ p.eta ≤ now ∧ s'.genome = p.genome ∧\n      Wots.verify p.key p.sig (Wots.proposalMessage s.programId s.poolId s'.generation p.genome p.cert p.next) = true",
+   "headline": null
+  },
+  {
+   "name": "genomeSafe_of_decode",
+   "file": "proofs/Eidos/Cert.lean",
+   "line": 24,
+   "doc": "Bytes that decode carry every swap guarantee: the bridge a certificate uses to apply the general theorems to one exact genome.",
+   "statement": "theorem genomeSafe_of_decode (b : List Nat) (h : (decode b).isSome = true) : GenomeSafe b",
+   "headline": "Per-genome certificate"
+  },
+  {
+   "name": "volMonotone_of_check",
+   "file": "proofs/Eidos/Cert.lean",
+   "line": 46,
+   "doc": "If the computable check passes on the bytes, the fee never falls as volatility rises.",
+   "statement": "theorem volMonotone_of_check (b : List Nat) (h : volMonoCheck b = true) : VolMonotone b",
+   "headline": "Per-genome monotonicity"
+  },
+  {
+   "name": "feeOfU64_eq",
+   "file": "proofs/Eidos/FeeU64.lean",
+   "line": 299,
+   "doc": "For every byte string `decode` accepts, every volatility and the bits of every i32 drift, the word version computes exactly `feeOf` on the decoded genome.",
+   "statement": "theorem feeOfU64_eq {b : List Nat} {g : Genome} (h : decode b = some g) (vol drift : UInt64)\n    (hd : drift.toNat < 2 ^ 32) (dir : Dir) :\n    (feeOfU64 (ofBytes b) vol drift dir).toNat = feeOf g vol.toNat (i32 drift.toNat) dir",
+   "headline": "The fee rule in UInt64"
+  },
+  {
+   "name": "acceptU64_eq",
+   "file": "proofs/Eidos/FeeU64.lean",
+   "line": 336,
+   "doc": "The word test accepts exactly the byte strings that `decode` accepts (any string of bytes shorter than 2^64, read at the same offsets).",
+   "statement": "theorem acceptU64_eq {b : List Nat} (hbytes : b.all (fun x => decide (x < 256)) = true) (hlen : b.length < 2 ^ 64) :\n    acceptU64 (UInt64.ofNat b.length) (UInt64.ofNat (byteAt b 0)) (UInt64.ofNat (byteAt b 1))\n      (UInt64.ofNat (byteAt b 2)) (ofBytes b) = (decode b).isSome",
+   "headline": null
+  }
+ ]
+}

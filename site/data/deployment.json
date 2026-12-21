@@ -1,0 +1,22 @@
+{
+ "cluster": "mainnet",
+ "programId": "CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw",
+ "pool": "Hos8GnjfJXuNnGP7Kxo4yj3XHxjEyWtVWJBijzpUx1hM",
+ "mintA": "5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump",
+ "mintB": "So11111111111111111111111111111111111111112",
+ "symbolA": "CALM",
+ "symbolB": "SOL",
+ "decimalsA": 6,
+ "decimalsB": 9,
+ "tokenProgramA": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+ "tokenProgramB": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+ "vaultA": "AAZXv1msXUHbJznXMrgRtRU97B4Qf1udEw6G6p3cPTBn",
+ "vaultB": "75mLjAoDWaNej11HfssHNXc4LECHmpiSCpENL6JQXHHb",
+ "lpMint": "FTBcDcWaFK8c2obPAFA5jhjFZXxN5S1ZGoV9HH5DFbC7",
+ "authority": "Duk2fqhNw963YeixCqP8bk7EYD4vNVuLbxhcZF9j9hM",
+ "timelockSlots": 2250,
+ "createdAt": "2026-12-20T23:29:16.803Z",
+ "initTx": "3HADQtCiVVwkAX6LDBZwL8jHWwLPfBTtqSGutd2sSPcxSVxX9KGeNLeot5BUN3UGyedttZXp5JSLZ2fhvfQk9wTw",
+ "depositTx": "4QUm48fm9UBXGQLkyYajVqdwup3ctW1UAeuuHkzGD7m96bPH5cb54QUdDqLbbLQByZVQDE1xfwKrmyrSHnaFRb8g",
+ "gen0Cert": "7f63ea2b51ef5b7e818555d8d5bfa447f3ee95f8356a8884ac71165011f9a980"
+}

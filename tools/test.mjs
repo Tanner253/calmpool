@@ -34,6 +34,8 @@ const steps = [
   ['calm-stake: rehearsal and lock generations', 'node', ['tests/stake-run-terms.mjs']],
   ['calm-stake: launch readiness evidence', 'node', ['tests/stake-readiness.mjs']],
   ['holder desk: balances, arena minimum and simulated splits', 'node', ['tests/holders.mjs']],
+  ['unlock tracker: network clock and wallet lookups', 'node', ['tests/unlocks-core.mjs']],
+  ['unlock tracker: private calendar export', 'node', ['tests/unlock-calendar.mjs']],
   ['beat the AI: local history and claim recovery', 'node', ['tests/arena-records.mjs']],
   ['beat the AI: remix links and editor undo', 'node', ['tests/arena-remix.mjs']],
   ['staking preview: lock weights and reward rounding', 'node', ['tests/lock-preview.mjs']],

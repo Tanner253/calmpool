@@ -4,6 +4,7 @@
 // strict list, simulated, shown on a confirm step, and only then signed. No APR is shown: rewards are
 // only the SOL someone actually funded. ?mock serves made-up numbers and fakes the chain, and says so.
 import { $, el } from './ui.mjs';
+import { lookupWallet, schedule, saveCalendar } from './unlocks-core.mjs';
 
 import { toUnits, decimal, tiersOf, stakeShare, faucetHelp } from './stake-values.mjs';
 export { toUnits };
@@ -108,8 +109,8 @@ export function mountStake(root) {
 
   async function summary() {
     const request = ++seq, wallet = me?.address;
-    const q = new URLSearchParams({ cluster: 'devnet', ...(wallet ? { wallet } : {}), t: String(Date.now()) });
-    const j = MOCK ? mock.summary() : await fetch('/api/stake/summary?' + q, { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then((r) => r.json());
+    const j = MOCK ? mock.summary() : wallet ? await lookupWallet(wallet) :
+      await fetch('/api/stake/summary?cluster=devnet&t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then((r) => r.json());
     if (request !== seq || wallet !== me?.address) return;
     if (!j?.ok || j.cluster !== 'devnet' || !j.deployed || !j.testMint || j.decimals !== 6 ||
         (!MOCK && (!Number.isSafeInteger(j.slot) || !/^\d+$/.test(j.weightedStakeRaw))) ||
@@ -413,6 +414,22 @@ export function mountStake(root) {
       ol.append(li);
     }
     pos.replaceChildren(ol);
+    if (!MOCK && eligible() && !busy && !reading && !pending && list.some(p => !p.unlocked)) {
+      const strip = el('div', 'sk-tools');
+      const save = el('button', 'chip', 'save to calendar ↓');
+      const note = el('span', 'sk-fine', 'upcoming unlocks · devnet only');
+      note.setAttribute('role', 'status');
+      save.type = 'button';
+      save.onclick = () => {
+        if (busy || reading || pending || !eligible() || sum.wallet !== w) return;
+        try {
+          saveCalendar(schedule(sum, me.address).calendar);
+          note.textContent = 'import the .ics file into your calendar. unstaking is manual.';
+        } catch { note.textContent = 'could not verify the schedule. refresh and try again.'; }
+      };
+      strip.append(save, note);
+      pos.append(strip);
+    }
     pos.append(el('p', 'sk-fine', 'claim lights up once a new sol deposit reaches your lock. claiming never ends the lock. each position keeps the length and weight it was opened with.'));
   }
 

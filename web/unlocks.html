@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>unlock tracker · calm</title>
+<meta name="description" content="track test $calm locks, check rewards and add reminders on solana devnet. no wallet connection required.">
+<meta property="og:title" content="unlock tracker · calm">
+<meta property="og:description" content="track test $calm locks, check rewards and add reminders on solana devnet. no wallet connection required.">
+<meta name="twitter:description" content="track test $calm locks, check rewards and add reminders on solana devnet. no wallet connection required.">
+<meta property="og:image" content="https://calmpool.fun/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/unlocks.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/stake" aria-current="location">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade">buy $calm</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap page ut">
+  <section id="unlock-tracker" aria-labelledby="ut-title">
+    <div class="ut-head">
+      <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>unlock tracker</p>
+      <span class="ut-badge">solana devnet · test tokens only</span>
+    </div>
+    <h1 id="ut-title">when does your <em>$calm unlock?</em></h1>
+    <p class="lead">see every lock, check test sol rewards and save your unlock dates.</p>
+    <form id="ut-form" autocomplete="off">
+      <label class="ut-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+        <input id="ut-address" type="text" aria-label="public wallet address on solana devnet" placeholder="public wallet address" aria-describedby="ut-tip" maxlength="64" spellcheck="false" autocorrect="off" autocapitalize="none">
+        <button id="ut-clear" type="button" aria-label="clear wallet" hidden>×</button>
+      </label>
+      <button id="ut-submit" class="btn primary" type="submit">track locks</button>
+      <button id="ut-demo" class="btn glass" type="button">view test wallet ↗</button>
+    </form>
+    <p id="ut-tip" class="ut-note">read only. no connection or signature. enter a public address only, never a recovery phrase.</p>
+    <p id="ut-message" role="status" hidden></p>
+    <div id="ut-board" hidden>
+      <div class="ut-tools">
+        <div class="ut-identity"><b id="ut-type"></b><code id="ut-key"></code></div>
+        <div class="ut-meta"><span id="ut-stamp"></span><button class="chip" id="ut-refresh" type="button">refresh ↻</button></div>
+      </div>
+      <div class="glass ut-overview" id="ut-overview">
+        <div class="ut-focus">
+          <svg aria-hidden="true" id="ut-dial" viewBox="-60 -60 120 120">
+            <circle r="56" class="ut-rim"/>
+            <circle r="37" class="ut-inner"/>
+            <g id="ut-ticks"></g>
+            <path d="M-27 9 H27" class="ut-horizon"/>
+            <circle r="26" class="ut-face"/>
+            <g id="ut-hand"><path d="M0 0 V-45"/><circle cy="-45" r="3"/></g>
+            <circle r="3.2" class="ut-pivot"/>
+          </svg>
+          <div><span class="ut-caption" id="ut-caption">next unlock in</span><strong id="ut-time"></strong><span id="ut-upcoming"></span></div>
+        </div>
+        <div class="ut-metric"><span class="ut-caption">test $calm in positions</span><strong id="ut-total"></strong><span id="ut-count"></span></div>
+        <div class="ut-metric"><span class="ut-caption">claimable test sol</span><strong id="ut-rewards"></strong><span>claiming keeps the lock open</span></div>
+      </div>
+      <div class="ut-row ut-controls" id="ut-controls">
+        <div><h2>unlock schedule</h2><span id="ut-zone"></span></div>
+        <div class="ut-buttons">
+          <div role="group" class="ut-toggle" aria-label="show dates in">
+            <button id="ut-local" type="button" aria-pressed="true">local</button>
+            <button id="ut-utc" type="button" aria-pressed="false">utc</button>
+          </div>
+          <button id="ut-calendar" class="btn sm" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M9 15l2 2 4-4"/></svg>
+            save to calendar
+          </button>
+        </div>
+      </div>
+      <p class="ut-note" id="ut-saved" role="status" hidden></p>
+      <div id="ut-guide" class="ut-grid" aria-hidden="true">
+        <span>test $calm</span><span>term</span><div id="ut-scale"></div><span>unlock date</span><span></span>
+      </div>
+      <div id="ut-items"></div>
+      <p class="ut-note" id="ut-help">expand a lock for rewards and its on-chain record. the scale shows time left from the last devnet check.</p>
+      <p id="ut-empty" class="glass" hidden>no open test locks for this address. try another public address or open a test lock on devnet.</p>
+    </div>
+    <div class="ut-footer">
+      <div><h2>when a lock ends</h2><p class="ut-note">use the staking page to withdraw manually. calendar reminders use the recorded time. solana’s clock decides when you can unstake.</p></div>
+      <a class="btn glass sm" href="/stake">open devnet staking →</a>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

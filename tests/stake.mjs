@@ -198,15 +198,27 @@ const uninit = await summary({ cluster: 'devnet', record: { devnet: { programId:
 eq(uninit.deployed, false, 'a program without a config account');
 
 // the HTTP handler
-async function call(path, method = 'GET') {
+async function call(path, method = 'GET', payload, type = 'application/json') {
   const h = {}; let code = 0, body = '';
-  await handler({ method, url: path, headers: {} }, { set statusCode(v) { code = v; }, setHeader: (k, v) => { h[k.toLowerCase()] = v; }, end: (b) => { body = b; } });
+  await handler({ method, url: path, headers: { 'content-type': type }, body: payload }, { set statusCode(v) { code = v; }, setHeader: (k, v) => { h[k.toLowerCase()] = v; }, end: (b) => { body = b; } });
   return { code, h, j: JSON.parse(body) };
 }
 let r = await call('/api/stake/summary');
 eq([r.code, r.j.ok, r.j.cluster, r.j.deployed], [200, true, 'devnet', false], 'handler: no record in an unbuilt module');
 ok(/s-maxage=30/.test(r.h['cache-control']), 'handler: summary cached 30 s');
-r = await call('/api/stake/summary', 'POST'); eq([r.code, r.h.allow], [405, 'GET'], 'handler: POST refused');
+r = await call('/api/stake/summary', 'PUT'); eq([r.code, r.h.allow], [405, 'GET, POST'], 'handler: write methods refused');
+const query = '/api/stake/summary?cluster=devnet';
+const payload = { wallet: '11111111111111111111111111111111' };
+for (const input of [payload, JSON.stringify(payload), Buffer.from(JSON.stringify(payload))]) {
+  r = await call(query, 'POST', input);
+  eq([r.code, r.h['cache-control'], r.j.cluster], [200, 'private, no-store', 'devnet'], 'handler: private wallet read');
+}
+for (const input of [null, '{', {wallet:'bad'}, {wallet:1}, { ...payload, sign: true }, ' '.repeat(300)]) {
+  r = await call(query, 'POST', input);
+  eq([r.code, r.h['cache-control']], [400, 'no-store'], 'handler: invalid lookup rejected without caching');
+}
+eq((await call(query, 'POST', payload, 'text/plain')).code, 415, 'handler: JSON only for wallet reads');
+eq((await call(query + '&wallet=x', 'POST', payload)).code, 400, 'handler: ambiguous wallet rejected');
 r = await call('/api/stake/summary?cluster=x'); eq([r.code, r.j.error], [400, 'cluster'], 'handler: bad cluster');
 globalThis.fetch = async () => ({ ok: false, status: 500 });
 const failing = await summary({ cluster: 'devnet', record }).catch((e) => e);

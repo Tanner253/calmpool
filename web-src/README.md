@@ -6,6 +6,7 @@ Source of https://www.calmpool.fun and its API. It is built into `web/`. Some mo
 |---|---|
 | Trading and liquidity | `trade.mjs`, `trade-page.mjs`, `wallet-entry.mjs`, `live.mjs`, `market.mjs` |
 | Checks shown on `/proof` | `proof.mjs`, `proof-tiles.mjs`, `proof-trail.mjs` |
+| Unlock Tracker (read-only lock countdowns and calendar export) | `unlocks.mjs`, `unlocks-core.mjs`, `unlock-calendar.mjs` |
 | Holder Desk (read-only balance check and lock planner) | `holders.mjs`, `holder-core.mjs` |
 | Arena and bounty | `arena.mjs`, `arena-remix.mjs`, `arena-wallet.mjs`, `challenge-core.mjs`, `challenge-api.mjs`, `bounty-core.mjs` |
 | Staking preview (devnet) | `stake.mjs`, `stake-tx.mjs`, `stake-api.mjs`, `stake-faucet.mjs` |

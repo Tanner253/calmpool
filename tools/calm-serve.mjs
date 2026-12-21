@@ -40,7 +40,14 @@ createServer(async (req, res) => {
     if (!existsSync(file)) { res.statusCode = 404; return res.end(); }
     try { fns[name] ??= (await import(pathToFileURL(file).href)).default; } catch (e) { console.error(`api/${name} failed to load:`, String(e?.message || e).slice(0, 200)); res.statusCode = 500; return res.end(); }
     const chunks = [];
-    for await (const c of req) chunks.push(c);
+    // A new lookup, navigation or closing the page can cancel a POST while
+    // its body is still arriving. Never let that end the local preview.
+    try {
+      for await (const c of req) chunks.push(c);
+    } catch {
+      if (!res.destroyed) { res.statusCode = 400; res.end(); }
+      return;
+    }
     req.body = Buffer.concat(chunks).toString('utf8');
     const shim = Object.assign(res, {
       status(c) { res.statusCode = c; return shim; },

@@ -1,6 +1,8 @@
 // GET /api/stake/summary: calm-stake as it stands on chain, read live (cached 30 s at the edge).
 //   ?cluster=devnet|mainnet   default: mainnet once web/data/stake.json records a mainnet deployment, else devnet
 //   ?wallet=<address>         also that wallet's open positions: amount, tier, unlock, claimable SOL, share
+// POST accepts a JSON object with just the public wallet address. This keeps
+// user lookups out of URLs. Both methods are read-only and never cache wallets.
 // The deployment record (program, config, vault, mint) comes from web/data/stake.json at build time; every
 // number comes from the config and position accounts. RPC: mainnet CALM_INDEX_RPC_URL || CALM_RPC_URL,
 // devnet CALM_STAKE_DEVNET_RPC_URL, else the cluster's public endpoint. The URL is never logged or returned.
@@ -123,10 +125,28 @@ export default async function handler(req, res) {
     res.end(JSON.stringify(body));
   };
   try {
-    if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return send(405, { ok: false, error: 'method', message: 'GET only' }); }
+    if (!['GET', 'POST'].includes(req.method)) {
+      res.setHeader('Allow', 'GET, POST');
+      return send(405, { ok: false, error: 'method', message: 'GET or POST only' });
+    }
     const url = new URL(req.url || '/', 'http://x');
     const cluster = pickCluster(url.searchParams.get('cluster'));
-    const wallet = url.searchParams.get('wallet');
+    let wallet = url.searchParams.get('wallet');
+    if (req.method === 'POST') {
+      if (!/^application\/json(?:\s*;|$)/i.test(req.headers?.['content-type'] || '')) {
+        return send(415, { ok: false, error: 'type' });
+      }
+      if (wallet !== null || Number(req.headers?.['content-length']) > 256) return send(400, { ok: false, error: 'wallet' });
+      let value = req.body;
+      if (Buffer.isBuffer(value)) value = value.toString('utf8');
+      if (typeof value === 'string' && value.length <= 256) {
+        try { value = JSON.parse(value); } catch { value = null; }
+      }
+      if (typeof value?.wallet !== 'string' || value.wallet.length > 44 || Object.keys(value).length !== 1) {
+        return send(400, { ok: false, error: 'wallet' });
+      }
+      wallet = walletKey(value.wallet).toBase58();
+    }
     const body = await summary({ cluster, wallet: wallet || null });
     return send(200, body, wallet ? 'private, no-store' : 'public, s-maxage=30, stale-while-revalidate=60');
   } catch (e) {

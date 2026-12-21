@@ -5,11 +5,14 @@ import { PublicKey, TransactionInstruction, SystemProgram } from '@solana/web3.j
 
 export const STAKE_PROGRAM_ID = new PublicKey('stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr');
 export const ATA_PROGRAM_ID = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+export const UPGRADEABLE_LOADER_ID = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
 export const PRECISION = 10n ** 18n;
 // Equal to ENTRY_TAG in calm-stake. Both versions use the same account layout.
 export const ENTRY_TAG = 1n << 127n;
 export const CONFIG_SIZE = 220; // 8 + Config::INIT_SPACE
 export const POSITION_SIZE = 116; // 8 + Position::INIT_SPACE
+/** The longest lock a tier can have (MAX_DAYS in calm-stake). A position opened earlier keeps its own term. */
+export const MAX_DAYS = 30;
 
 const enc = new TextEncoder();
 const toBuf = (u8) => (typeof Buffer !== 'undefined' ? Buffer.from(u8) : u8);
@@ -31,6 +34,9 @@ export const ataOf = (owner, mint, tokenProgram) =>
   PublicKey.findProgramAddressSync([owner.toBytes(), tokenProgram.toBytes(), mint.toBytes()], ATA_PROGRAM_ID)[0];
 /** The vault: the config account's associated token account for the staked mint. */
 export const vaultAddress = (mint, tokenProgram, programId = STAKE_PROGRAM_ID) => ataOf(configAddress(programId), mint, tokenProgram);
+
+/** The program's ProgramData account: it records the upgrade authority, the only key initialize accepts. */
+export const programDataAddress = (programId = STAKE_PROGRAM_ID) => PublicKey.findProgramAddressSync([programId.toBytes()], UPGRADEABLE_LOADER_ID)[0];
 
 const view = (d) => new DataView(d.buffer, d.byteOffset, d.byteLength);
 const u128At = (v, o) => v.getBigUint64(o, true) | (v.getBigUint64(o + 8, true) << 64n);
@@ -105,7 +111,18 @@ export function unstakeIx({ owner, id, mint, tokenProgram, ownerTokens = ataOf(o
 export function fundIx({ funder, lamports, programId = STAKE_PROGRAM_ID }) {
   return ix([w(funder, true), w(configAddress(programId)), r(SystemProgram.programId)], cat(discriminator('fund'), u64(lamports)), programId);
 }
-/** Once, by the admin, after creating the vault (the config's associated token account). */
+/** The admin: the three tiers for new stakes, as [{ days, weightBps }]. Open positions keep their own terms. */
+export function setTiersIx({ admin, tiers, programId = STAKE_PROGRAM_ID }) {
+  if (tiers.length !== 3) throw new Error('three tiers');
+  const body = new Uint8Array(18), v = new DataView(body.buffer);
+  tiers.forEach(({ days, weightBps }, i) => {
+    if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS || !Number.isInteger(weightBps) || weightBps < 10_000 || weightBps > 50_000) throw new Error('bad tier');
+    v.setUint32(i * 6, days, true); v.setUint16(i * 6 + 4, weightBps, true);
+  });
+  return ix([{ pubkey: admin, isSigner: true, isWritable: false }, w(configAddress(programId))], cat(discriminator('set_tiers'), body), programId);
+}
+/** Once, by the program's upgrade authority (who becomes the admin), after creating the vault (the config's associated token account). */
 export function initializeIx({ admin, mint, tokenProgram, programId = STAKE_PROGRAM_ID }) {
-  return ix([w(admin, true), w(configAddress(programId)), r(mint), r(vaultAddress(mint, tokenProgram, programId)), r(tokenProgram), r(SystemProgram.programId)], discriminator('initialize'), programId);
+  return ix([w(admin, true), w(configAddress(programId)), r(mint), r(vaultAddress(mint, tokenProgram, programId)), r(tokenProgram), r(SystemProgram.programId), r(programDataAddress(programId))],
+    discriminator('initialize'), programId);
 }

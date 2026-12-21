@@ -6,8 +6,11 @@
 //   node tools/calm-stake-devnet.mjs smoke   two stakers (1x and 2.5x), a fund, a claim checked to the
 //                                            lamport, an early unstake refused (Locked), /api/stake/summary's
 //                                            numbers read back from chain
+//   node tools/calm-stake-devnet.mjs tiers 7:10000,14:15000,30:25000
+//                                            the tier table for new stakes (days:weight in bps); checks that every
+//                                            open position is byte for byte the same afterwards
 // Signer: keys/stake-deployer.devnet.json (the devnet upgrade authority). The second staker's key is kept
-// in keys/stake-tester.devnet.json so its 90-day position can be unstaked later.
+// in keys/stake-tester.devnet.json so its position can be unstaked later.
 import { Keypair, Connection, PublicKey, Transaction, SystemProgram, ComputeBudgetProgram, sendAndConfirmTransaction } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ID, createInitializeMint2Instruction, createMintToInstruction, createSetAuthorityInstruction, AuthorityType, getMinimumBalanceForRentExemptMint, MINT_SIZE } from '@solana/spl-token';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -71,6 +74,29 @@ async function faucet() {
   console.log('faucet', f.publicKey.toBase58(), 'holds the mint authority and 0.4 SOL:', tx);
 }
 
+async function tiers(arg) {
+  const table = String(arg || '').split(',').map((x) => { const m = x.match(/^(\d+):(\d+)$/); if (!m) throw new Error('tiers as days:bps,days:bps,days:bps'); return { days: +m[1], weightBps: +m[2] }; });
+  const ix = S.setTiersIx({ admin: admin.publicKey, tiers: table });
+  const read = async () => {
+    const c = (await conn.getAccountInfo(S.configAddress())).data;
+    const p = await conn.getProgramAccounts(S.STAKE_PROGRAM_ID, { filters: [{ dataSize: S.POSITION_SIZE }] });
+    return { c, p: new Map(p.map((a) => [a.pubkey.toBase58(), a.account])) };
+  };
+  const show = (c) => S.decodeConfig(c).tiers.map((t) => `${t.days}d ${t.weightBps / 10_000}x`).join(', ');
+  const before = await read();
+  console.log('before', show(before.c), '-', before.p.size, 'open positions');
+  console.log('set_tiers', await send([ix], [admin]));
+  const after = await read();
+  const now = S.decodeConfig(after.c).tiers;
+  ok(table.every((t, i) => now[i].days === t.days && now[i].weightBps === t.weightBps), `the table reads back: ${show(after.c)}`);
+  const same = Buffer.concat([before.c.subarray(0, 138), before.c.subarray(156, 212)]).equals(Buffer.concat([after.c.subarray(0, 138), after.c.subarray(156, 212)]));
+  console.log(same ? '  ok   nothing else in the config changed' : '  note the config totals moved too (someone staked, funded or claimed meanwhile)');
+  for (const [k, a] of before.p) {
+    const b = after.p.get(k), p = S.decodePosition(a.data);
+    ok(b && b.data.equals(a.data) && b.lamports === a.lamports, `${k} unchanged: ${(p.unlock - p.start) / 86_400} days, ${p.weightBps / 10_000}x, unlocks ${new Date(p.unlock * 1000).toISOString()}`);
+  }
+}
+
 async function smoke() {
   const dep = record().devnet;
   if (!dep) throw new Error('run setup first');
@@ -122,7 +148,7 @@ async function smoke() {
   ok(s.deployed && s.totalStakedRaw === c3.totalStaked.toString() && s.fundedLamports === c3.fundedTotal.toString() && s.vault === dep.vault, `summary: ${s.totalStaked} staked, ${s.fundedSol} SOL funded, ${s.claimedSol} claimed`);
   const sw = await summary({ cluster: 'devnet', record: rec, wallet: tester.publicKey.toBase58() });
   const mine = sw.wallet.positions.find((p) => p.id === idT.toString());
-  ok(mine && mine.amount === '400' && mine.weight === 2.5 && mine.days === 90 && mine.claimableSol === '0' && !mine.unlocked, `summary ?wallet: tester's 400 at 2.5x, 90 days, share ${sw.wallet.share.toFixed(4)}`);
+  ok(mine && mine.amount === '400' && mine.weight === c1.tiers[2].weightBps / 10_000 && mine.days === c1.tiers[2].days && mine.claimableSol === '0' && !mine.unlocked, `summary ?wallet: tester's 400 at ${mine?.weight}x, ${mine?.days} days, share ${sw.wallet.share.toFixed(4)}`);
   console.log(`smoke: ${pass} passed, ${fail} failed`);
   return { stakeA: sA, stakeT: sT, fundTx, claimTx, tester: tester.publicKey.toBase58() };
 }
@@ -130,5 +156,6 @@ async function smoke() {
 const cmd = process.argv[2];
 if (cmd === 'setup') await setup();
 else if (cmd === 'faucet') await faucet();
+else if (cmd === 'tiers') { await tiers(process.argv[3]); process.exit(fail ? 1 : 0); }
 else if (cmd === 'smoke') { const r = await smoke(); console.log(JSON.stringify(r)); process.exit(fail ? 1 : 0); }
-else console.log('usage: node tools/calm-stake-devnet.mjs setup|faucet|smoke');
+else console.log('usage: node tools/calm-stake-devnet.mjs setup|faucet|tiers|smoke');

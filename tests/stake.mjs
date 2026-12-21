@@ -47,7 +47,7 @@ function configBuf({ acc, tw, staked, funded, claimed, positions }) {
   const b = Buffer.alloc(S.CONFIG_SIZE);
   ADMIN.toBuffer().copy(b, 8); MINT.toBuffer().copy(b, 40); S.vaultAddress(MINT, T22).toBuffer().copy(b, 72); T22.toBuffer().copy(b, 104);
   b[136] = 6; b[137] = 255;
-  [[7, 10000], [30, 15000], [90, 25000]].forEach(([d, w], i) => { b.writeUInt32LE(d, 138 + i * 6); b.writeUInt16LE(w, 142 + i * 6); });
+  [[7, 10000], [14, 15000], [30, 25000]].forEach(([d, w], i) => { b.writeUInt32LE(d, 138 + i * 6); b.writeUInt16LE(w, 142 + i * 6); });
   put128(b, 156, acc); put128(b, 172, tw); b.writeBigUInt64LE(BigInt(staked), 188); b.writeBigUInt64LE(BigInt(funded), 196); b.writeBigUInt64LE(BigInt(claimed), 204); b.writeBigUInt64LE(BigInt(positions), 212);
   return b;
 }
@@ -62,10 +62,11 @@ const ONE = 1_000_000n;
 const cfg = configBuf({ acc: 10n ** 18n, tw: 3500n * ONE, staked: 2000n * ONE, funded: 3_500_000_000n, claimed: 500_000_000n, positions: 2 });
 const c = S.decodeConfig(cfg);
 eq([c.admin.toBase58(), c.mint.toBase58(), c.decimals, c.tiers.map((t) => [t.days, t.weightBps]), c.totalStaked.toString(), c.positions.toString()],
-  [ADMIN.toBase58(), MINT.toBase58(), 6, [[7, 10000], [30, 15000], [90, 25000]], (2000n * ONE).toString(), '2'], 'decodeConfig');
+  [ADMIN.toBase58(), MINT.toBase58(), 6, [[7, 10000], [14, 15000], [30, 25000]], (2000n * ONE).toString(), '2'], 'decodeConfig');
 const alice = Keypair.generate().publicKey, bob = Keypair.generate().publicKey;
 const T0 = 1_800_000_000;
 const pa = positionBuf({ owner: alice, id: 1, amount: 1000n * ONE, tier: 0, w: 10000, start: T0, days: 7, debt: 0n, claimed: 0 });
+// opened when the third tier was 90 days: it must keep its own term under today's 7, 14, 30
 const pb = positionBuf({ owner: bob, id: 9, amount: 1000n * ONE, tier: 2, w: 25000, start: T0, days: 90, debt: 0n, claimed: 0 });
 const da = S.decodePosition(pa);
 eq([da.owner.toBase58(), da.id.toString(), da.weighted.toString(), da.unlock - da.start], [alice.toBase58(), '1', (1000n * ONE).toString(), 7 * 86400], 'decodePosition');
@@ -126,10 +127,12 @@ const built = {
   Unstake: S.unstakeIx({ owner, id: 7, mint: MINT, tokenProgram: T22 }),
   Fund: S.fundIx({ funder: owner, lamports: 1 }),
   Initialize: S.initializeIx({ admin: owner, mint: MINT, tokenProgram: T22 }),
+  Admin: S.setTiersIx({ admin: owner, tiers: [{ days: 7, weightBps: 10000 }, { days: 14, weightBps: 15000 }, { days: 30, weightBps: 25000 }] }),
 };
 const expectKey = {
   owner, admin: owner, funder: owner, config: S.configAddress(), position: S.positionAddress(owner, 7), mint: MINT,
   owner_tokens: S.ataOf(owner, MINT, T22), vault: S.vaultAddress(MINT, T22), token_program: T22, system_program: SystemProgram.programId,
+  program_data: PublicKey.findProgramAddressSync([PROGRAM.toBytes()], new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111'))[0],
 };
 for (const [struct, ix] of Object.entries(built)) {
   const want = accounts(struct);
@@ -145,6 +148,12 @@ for (const [struct, ix] of Object.entries(built)) {
 }
 eq(Buffer.from(built.Stake.data).toString('hex'), S.DISCRIMINATORS.stake + '0500000000000000' + '01' + '0700000000000000', 'stake data: amount, tier, id');
 eq(Buffer.from(built.Fund.data).toString('hex'), S.DISCRIMINATORS.fund + '0100000000000000', 'fund data');
+eq(Buffer.from(built.Admin.data).toString('hex'), S.DISCRIMINATORS.set_tiers + '070000001027' + '0e000000983a' + '1e000000a861', 'set_tiers data: days u32, weight u16');
+for (const bad of [{ days: 31, weightBps: 25000 }, { days: 0, weightBps: 10000 }, { days: 7, weightBps: 9999 }, { days: 7, weightBps: 50001 }]) {
+  let threw = false; try { S.setTiersIx({ admin: owner, tiers: [bad, bad, bad] }); } catch { threw = true; }
+  ok(threw, `setTiersIx refuses ${JSON.stringify(bad)}`);
+}
+eq(Number(LIB.match(/pub const MAX_DAYS: u32 = (\d+);/)[1]), S.MAX_DAYS, 'MAX_DAYS matches lib.rs');
 const vaultLine = LIB.includes('require!(ctx.accounts.vault.key() == ata, StakeError::BadTokenAccount);');
 ok(vaultLine, 'lib.rs: initialize requires the ATA vault');
 
@@ -172,12 +181,13 @@ globalThis.fetch = async (url, init) => {
 const s = await summary({ cluster: 'devnet', record });
 eq([s.deployed, s.testMint, s.totalStaked, s.positions, s.fundedSol, s.claimedSol, s.unclaimedSol, s.weightedStake, s.vault, s.slot],
   [true, true, '2000', 2, '3.5', '0.5', '3', '3500', S.vaultAddress(MINT, T22).toBase58(), 42], 'summary totals');
-eq(s.tiers, [{ tier: 0, days: 7, weight: 1 }, { tier: 1, days: 30, weight: 1.5 }, { tier: 2, days: 90, weight: 2.5 }], 'summary tiers');
+eq(s.tiers, [{ tier: 0, days: 7, weight: 1 }, { tier: 1, days: 14, weight: 1.5 }, { tier: 2, days: 30, weight: 2.5 }], 'summary tiers');
 ok(!('wallet' in s), 'no wallet section without ?wallet');
 ok(calls.every((x) => x.url === 'https://api.devnet.solana.com'), 'devnet reads go to devnet');
 const sw = await summary({ cluster: 'devnet', record, wallet: bob.toBase58(), now: T0 + 8 * 86400 });
 eq([sw.wallet.positions.length, sw.wallet.positions[0].id, sw.wallet.positions[0].days, sw.wallet.positions[0].weight, sw.wallet.positions[0].claimableSol, sw.wallet.positions[0].unlocked, sw.wallet.claimableSol, sw.wallet.staked],
   [1, '9', 90, 2.5, '2.5', false, '2.5', '1000'], 'bob\'s positions');
+eq(sw.wallet.positions[0].unlock, new Date((T0 + 90 * 86400) * 1000).toISOString(), 'bob\'s unlock is his position\'s own, not the tier table\'s');
 ok(Math.abs(sw.wallet.share - 2500 / 3500) < 1e-6, 'bob\'s share');
 const swa = await summary({ cluster: 'devnet', record, wallet: alice.toBase58(), now: T0 + 8 * 86400 });
 eq([swa.wallet.positions[0].unlocked, swa.wallet.positions[0].claimableSol], [true, '1'], 'alice unlocked after 7 days');
@@ -247,13 +257,65 @@ globalThis.fetch = realFetch;
   const r2 = await post(F.default, { ip: '4.4.4.4' });
   delete process.env.CALM_DEVNET_RPC_URL;
   ok(r2.code === 502 && !JSON.stringify(r2.out).includes('http'), 'faucet: a chain failure is a plain 502');
+  eq([r2.out.code, r2.out.error], ['rpc', 'the faucet could not reach devnet. try again in a minute.'], 'faucet: a chain failure has its code and message');
+  // what a public tester sees when the faucet is empty or capped
+  const now = 1_800_000_000_000, at = (h, sig, err = null) => ({ signature: sig, blockTime: now / 1000 - h * 3600, err });
+  const many = (n, h) => Array.from({ length: n }, (_, i) => at(h, `s${i}`));
+  const why = (o) => F.refusal({ lamports: 356_910_600, faucetSigs: [], userSigs: [], now, ...o });
+  eq(why({}), null, 'faucet: a new wallet gets a drip');
+  eq(why({ lamports: F.MIN_LAMPORTS }), null, 'faucet: the last affordable drip is given');
+  eq(why({ lamports: F.MIN_LAMPORTS - 1 }), [503, 'empty', 'the faucet is out of devnet sol for now.'], 'faucet: empty says so');
+  eq(why({ faucetSigs: many(F.DAILY_CAP, 1) }), [429, 'cap', 'the faucet is done for today. try tomorrow.'], 'faucet: the daily cap says so');
+  eq(why({ faucetSigs: many(F.DAILY_CAP - 1, 1) }), null, 'faucet: one below the cap still gives');
+  eq(why({ faucetSigs: many(F.DAILY_CAP, 25) }), null, 'faucet: yesterday\'s claims do not count');
+  eq(why({ faucetSigs: [at(2, 'x')], userSigs: [at(2, 'x')] })?.[1], 'used', 'faucet: once a day per wallet');
+  eq(why({ faucetSigs: [at(25, 'x')], userSigs: [at(25, 'x')] }), null, 'faucet: again after 24 hours');
+  eq(why({ faucetSigs: [at(2, 'x', {})], userSigs: [at(2, 'x', {})] }), null, 'faucet: a failed transfer does not use up the day');
+  // the handler itself against a fake devnet RPC
+  {
+    const { createServer } = await import('node:http');
+    const chain = { balances: [356_910_600], sigs: [], userSigs: [], send: null, sent: 0 };
+    const srv = createServer((req, res) => {
+      let b = ''; req.on('data', (d) => { b += d; }).on('end', () => {
+        const { id, method, params } = JSON.parse(b), ctx = (value) => ({ context: { slot: 1 }, value });
+        const out = {
+          getGenesisHash: () => 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',
+          getBalance: () => ctx(chain.balances.length > 1 ? chain.balances.shift() : chain.balances[0]),
+          getSignaturesForAddress: () => (params[0] === fk.publicKey.toBase58() ? chain.sigs : chain.userSigs),
+          getLatestBlockhash: () => ctx({ blockhash: Keypair.generate().publicKey.toBase58(), lastValidBlockHeight: 1000 }),
+          getBlockHeight: () => 1, getSignatureStatuses: () => ctx([null]),
+          sendTransaction: () => { chain.sent++; return chain.send; },
+        }[method];
+        const result = out ? out() : null;
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify({ jsonrpc: '2.0', id, ...(method === 'sendTransaction' && !chain.send ? { error: { code: -32002, message: 'Transaction simulation failed: custom program error: 0x1' } } : { result }) }));
+      });
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    process.env.CALM_DEVNET_RPC_URL = `http://127.0.0.1:${srv.address().port}`;
+    const sigRow = (i) => ({ signature: `s${i}`, slot: 1, err: null, memo: null, blockTime: Math.floor(Date.now() / 1000) - 60 });
+    const ask = async (set, ip) => { Object.assign(chain, { balances: [356_910_600], sigs: [], userSigs: [], send: null }, set); const r = await post(F.default, { ip }); return [r.code, r.out.code ?? r.out.ok, r.out]; };
+    eq((await ask({ balances: [5_000_000] }, '6.0.0.1')).slice(0, 2), [503, 'empty'], 'handler: an empty faucet');
+    eq((await ask({ sigs: Array.from({ length: F.DAILY_CAP }, (_, i) => sigRow(i)) }, '6.0.0.2')).slice(0, 2), [429, 'cap'], 'handler: a capped faucet');
+    eq(chain.sent, 0, 'handler: neither sends anything');
+    eq((await ask({ balances: [F.MIN_LAMPORTS, 4_000_000] }, '6.0.0.3')).slice(0, 2), [503, 'empty'], 'handler: losing the race for the last drip reads as empty');
+    eq((await ask({}, '6.0.0.4')).slice(0, 2), [502, 'rpc'], 'handler: any other send failure is devnet\'s');
+    const sig = '5'.repeat(88), realErr = console.error; console.error = () => {}; // web3.js logs its refused websocket
+    const slow = await ask({ send: sig }, '6.0.0.5'); console.error = realErr;
+    eq([slow[0], slow[1], slow[2].signature, slow[2].confirmed], [200, true, sig, false], 'handler: sent but unconfirmed is not reported as a failure');
+    delete process.env.CALM_DEVNET_RPC_URL;
+    srv.closeAllConnections(); srv.close();
+  }
   const NoRec = await load('b', {});
   eq((await post(NoRec.default, { ip: '5.5.5.5' })).code, 503, 'faucet: no devnet record, no drip');
   const ixs = F.dripIxs({ faucet: fk.publicKey, user: alice, mint: MINT, tokenProgram: T22 });
   eq(ixs.length, 4, 'drip: budget, ATA, mint, SOL');
   ok(ixs[1].keys[1].pubkey.equals(S.ataOf(alice, MINT, T22)) && ixs[1].data[0] === 1, 'drip: idempotent ATA for the user');
   ok(ixs[2].programId.equals(T22) && ixs[2].data[0] === 7 && ixs[2].data.readBigUInt64LE(1) === 10_000n * ONE, 'drip: MintTo 10,000 test calm on Token-2022');
-  ok(ixs[3].keys[1].pubkey.equals(alice), 'drip: 0.01 SOL to the user');
+  ok(ixs[3].keys[1].pubkey.equals(alice) && ixs[3].data.readBigUInt64LE(4) === 3_000_000n, 'drip: 0.003 SOL to the user');
+  const LOCK_RENT = 628_300, TX_FEE = 5_000, WALLET_MIN = 329_600; // devnet, measured 2026-12-21
+  ok(F.DRIP_LAMPORTS >= 4 * (LOCK_RENT + 3 * TX_FEE) + WALLET_MIN, 'drip: covers four locks with a claim and an unstake each');
+  eq(F.DAILY_CAP, 90, 'faucet: 90 drips a day');
   delete process.env.STAKE_FAUCET_KEY;
   globalThis.fetch = realFetch;
   rmSync(dir, { recursive: true, force: true });

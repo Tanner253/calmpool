@@ -1,11 +1,12 @@
 //! calm-stake: lock $calm for a fixed term, earn a share of the SOL anyone funds.
 //!
 //! - `stake(amount, tier, id)`: tokens move into the program's vault; the position's weight (1x, 1.5x,
-//!   2.5x by default, for 7, 30 and 90 days) and unlock time are fixed when it is made.
+//!   2.5x by default, for 7, 14 and 30 days) and unlock time are fixed when it is made.
 //! - `fund(lamports)`: anyone deposits SOL rewards; they are shared at once over every staked position
 //!   by weighted stake (a reward-per-share accumulator, 1e18 precision).
 //! - `claim()`: a staker pulls their SOL. `unstake()`: after the unlock time only (no early exit in
 //!   v1); it pays what is claimable, returns the tokens and closes the position.
+//! - `initialize()`: once, and only by the program's upgrade authority, who becomes the admin.
 //! - The admin can only change the tier table, for new stakes, and hand the admin role on. No
 //!   instruction moves staked tokens or reward SOL anywhere but to a position's owner.
 use anchor_lang::prelude::*;
@@ -31,11 +32,15 @@ pub const POSITION_SEED: &[u8] = b"position";
 pub const TOKEN: Pubkey = pubkey!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 pub const TOKEN_2022: Pubkey = pubkey!("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
 pub const ATA: Pubkey = pubkey!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
-/// the default tier table: 7, 30 and 90 days at 1x, 1.5x and 2.5x
+/// the loader that owns this program's ProgramData account
+pub const UPGRADEABLE_LOADER: Pubkey = pubkey!("BPFLoaderUpgradeab1e11111111111111111111111");
+/// the longest lock any tier can have. set_tiers enforces it, so no admin can offer a longer one.
+pub const MAX_DAYS: u32 = 30;
+/// the default tier table: 7, 14 and 30 days at 1x, 1.5x and 2.5x
 pub const DEFAULT_TIERS: [Tier; TIERS] = [
     Tier { days: 7, weight_bps: 10_000 },
-    Tier { days: 30, weight_bps: 15_000 },
-    Tier { days: 90, weight_bps: 25_000 },
+    Tier { days: 14, weight_bps: 15_000 },
+    Tier { days: 30, weight_bps: 25_000 },
 ];
 
 #[program]
@@ -43,8 +48,12 @@ pub mod calm_stake {
     use super::*;
 
     /// One config per program: the staked mint, its vault (the config account's associated token account,
-    /// created by the client in the same transaction), the admin and the tier table.
+    /// created by the client in the same transaction), the admin and the tier table. Only the program's
+    /// upgrade authority may call it, so nobody can take a new deployment first with a mint of their own.
+    /// A program made immutable before this call can never be initialized.
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
+        let authority = upgrade_authority(&ctx.accounts.program_data)?;
+        require!(authority == Some(ctx.accounts.admin.key()), StakeError::NotUpgradeAuthority);
         let tp = ctx.accounts.token_program.key();
         require!(tp == TOKEN || tp == TOKEN_2022, StakeError::BadTokenAccount);
         let decimals = read_mint(&ctx.accounts.mint, &tp)?;
@@ -166,10 +175,10 @@ pub mod calm_stake {
         Ok(())
     }
 
-    /// The tier table for new stakes. Positions already made keep their own weight and unlock time.
+    /// The tier table for new stakes, up to MAX_DAYS. Positions already made keep their own weight and unlock time.
     pub fn set_tiers(ctx: Context<Admin>, tiers: [Tier; TIERS]) -> Result<()> {
         for t in tiers.iter() {
-            require!(t.days >= 1 && t.days <= 3650, StakeError::BadTier);
+            require!(t.days >= 1 && t.days <= MAX_DAYS, StakeError::BadTier);
             require!(t.weight_bps >= 10_000 && t.weight_bps <= 50_000, StakeError::BadTier);
         }
         ctx.accounts.config.tiers = tiers;
@@ -192,6 +201,16 @@ fn legacy_due(weight: u128, acc: u128, debt: u128) -> Result<u128> {
     let whole = weight.checked_mul(acc / PRECISION).ok_or(StakeError::Math)?;
     let part = weight.checked_mul(acc % PRECISION).ok_or(StakeError::Math)? / PRECISION;
     whole.checked_add(part).and_then(|x| x.checked_sub(debt)).ok_or_else(|| error!(StakeError::Math))
+}
+
+/// This program's current upgrade authority, read from its ProgramData account
+/// (bincode: u32 tag 3, u64 slot, Option<Pubkey>). None once the program is immutable.
+fn upgrade_authority(a: &AccountInfo) -> Result<Option<Pubkey>> {
+    let (expected, _) = Pubkey::find_program_address(&[crate::ID.as_ref()], &UPGRADEABLE_LOADER);
+    require!(a.key() == expected && *a.owner == UPGRADEABLE_LOADER, StakeError::BadProgramData);
+    let d = a.try_borrow_data()?;
+    require!(d.len() >= 45 && d[0..4] == 3u32.to_le_bytes(), StakeError::BadProgramData);
+    Ok(if d[12] == 1 { Some(Pubkey::new_from_array(d[13..45].try_into().unwrap())) } else { None })
 }
 
 /// The base layout every token account shares (SPL Token and Token-2022): mint, owner, amount, state.
@@ -334,6 +353,8 @@ pub struct Initialize<'info> {
     /// CHECK: SPL Token or Token-2022, checked in initialize
     pub token_program: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
+    /// CHECK: this program's ProgramData account; upgrade_authority checks its address, owner and layout
+    pub program_data: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -433,4 +454,8 @@ pub enum StakeError {
     Math,
     #[msg("a token account, mint, vault or token program that is not this staking pool's")]
     BadTokenAccount,
+    #[msg("only the program's upgrade authority can initialize it")]
+    NotUpgradeAuthority,
+    #[msg("not this program's ProgramData account")]
+    BadProgramData,
 }

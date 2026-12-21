@@ -21,9 +21,15 @@ The browser used a dedicated Wallet Standard test signer against the locally ser
 - The published site was checked read-only against the same wallet after deployment. The API reported the expected rewards, a private uncached wallet response and no mainnet staking deployment. Desktop and narrow layouts, a declined wallet request, and the review flow were checked. No test private key was shared with the public site.
 - In a separate offline LiteSVM replay we loaded the eight public accounts from finalized slot 535612600. With funding held constant all three withdrawals failed one second early, succeeded at the exact on-chain timestamps and failed on repeat. The wallet recovered 540 tokens, 700,000 outstanding lamports and 628,300 lamports of rent per position, less transaction fees. The previously paid claim did not pay again. These results cover simulated maturity only.
 
+## Lock lengths since December 21, 2026: 7, 14 and 30 days
+
+The admin [changed the tier table](https://explorer.solana.com/tx/5qi2VsoL2SwrF5NMLADJCxxEvBVo2FBsPQNRx2bMwsGxiTwHpur6xH6ZqDXkgipi3SAuZYJ3mFYBEWLPxtKUR6e1?cluster=devnet) for new locks from 7, 30 and 90 days to 7, 14 and 30 days. The weights stay 1x, 1.5x and 2.5x. The six positions already open were byte for byte the same before and after, so the 30- and 90-day locks above keep their weight and unlock time. Show a position by its own `days`, `weight` and `unlock`, never by its tier number.
+
+The program was not redeployed. The source is ahead of the devnet binary in two ways: `set_tiers` refuses more than 30 days, and only the upgrade authority can call `initialize`. Until an approved upgrade, the devnet binary still accepts up to 3,650 days from the admin. Build with `CALM_STAKE_OUT` set to another folder unless the build is meant to be deployed.
+
 ## Verification and follow-up
 
-Run the normal site and offline client tests with `npm test`. Set `CALM_X_URL=https://x.com/CalmPool` in the build environment to preserve the public social link. In WSL run `bash stake/build.sh` then `bash stake/build.sh test`. Set `CALM_STAKE_V1_SO` to the saved pre-upgrade binary to include the ninth, migration-specific test. The default tests never broadcast transactions.
+Run the normal site and offline client tests with `npm test`. Set `CALM_X_URL=https://x.com/CalmPool` in the build environment to preserve the public social link. In WSL run `bash stake/build.sh` then `bash stake/build.sh test`. Set `CALM_STAKE_V1_SO` to the saved pre-upgrade binary to include the two migration tests. The default tests never broadcast transactions.
 
 The opt-in Chrome test uses Playwright and the local, ignored devnet wallet and report. Preserve both `keys/stake-lab.devnet.json` and `data/site-devnet/stake-browser-report.json`. The runner checks the cluster, deployed code, wallet, test mint, exact requested instructions and receipts. The setup mode `--run` has already completed. It is separate from the ordinary test suite.
 

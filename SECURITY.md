@@ -146,8 +146,7 @@ full address is published as its author.
 
 ### Staking
 
-`web-src/stake-tx.mjs` allows a compute limit and one stake, claim or unstake, plus creating your own token account for an unstake. See
-the [known issue](docs/STAKING.md#1-the-web-page-rejects-a-valid-unstake) with unstaking.
+`web-src/stake-tx.mjs` allows a compute limit and one stake, claim or unstake, plus creating your own token account for an unstake.
 
 ### Devnet test wallet
 
@@ -178,14 +177,12 @@ They remain open, because fixing them needs breaking upgrades of the Solana pack
 
 | Issue | Affects | Status |
 |---|---|---|
-| The page rejects a valid unstake after signing | `/stake` page, devnet | Fix in progress, will be redeployed to devnet before any mainnet review |
-| Reward rounding can leave the last unstake a few lamports short | calm-stake, devnet | Fix in progress, will be redeployed to devnet before any mainnet review |
-| A very large reward accumulator can block a position | calm-stake, devnet | Open in this snapshot |
-| `initialize` can be front-run | calm-stake | Open in this snapshot; matters at a mainnet deployment |
+| `initialize` can be front-run | calm-stake | Open; matters at a mainnet deployment. Devnet is already initialized |
 | Off-chain gates are not enforced by the chain | AMM fee rules | By design; the program cannot change |
 | The timelock is short, about 8 minutes | AMM fee rules | Fixed for good in the mainnet pool |
 
-Details of the staking issues: [docs/STAKING.md](docs/STAKING.md#known-issues).
+Three calm-stake issues found by our own review were fixed on 2026-12-21. Details, with the tests:
+[docs/STAKING.md](docs/STAKING.md#known-issues).
 
 ## Not verified
 

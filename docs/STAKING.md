@@ -14,9 +14,9 @@ Anchor program and shares no code or accounts with the AMM.
 | Client | `client/stake.mjs` |
 | Page | `/stake`, from `web-src/stake.mjs` and `web-src/stake-tx.mjs` |
 
-**This source and the devnet program differ.** Earlier on 2026-12-21, devnet ran a program with the same hash as a build of
-this source (`5fd578a3f8922afb59e5532beb0485f48113d4c7428fa8cb742283079fc21701`). It was upgraded later that day, to
-`5742035deffaf3b61370ed623de113f50246c46c3b6ff659beb66b35010ebd19`. This document describes the source here.
+**A build of this source has the same hash as the program recorded on devnet.** The executable is 165,808 bytes, SHA-256
+`06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb`. [stake/DEVNET.md](../stake/DEVNET.md) has the upgrade
+transaction and the devnet test record.
 
 ## Design
 
@@ -70,12 +70,16 @@ straight to the vault.
 All divisions round down. `PRECISION` is 10^18.
 
 ```
-stake:   weighted    = received * weight_bps / 10,000
-         reward_debt = weighted * acc / PRECISION
-fund:    acc        += lamports * PRECISION / total_weighted
-claim:   claimable   = weighted * acc / PRECISION - reward_debt
-         reward_debt = weighted * acc / PRECISION
+stake:   weighted   = received * weight_bps / 10,000
+         entry      = acc                          (stored exactly, no rounding)
+fund:    acc       += lamports * PRECISION / total_weighted
+claim:   earned     = weighted * (acc - entry) / PRECISION
+         claimable  = earned - claimed
 ```
+
+`entry` is kept in the `reward_debt` field with its top bit set (`ENTRY_TAG`). Positions made before the 2026-12-21 upgrade have the
+bit clear and hold a whole-lamport debt instead; `legacy_due` still reads them. A payment is also limited to the funded balance that
+remains, so an old position's rounding dust cannot block a withdrawal.
 
 `received` is measured from the vault's balance, so a mint that takes a transfer fee is credited for what arrived.
 
@@ -90,72 +94,55 @@ claim:   claimable   = weighted * acc / PRECISION - reward_debt
 | Only a position's owner can claim or unstake it, to their own accounts | Tested |
 | No unstake before the unlock time | Tested, to the second |
 | A tier change never alters an existing position | Tested |
-| A later stake earns nothing from earlier funding | **Off by up to 1 lamport**; see issue 2 |
-| Total claimable never exceeds SOL funded | **Broken by a few lamports**; see issue 2 |
-| A position can always be unstaked after its term | **Not always**; see issues 2 and 3 |
+| A later stake earns nothing from earlier funding | Holds for new positions: the entry accumulator is stored exactly |
+| Total paid never exceeds SOL funded | Holds: rounding is always down, and `claimable` is capped by the remaining funded balance |
+| A position can always be unstaked after its term | Tested in LiteSVM with old and new positions and a very large accumulator. **No real devnet unstake has happened yet**: the first lock ends 2026-12-28 |
 
 ## Tests
 
 | Test | What it covers | Result on 2026-12-21 |
 |---|---|---|
-| `bash stake/build.sh`, then `bash stake/build.sh test` | 5 LiteSVM tests against the built program | 5 passed |
+| `bash stake/build.sh`, then `bash stake/build.sh test` | 9 LiteSVM tests against the built program | 8 passed, 1 ignored: it needs the old binary (`CALM_STAKE_V1_SO`) |
 | `node tests/stake.mjs` | Client layouts, addresses and reward math | passed |
-| `node tests/stake-web.mjs` | The page and its transaction checks | passed, **without catching issue 1** |
+| `node tests/stake-web.mjs` | The page and its transaction checks | passed |
+| `node tests/stake-values.mjs` | Exact amounts and input parsing | passed |
 | `node tests/lock-preview.mjs` | The page's lock examples | passed |
 
-The five program tests cover initialization, reward splitting, locking, access by strangers and admin limits. They need Linux or WSL
-with the Solana CLI. The build was 166,048 bytes.
+The program tests cover initialization, reward splitting, rounding, large accumulators, old positions, locking, access by strangers
+and admin limits. They need Linux or WSL with the Solana CLI. The build is 165,808 bytes, and its SHA-256 matched the devnet
+executable recorded above when rebuilt from this repository.
 
 ## Known issues
 
-Issues 1 and 2 were found by our own review. Status: **fix in progress, will be redeployed to devnet before any mainnet review.**
-The fixes are not in this snapshot. Issues 3 and 4 were found by reading this source while writing this document.
-
-### 1. The web page rejects a valid unstake
-
-The page checks a transaction before and after the wallet signs it (`check` in `web-src/stake-tx.mjs`). For an unstake,
-`ataIdempotent` lists the owner twice: once as a signer and once as a non-signer. Solana merges the two, so after signing both come
-back as signer. The second check then sees a difference and refuses.
-
-- **Effect:** unstaking from the page fails with "an instruction does not match this action". Nothing is sent and no funds move.
-- **Scope:** the page only. The program accepts the transaction.
-
-### 2. Rounding can leave the reward pool a few lamports short
-
-`reward_debt` is rounded down when a position opens. The position can then claim up to 1 lamport that belonged to earlier stakers.
-Over many positions, total claimable can exceed the SOL funded by a few lamports.
-
-- **Effect:** `pay` refuses to dip into the config account's rent, so the **last** claim or unstake can fail with `Math`. That blocks
-  the staked tokens too, because `unstake` pays rewards in the same instruction.
-- **Workaround:** anyone can send a few lamports to the config account, and the unstake then works.
-
-### 3. A very large accumulator can block a position
-
-`mul_div` multiplies `weighted * acc` in 128 bits before dividing. If `acc` gets very large, the product overflows and the
-instruction fails with `Math`.
-
-`acc` grows fastest when almost nothing is staked. For example, if one base unit is staked and 1 SOL is funded, `acc` becomes
-10^27. A position with a weight above about 340,000 calm then overflows.
-
-- **Effect:** large new stakes are refused. Worse, a position just under the limit could be pushed over it by later funding, and
-  then could neither claim nor unstake.
-- **Cost to an attacker:** low, as they would be the only staker and could claim the SOL back.
-- **Basis:** arithmetic on the source. No test reproduces it here.
-
-### 4. Initialize can be front-run
+### Open: initialize can be front-run
 
 Any signer can call `initialize`, there is one config per program, and the caller becomes admin and picks the mint. If a mainnet
 deployment were not initialized at once, someone else could do it first.
 
 - **Effect:** a stranger would control the tiers, or bind the program to the wrong mint. The deployment would have to be redone.
+- **Devnet:** not affected. It is already initialized.
+
+### Fixed on 2026-12-21
+
+Our own review found these before any mainnet deployment. All three fixes are in this source and on devnet.
+
+| Issue | Cause | Fix | Test |
+|---|---|---|---|
+| The page rejected a valid unstake | The owner was listed once as signer and once not. Solana merges the two, so the check after signing saw a difference | `ataIdempotent` in `web-src/stake-tx.mjs` lists the owner the way it comes back | `tests/stake-web.mjs` |
+| Rewards could exceed funding by a few lamports, which could block the last unstake | The debt was rounded down when a position opened | The entry accumulator is stored exactly, and payments are capped | `changing_membership_preserves_funding_and_fractional_carry`, `legacy_rounding_dust_cannot_block_an_unstake_in_either_order` |
+| A very large accumulator could block a position | `weighted * acc` could overflow 128 bits | The program multiplies by the change since entry, which always fits | `large_accumulator_is_safe_for_new_and_existing_positions` |
+
+The program must never be rolled back to the original binary while newer positions are open: it cannot read them.
 
 ## Before any mainnet deployment
 
 None of these is done as of this snapshot:
 
-- [ ] Fix issues 1 to 4, each with a test that fails on the old code.
+- [x] Fix the reward rounding, the page check and the accumulator overflow, with tests.
+- [ ] Restrict `initialize`, with a test that a stranger is refused.
+- [ ] Complete a real devnet unstake for each lock term.
 - [ ] Add a test that random stakes, fundings, claims and unstakes never pay out more than was funded.
-- [ ] Publish the fixed source, and check its build hash against devnet.
+- [x] Publish the fixed source.
 - [ ] Get an external review.
 - [ ] Decide who holds the upgrade authority, and say so publicly. Making the program immutable is the strongest option.
 - [ ] Initialize in the same transaction as, or immediately after, the final deployment step, and check the config.

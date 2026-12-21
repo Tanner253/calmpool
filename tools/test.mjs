@@ -38,6 +38,7 @@ const steps = [
   ['holder desk: balances, arena minimum and simulated splits', 'node', ['tests/holders.mjs']],
   ['unlock tracker: network clock and wallet lookups', 'node', ['tests/unlocks-core.mjs']],
   ['unlock tracker: private calendar export', 'node', ['tests/unlock-calendar.mjs']],
+  ['amounts as typed: decimal commas, thousands, what is refused', 'node', ['tests/amount.mjs']],
   ['quantum check: size model, pasted input and lookups', 'node', ['tests/quantum.mjs']],
   ['beat the AI: local history and claim recovery', 'node', ['tests/arena-records.mjs']],
   ['beat the AI: remix links and editor undo', 'node', ['tests/arena-remix.mjs']],

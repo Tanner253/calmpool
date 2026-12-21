@@ -150,6 +150,9 @@ function set(i, p) {
 let drag = null, gesture = null;
 const svgY = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientY - r.top) * H) / r.height; };
 const svgX = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) * W) / r.width; };
+// a finger on a point drags it; anywhere else on the chart it still scrolls the page. the scroll is stopped at
+// touchstart, which comes after pointerdown: the touched point must still be in the page then, so no redraw before it
+svg.addEventListener('touchstart', (e) => { if (e.target.closest?.('.ar-h')) e.preventDefault(); }, { passive: false });
 svg.addEventListener('pointerdown', (e) => {
   if (!e.isPrimary || e.button !== 0 || drag !== null) return;
   const h = e.target.closest('.ar-h');
@@ -160,8 +163,7 @@ svg.addEventListener('pointerdown', (e) => {
   drag = h ? +h.dataset.i : VOLS.reduce((b, v, i) => (Math.abs(xOf(v) - x) < Math.abs(xOf(VOLS[b]) - x) ? i : b), 0);
   svg.setPointerCapture(e.pointerId);
   e.preventDefault();
-  if (!h) set(drag, snap(ppmOf(svgY(e))));
-  draw();
+  if (h) h.classList.add('on'); else { set(drag, snap(ppmOf(svgY(e)))); draw(); }
 });
 svg.addEventListener('pointermove', (e) => { if (drag !== null && svg.hasPointerCapture(e.pointerId)) set(drag, snap(ppmOf(svgY(e)))); });
 const end = (e) => {

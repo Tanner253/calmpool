@@ -1,6 +1,7 @@
 // the swap card and the deposit card. Both quote with the pool's real math against the pool as it
 // stands (the demo's or the chain's). In demo mode they send nothing. Live, the wallet code loads
 // on first use (wallet-entry.mjs) and every transaction is simulated and checked before signing.
+import { readAmount } from './amount.mjs';
 import { $, pct, num, el, tinySol } from './ui.mjs';
 import { PANIC_PPM } from './sim.mjs';
 import PUMP from './pump-fees.json';
@@ -37,18 +38,15 @@ export function trade(src, DEP, { demo, toast }) {
   if (GRAD) for (const r of document.querySelectorAll('.vs-row.pc')) r.remove();
   const walletMod = async () => (W ||= await import('./wallet-entry.mjs'));
 
-  const parse = (v, d) => {
-    v = String(v).replace(/,/g, '').trim();
-    if (!/^\d*\.?\d*$/.test(v) || !v || v === '.') return null;
-    const [i, f = ''] = v.split('.');
-    const raw = BigInt(i || '0') * 10n ** BigInt(d) + BigInt((f + '0'.repeat(d)).slice(0, d) || '0');
-    return raw > 0n ? raw : null;
-  };
+  let why = '', depWhy = ''; // what is wrong with the amount in each box, in a few words
   const status = (t, cls = '', s = $('st')) => { s.className = `status ${cls}`; s.textContent = t; };
+  // the hint under the box comes and goes with the amount; a trade's own message is left alone
+  const hint = (t, s) => { if (t) status(`${t}.`, 'bad', s); else if (s.dataset.hint && s.textContent === s.dataset.hint) status('', '', s); s.dataset.hint = t ? `${t}.` : ''; };
 
   /* ── swap ── */
   function quote() {
-    const amt = parse($('amt').value, side === 'buy' ? DEC_B : DEC_A);
+    const read = readAmount($('amt').value, side === 'buy' ? DEC_B : DEC_A), amt = read.raw;
+    why = read.why; hint(why, $('st'));
     last = null;
     const out = $('q-out'), fee = $('q-fee'), rate = $('q-rate');
     if (!amt || !src.rule) { out.textContent = '0'; fee.textContent = '·'; rate.textContent = '·'; fee.className = ''; setGo(); return; }
@@ -140,9 +138,9 @@ export function trade(src, DEP, { demo, toast }) {
   }
   function setGo() {
     const go = $('go');
-    if (demo) { go.textContent = last ? (side === 'buy' ? `buy ${TK}` : `sell ${TK}`) : 'enter an amount'; go.disabled = !last; return; }
+    if (demo) { go.textContent = last ? (side === 'buy' ? `buy ${TK}` : `sell ${TK}`) : why || 'enter an amount'; go.disabled = !last; return; }
     if (!wallet) { go.textContent = 'connect wallet'; go.disabled = busy; return; }
-    go.textContent = busy ? 'working…' : side === 'buy' ? 'buy calm' : 'sell calm';
+    go.textContent = busy ? 'working…' : why || (side === 'buy' ? 'buy calm' : 'sell calm');
     go.disabled = busy || !last;
   }
   for (const b of document.querySelectorAll('[data-side]')) {
@@ -269,7 +267,8 @@ export function trade(src, DEP, { demo, toast }) {
   // add: sol plus the matching $calm, at the pool's ratio
   function depQuote() {
     if (!$('dep-amt')) return;
-    const amt = parse($('dep-amt').value, DEC_B), p = src.pool;
+    const read = readAmount($('dep-amt').value, DEC_B), amt = read.raw, p = src.pool;
+    depWhy = read.why; hint(depWhy, $('dep-st'));
     dep = null;
     const blank = () => { for (const id of ['dep-pair', 'dep-sh', 'dep-share', 'dep-day']) $(id).textContent = '·'; depGo(); };
     if (!amt || !p) return blank();
@@ -297,10 +296,10 @@ export function trade(src, DEP, { demo, toast }) {
       else if (bal.a < calmN(dep.needA)) short = `this needs ${num(calmN(dep.needA))} $calm and your wallet has ${num(bal.a)}. buy $calm first or enter less sol.`;
     }
     $('dep-short').hidden = !short; $('dep-short-t').textContent = short;
-    if (demo) { b.textContent = dep ? 'add liquidity' : 'enter an amount'; b.disabled = !dep; return; }
+    if (demo) { b.textContent = dep ? 'add liquidity' : depWhy || 'enter an amount'; b.disabled = !dep; return; }
     if (!SITE.addOpen) { b.textContent = 'adding opens after the launch checks'; b.disabled = true; $('dep-gate').hidden = false; return; }
     if (!wallet) { b.textContent = 'connect wallet'; b.disabled = busy; return; }
-    b.textContent = busy ? 'working…' : 'add liquidity'; b.disabled = busy || !dep || Boolean(short);
+    b.textContent = busy ? 'working…' : depWhy || 'add liquidity'; b.disabled = busy || !dep || Boolean(short);
   }
   $('dep-amt')?.addEventListener('input', depQuote);
   if ($('dep-all')) $('dep-all').onclick = () => {

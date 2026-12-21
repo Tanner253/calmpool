@@ -205,9 +205,9 @@ bash stake/build.sh
 bash stake/build.sh test
 ```
 
-**Maintainer check: 5 tests passed.** The build hash was
-`5fd578a3f8922afb59e5532beb0485f48113d4c7428fa8cb742283079fc21701`. It no longer matches devnet, which has since been upgraded. See
-[STAKING.md](STAKING.md).
+**Maintainer check, 2026-12-21: 8 tests passed, 1 ignored** (it needs the previous binary). The build was 165,808 bytes with SHA-256
+`06dfd72860b41f8943a2d7f1b76a34ba1400ca59222dda88446b921d95268bcb`, the hash recorded for devnet in
+[stake/DEVNET.md](../stake/DEVNET.md). See also [STAKING.md](STAKING.md).
 
 ## What these steps do not show
 

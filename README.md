@@ -1,67 +1,159 @@
-# Eidos
+# calm
 
-An AI evolves a Solana market maker's fee policy against real market flow. Lean 4 proves the
-program's fee rules safe for every policy it accepts. Before the loop proposes a new policy it writes
-a Lean certificate for it and checks it with the kernel; the chain records the certificate's hash,
-enforces the proven fee bounds and holds every change behind a timelock. The chain does not check
-the certificate itself: anyone can, with the steps under "Verify it yourself". Devnet only.
+calm is an automated market maker (AMM) on Solana whose swap fee moves with the market: low when the price is quiet, higher when it is volatile.
+Every swap fee stays in the pool, so all of it goes to liquidity providers; the program has no protocol or admin fee.
+An off-chain AI loop searches for better fee rules, and a new rule goes live only through an on-chain proposal, a one-time hash-based signature and a public timelock.
 
-*Intelligence evolves. Mathematics governs.*
+The AMM program is on mainnet and immutable. **No external audit has been done on any part of this repository.**
 
-## Layout
+Website: https://www.calmpool.fun
 
-| Folder | What |
+## Key addresses
+
+| What | Address | Network |
+|---|---|---|
+| AMM program | `CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw` | mainnet, upgrade authority none |
+| calm/SOL pool | `Hos8GnjfJXuNnGP7Kxo4yj3XHxjEyWtVWJBijzpUx1hM` | mainnet |
+| $calm mint (Token-2022, 6 decimals) | `5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump` | mainnet |
+| Pool share (LP) mint | `FTBcDcWaFK8c2obPAFA5jhjFZXxN5S1ZGoV9HH5DFbC7` | mainnet |
+| Fee-rule authority | `Duk2fqhNw963YeixCqP8bk7EYD4vNVuLbxhcZF9j9hM` | mainnet |
+| One-time key account | `CusYEwW31fMaiQW7fGnxDmz81bAe3CfL7p6ptGUkkvhh` | mainnet |
+| calm-stake program | `stSvVGfcvSqhoxUdYeo9qKSuodaCiGSebH19BsKcQHr` | **devnet only** |
+
+Mainnet program executable hash: `eff64d2773c579a4b59d214d3af513c83555ca9da267b079e5efdf279dc8391f`.
+[docs/VERIFY.md](docs/VERIFY.md) shows how to check it.
+
+## Status
+
+As read on 2026-12-21.
+
+| Part | Status |
 |---|---|
-| `proofs/` | Lean 4 model and proofs (`Eidos/`), per-generation certificates (`Certs/`), the reference executable `eidosref` (`Main.lean`) |
-| `core/` | The `no_std` Rust arithmetic the program, simulator and tests share |
-| `program/` | The native Solana program: pool, swap, liquidity, genome governance |
-| `difftest/` | Differential tester: Rust `core` against the Lean executable |
-| `engine/` | Market data (`fetch.mjs`), replay simulator (`sim/`), evolution (`evolve.mjs`, `genome.mjs`) |
-| `loop/` | The generation loop (`run.mjs`), devnet setup, smoke tests, mirror bot, JS-vs-Lean check |
-| `client/` | JS client: instructions, the pool decoder, a JS copy of the interpreter |
-| `site/`, `site-src/` | The website (static, plus one Vercel function: the devnet faucet) |
-| `tools/` | WSL helpers, deploy scripts, the local preview server, the scheduled task |
-| `keys/` | Devnet keypairs. Git-ignored. Never commit. |
+| AMM program and pool | Live on mainnet, immutable, not externally audited |
+| Fee rule | Version 4 is live. Versions 1 to 4 each have a Lean certificate whose hash is on chain |
+| AI loop | Runs on the operator's machine. The chain enforces the signatures, the fee limits and the timelock; the other gates are off chain |
+| Arena ("beat the ai") | Live scoring on the site. The bounty wallet is not set up or funded yet |
+| calm-stake | Devnet preview, upgradeable, not audited, [known issues](docs/STAKING.md#known-issues) |
+| Edgenet run | A finished test on Solana's post-quantum test cluster, not mainnet |
+| Jupiter adapter | Written and tested locally, not submitted |
 
-## Run
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  M[Public market data] --> S[Search and replay<br/>engine/]
+  A[Arena rules<br/>web-src/] -. seeds .-> S
+  S --> H{Held-out gate<br/>+1 bps/day}
+  H --> F{Fresh-data gate<br/>120 min}
+  F --> L{Lean certificate<br/>proofs/}
+  L --> D{Rust vs Lean sample<br/>difftest/}
+  D --> W[WOTS+ signed proposal<br/>loop/lib/]
+  W --> P[AMM program<br/>program/ + core/]
+  P --> T{Timelock<br/>2,250 slots}
+  T --> R[New fee rule active]
+```
+
+Everything left of the AMM program runs off chain. [docs/AI-LOOP.md](docs/AI-LOOP.md) covers each gate, and
+[SECURITY.md](SECURITY.md) covers what you have to trust.
+
+## Documentation
+
+| Document | Read it for |
+|---|---|
+| [docs/VERIFY.md](docs/VERIFY.md) | Step-by-step checks. **Auditors: start here** |
+| [SECURITY.md](SECURITY.md) | Scope, trust model, keys, wallet requests, known issues, reporting |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Program instructions, accounts, fee formula, data flow |
+| [docs/AI-LOOP.md](docs/AI-LOOP.md) | The search and every gate, with thresholds |
+| [docs/PROOFS.md](docs/PROOFS.md) | What the Lean proofs cover and what they do not |
+| [docs/POST-QUANTUM.md](docs/POST-QUANTUM.md) | WOTS+, ML-DSA and SLH-DSA: what each one signs |
+| [docs/STAKING.md](docs/STAKING.md) | calm-stake design, math, tests, known issues |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose a change |
+
+## Repository map
+
+| Folder | What it holds |
+|---|---|
+| [`core/`](core/README.md) | Fee, swap, liquidity, governance and WOTS+ arithmetic in `no_std` Rust, with no dependencies |
+| [`program/`](program/README.md) | The native Solana AMM program: account checks and token transfers around `core/` |
+| [`proofs/`](proofs/README.md) | Lean 4 model, theorems, and one certificate per fee rule |
+| `difftest/` | Differential tester: runs the same random inputs through `core/` and the Lean reference |
+| [`engine/`](engine/README.md) | Market data, the replay simulator and the search |
+| [`loop/`](loop/README.md) | The loop that runs the search, applies the gates and sends proposals |
+| [`pq/`](pq/README.md) | Public keys for the loop's post-quantum record signatures |
+| [`stake/`](stake/README.md) | calm-stake, the separate staking program (Anchor, devnet only) |
+| [`client/`](client/README.md) | JavaScript instruction builders, account decoders and quote math |
+| [`web-src/`](web-src/README.md) | Source of the website and its API functions |
+| `site-src/` | Older site modules the current site still imports, such as the wallet allowlist |
+| `web/` | The built website as served, including `web/api/` and a copy of the Lean source |
+| `site/` | Output folder of the earlier site. Nothing to review |
+| [`tests/`](tests/README.md) | JavaScript tests, offline and local-validator |
+| [`tools/`](tools/README.md) | Build, verification, launch and operator scripts |
+| [`edgenet/`](edgenet/README.md) | Scripts and recorded results of the Edgenet run |
+| [`jupiter/`](jupiter/README.md) | Jupiter routing adapter and its tests |
+| `docs/` | The documents listed above |
+| `.github/` | CI workflow |
+
+## Quick start
+
+You need Node 22 or later, Rust, and [elan](https://github.com/leanprover/elan) for Lean.
+The program build also needs the Solana CLI, on Linux or WSL.
 
 ```sh
-cd proofs && lake build                       # proofs and certificates
-cargo run --release -p calm-difftest -- --scale 1 --lean proofs/.lake/build/bin/eidosref.exe
-node loop/jscheck.mjs 1000000                 # browser math vs Lean
-node tools/calm-web-build.mjs && node tools/calm-serve.mjs 4173   # preview the site on :4173
-node loop/run.mjs --once                      # one generation on devnet
+# Keep LF line endings: certificate hashes are over the exact file bytes
+git clone -c core.autocrlf=false https://github.com/Tanner253/calmpool.git
+cd calmpool
+npm ci --ignore-scripts
 ```
 
-Devnet program deploy (WSL distro `eidos`):
+**Verify the proofs**
 
 ```sh
-# from the repo root; EIDOS_UPGRADE_KEY is the upgrade-authority keypair (kept outside the repo)
-wsl -d eidos -u root -- env EIDOS_UPGRADE_KEY=/path/in/wsl/upgrade.json bash tools/wsl-env.sh bash tools/devnet-deploy.sh
+cd proofs
+lake build                          # proofs, certificates and the reference executable
+lake env lean Calm/Axioms.lean      # the axioms behind the main theorems
+cd ..
 ```
 
-## Unattended
+**Test the Rust core against the proofs**
 
-`tools/schedule.ps1` registers the "Eidos loop" scheduled task for the current user: at logon it
-starts `tools/loop-service.ps1`. Until Eidos is up on devnet, the service waits for the authority
-key to hold 0.98 devnet SOL and then runs `tools/devnet-go.ps1` by itself (program deploy, pool,
-faucet and mirror floats, three generations; safe to re-run). After that it keeps
-`node loop/run.mjs` running (a generation every hour, the mirror bot in between) and restarts it if
-it exits. Logs: `data/loop.devnet.service.log`, `data/loop.devnet.log`.
-
-The full bring-up was rehearsed on a local validator with `tools/devnet-go.ps1 -Cluster local`.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/schedule.ps1           # register and start
-powershell -ExecutionPolicy Bypass -File tools/schedule.ps1 -Remove   # stop and remove
+```sh
+cargo test --release -p calm-core
+cargo run --release -q -p calm-difftest -- --scale 0.02 --lean proofs/.lake/build/bin/calmref
 ```
 
-## Owner steps
+On Windows the reference is `calmref.exe`. Without the MSVC linker, see [tools/README.md](tools/README.md#rust-on-windows).
 
-- **Claude in the loop:** put one line, `ANTHROPIC_API_KEY=<a Claude Console key>`, in `.env` at the repo root
-  (gitignored, never archived or deployed), or run `ant auth login` and set `EIDOS_LLM=1` there. Without
-  credentials the search runs on mutation and crossover only, and the site says so.
-- **Devnet SOL:** keep about 1 devnet SOL (more for a larger faucet float) at faucet.solana.com for the authority
-  `7jjP7MLZgSRvpUneNWEJN1aKv81VyRe46c3gjaWwgh61` (the RPC airdrop is closed). The scheduled task
-  notices within five minutes and brings everything up.
-- **Domain:** buy one and add it to the Vercel project `eidos`.
+**Build the AMM program** (Linux or WSL, solana-cli 4.4.2)
+
+```sh
+bash tools/build-program.sh         # prints the size and the executable hash
+```
+
+**Run JavaScript tests**
+
+```sh
+node tests/wallet-allowlist.mjs
+node tests/pq.mjs
+node tests/stake.mjs
+```
+
+`npm test` runs the whole fast suite, but **it does not pass in a fresh public clone**: some steps need data files
+that are left out on purpose. [tests/README.md](tests/README.md) lists them.
+
+**Run the site locally**
+
+```sh
+node tools/calm-serve.mjs 4173      # serves the committed build in web/
+```
+
+## What is not in this repository
+
+These are left out on purpose: `keys/`, `data/` (the loop's records), `brand/`, `launch/` and private notes.
+Secrets are never committed. Some code comments and scripts still refer to those folders.
+
+calm grew out of an earlier project called Eidos. Some identifiers keep that name, for example `EIDOS_CLUSTER`,
+`EidosError`, `client/eidos.mjs` and the signature context `eidos-pq-v1`. They all belong to calm's code.
+
+## License
+
+MIT, as declared in the Cargo manifests and in [LICENSE](LICENSE).

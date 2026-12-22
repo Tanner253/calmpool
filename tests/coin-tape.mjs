@@ -193,6 +193,46 @@ coin(CALM, { name: 'calm pool', symbol: '$calm', txs: real('calm').txs, older: t
   const before = deep(); for (let k = 0; k < 400; k++) await ask(h, key(30_000 + k));
   ok(deep() === before && count('getMultipleAccounts') <= 30, `and at most 30 cheap ones (${count('getMultipleAccounts')})`);
 }
+// ---- a shared link's picture (replay-card.mjs, built as it ships) reads through this function
+{
+  const CARD = join(ROOT, 'data', 'cache', `coin-tape-card-${process.pid}.mjs`), up = globalThis.fetch;
+  await build({ entryPoints: [join(ROOT, 'web-src', 'replay-card.mjs')], outfile: CARD, bundle: true, format: 'esm', platform: 'node', target: ['node20'], logLevel: 'warning', define: { __CALM_REPLAY__: JSON.stringify({ mint: CALM }) } });
+  process.on('exit', () => rmSync(CARD, { force: true }));
+  delete process.env.CALM_SITE_ORIGIN; delete process.env.CALM_CARD_ORIGIN; delete process.env.VERCEL_ENV;
+  let tape, last; // every picture's read leaves from one address, as a function's does
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith('https://calmpool.fun/')) return up(url, init);
+    const u = new URL(url), r = last = await ask(tape, '', { ip: '192.0.2.1', url: u.pathname + u.search, headers: init.headers });
+    return new Response(JSON.stringify(r.b), { status: r.c, headers: { 'content-type': 'application/json' } });
+  };
+  const both = async () => { tape = await fresh(); reset(); return (await import(`${pathToFileURL(CARD).href}?${++copy}`)).default; };
+  const card = async (h, mint, ip) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.b = b; } }; await h({ method: 'GET', url: `/api/gt/replay-card?mint=${mint}`, headers: { 'x-forwarded-for': ip } }, res); return res.statusCode; };
+  const cards = async (h, n, ip) => { const x = []; for (let k = 0; k < n; k++) x.push(await card(h, newCoin(), typeof ip === 'function' ? ip(k) : ip)); return x.filter((c) => c === 200).length; };
+
+  let h = await both();
+  ok(await cards(h, 8, '6.6.6.6') === 4 && last.c === 429 && await card(h, newCoin(), '7.7.7.7') === 200, 'one caller gets four pictures a minute; the next person\'s is still drawn');
+  h = await both(); for (let k = 0; k < 20; k++) await card(h, key(40_000 + k), '6.6.6.6');
+  ok(count('getMultipleAccounts') === 12 && await card(h, newCoin(), '7.7.7.7') === 200, 'and twelve looks: junk addresses do not take the others\' either');
+  h = await both(); let drawn = 0; for (let k = 0; k < 30; k++) { drawn += await cards(h, 1, '6.6.6.6'); clock.add += 61_000; }
+  ok(drawn === 12 && await card(h, newCoin(), '7.7.7.7') === 200, 'twelve an hour');
+  // one person, by the page and by pictures: one budget. Another visitor still gets in
+  h = await both(); for (let k = 0; k < 8; k++) { await ask(tape, newCoin(), { ip: '6.6.6.6' }); await card(h, newCoin(), '6.6.6.6'); }
+  ok(deep() <= 12 && said.filter((s) => /"state":"ok"/.test(s)).length > 0 && (await ask(tape, newCoin(), { ip: '7.7.7.7' })).b.state === 'ok', 'pictures give nobody a second budget: six deep reads a minute, both ways together');
+  h = await both(); const six = await cards(h, 12, (k) => `8.8.8.${k}`);
+  ok(six === 6 && (await ask(tape, newCoin())).b.state === 'ok', 'a rush of links takes six of the ten reads a minute; the page keeps the rest');
+  h = await both(); let hour = 0, shown = 0; for (let k = 0; k < 40; k++) { hour += await cards(h, 1, `8.8.9.${k}`); clock.add += 61_000; } for (let k = 0; k < 3; k++) shown += (await ask(tape, newCoin())).b.state === 'ok';
+  ok(hour === 30 && shown === 3, 'and thirty of the sixty an hour');
+  // several links crawled at one moment
+  h = await both(); net.delay = 60; const at = await Promise.all([1, 2, 3, 4].map((k) => card(h, newCoin(), `8.8.8.${k}`))), one = await Promise.all([1, 2, 3].map(() => card(h, newCoin(), '9.9.9.9'))); net.delay = 0;
+  ok(at.every((c) => c === 200) && one.filter((c) => c === 200).length >= 2, 'four links crawled at the same moment, idle site: four pictures, two read at a time');
+  // who may say so
+  h = await both(); await card(h, newCoin(), '6.6.6.6'); const own = newCoin(); let head; const f0 = globalThis.fetch; globalThis.fetch = (u, i) => { if (i?.headers?.['x-calm-card']) head = i.headers['x-calm-card']; return f0(u, i); }; await card(h, own, '5.5.5.5'); globalThis.fetch = f0;
+  const forged = []; for (let k = 0; k < 8; k++) forged.push((await ask(tape, newCoin(), { ip: '4.4.4.4', headers: { 'x-calm-card': [head, head.replace(/ .*/, ` 1.1.1.${k}`), `${'0'.repeat(64)} 1.1.1.${k}`, 'x', ''][k % 5] } })).c);
+  ok(/^[0-9a-f]{64} 5\.5\.5\.5$/.test(head) && forged.filter((c) => c === 200).length === 6, 'a header copied from another coin, changed or made up is not believed: that visitor stays one visitor');
+  process.env.CALM_CARD_KEY = 'a'; const h2 = await both(), k1 = await card(h2, newCoin(), '6.6.6.6'); delete process.env.CALM_CARD_KEY;
+  ok(k1 === 200 && !said.some((s) => /5\.5\.5\.5|6\.6\.6\.6/.test(s)), 'a key of its own works too, and no visitor\'s address is logged');
+  globalThis.fetch = up;
+}
 {
   const h = await fresh(), first = newCoin(); await ask(h, first);
   for (let k = 0; k < 41; k++) { if (k % 9 === 0) clock.add += 1000 * 61; await ask(h, newCoin()); }

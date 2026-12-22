@@ -23,6 +23,8 @@
 //     budgets per visitor and per instance (minute, hour and day), and a refusal says how long it lasts; when the upstream says slow down,
 //     no lookups at all for a while. calm and the page's own examples have a budget apart, so a rush on either side
 //     leaves the other alone
+//   - a shared link's picture (replay-card.mjs, known by card-key.mjs) is counted for the visitor or crawler it is drawn
+//     for, never for the function that asks, and has a share of the same budgets: the rest stays the page's
 //   - a request a browser marks as another site's is refused before any read
 //   - answers and refusals are kept in memory (bounded) and at Vercel's edge; any other spelling of the same
 //     lookup (extra parameters, escapes) is sent to the one address that is cached, without a read
@@ -39,6 +41,7 @@ import { decode, fromHex } from '../client/math.mjs';
 import { SHIPPED } from './shadow.mjs';
 import { cleanText, isAddress, EXAMPLES, CALM_ANCHOR } from './coin-replay.mjs';
 import { readTrades } from './coin-reader.mjs';
+import { visitor, cardVisitor } from './card-key.mjs';
 
 const CLUSTER = process.env.CALM_CLUSTER === 'mainnet' || process.env.CALM_CLUSTER === 'devnet' ? process.env.CALM_CLUSTER : __CALM_DEFAULT_CLUSTER__;
 const CALM_POOL = __CALM_REPLAY__.pool; // the mainnet pool, whose rule is the one replayed
@@ -50,12 +53,15 @@ const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQd
 /* ── limits ── */
 const BUDGET_MS = 8_500, MORE_MS = 6_000; // no read runs past the first; no new one starts after the second
 const MIN = 60_000, HOUR = 3_600_000, DAY = 24 * HOUR;
-const LOOKS = { ip: [20, MIN], all: [30, MIN], house: [30, MIN] }; // cheap reads
+const LOOKS = { ip: [20, MIN], all: [30, MIN], house: [30, MIN], cardIp: [12, MIN], card: [20, MIN] }; // cheap reads
 const cap = (k, d) => { const t = (process.env[k] || '').trim(), n = Number(t); return t && n >= 0 ? Math.floor(n) : d; };
 const HOURLY = cap('CALM_REPLAY_HOURLY', 60), DAILY = cap('CALM_REPLAY_DAILY', 300);
 // a page costs the upstream's plan about a hundred times a plain call: these keep the worst day an instance can have small
-const DEEP = { ip: [[6, MIN], [20, HOUR]], all: [[10, MIN], [HOURLY, HOUR], [DAILY, DAY]], house: [[6, MIN], [15, HOUR], [300, DAY]] };
+const DEEP = { ip: [[6, MIN], [20, HOUR]], all: [[10, MIN], [HOURLY, HOUR], [DAILY, DAY]], house: [[6, MIN], [15, HOUR], [300, DAY]],
+  // the previews' part of the above: at most half of an hour's and a day's, and no one caller can have all of it
+  cardIp: [[4, MIN], [12, HOUR]], card: [[6, MIN], [Math.ceil(HOURLY / 2), HOUR], [Math.ceil(DAILY / 2), DAY]] };
 const AT_ONCE = 2, REST_MS = 30_000;
+const TURN_MS = 2_500; // a picture gets one try, so it waits this long for its turn; the page is told to ask again
 const KEEP = 40, KEEP_NO = 500, STALE_MS = HOUR; // answers and refusals held per instance; how old a stand-in may be
 // seconds an answer is fresh, here and at the edge
 const TTL = { ok: 300, 'not-token': 120, 'no-pool': 120, 'on-curve': 60, quiet: 120, gapped: 60, 'too-busy': 300 }, HOUSE_TTL = 900;
@@ -159,7 +165,7 @@ const lru = (max) => {
   return { get: (k) => { const v = m.get(k); if (v) { m.delete(k); m.set(k, v); } return v; }, set: (k, v) => { m.delete(k); if (m.size >= max) m.delete(m.keys().next().value); m.set(k, v); }, delete: (k) => m.delete(k) };
 };
 const good = lru(KEEP), refused = lru(KEEP_NO), looking = new Map(), reading = new Map();
-const holding = new Set(); // the visitors whose deep read is still running
+const holding = new Set(); // the deep reads still running, but for the house's: by visitor, a picture's by its coin
 const ttlOf = (b) => (b.state === 'ok' && HOUSE.has(b.mint) ? HOUSE_TTL : TTL[b.state]);
 const age = (e) => Date.now() - e.at;
 const fresh = (e) => (e && age(e) < ttlOf(e.body) * 1000 ? e : null);
@@ -172,30 +178,30 @@ const keep = (mint, r) => {
 const spent = new Map(); // `${who}:${window}` -> { at, n }
 /** Seconds until a budget has something left: 0 when it does now. */
 const over = (who, [max, ms]) => { if (max < 1) return Math.ceil(ms / 1000); const h = spent.get(`${who}:${ms}`), rest = h && h.n >= max ? h.at + ms - Date.now() : 0; return rest > 0 ? Math.ceil(rest / 1000) : 0; };
+/** The same for several, as [who, window]: the longest. */
+const short = (list) => Math.max(...list.map(([who, w]) => over(who, w)));
 /** Take one from every budget, or from none: the seconds to wait when any is used up, else 0. */
 function take(list) {
   if (spent.size > 5000) for (const [k, h] of spent) if (Date.now() - h.at > Number(k.slice(k.lastIndexOf(':') + 1))) spent.delete(k);
-  const sec = Math.max(...list.map(([who, w]) => over(who, w)));
+  const sec = short(list);
   if (sec) return sec;
   for (const [who, w] of list) { const k = `${who}:${w[1]}`, h = spent.get(k); if (h && Date.now() - h.at < w[1]) h.n++; else spent.set(k, { at: Date.now(), n: 1 }); }
   return 0;
 }
-// one visitor holds a whole IPv6 /64
-const visitor = (req) => { const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'; return ip.includes(':') && !ip.includes('.') ? ip.split('::')[0].split(':').slice(0, 4).join(':') : ip; };
 const share = (map, mint, f) => { let p = map.get(mint); if (!p) { p = f().finally(() => map.delete(mint)); map.set(mint, p); } return p; };
 const refuse = (code, state, after, words = SAY[state]) => Object.assign(new Error(state), { code, state, after, words });
 
-async function answer(mint, who) {
-  const until = Date.now() + BUDGET_MS, house = HOUSE.has(mint);
+async function answer(mint, who, card) {
+  const until = Date.now() + BUDGET_MS, house = HOUSE.has(mint), place = card ? `card ${mint}` : who;
   const e = fresh(good.get(mint)) || fresh(refused.get(mint));
   if (e) return e;
   if (!reading.has(mint)) {
     const rest = Math.ceil((restUntil - Date.now()) / 1000);
     if (rest > 0) throw refuse(503, 'busy', rest, wait(rest));
     if (!looking.has(mint) && !house) {
-      const sec = over(`look ${who}`, LOOKS.ip);
+      const own = [[`look ${who}`, LOOKS.ip], ...(card ? [[`card look ${who}`, LOOKS.cardIp]] : [])], sec = short(own);
       if (sec) throw refuse(429, 'busy', sec, wait(sec, true));
-      const all = take([[`look ${who}`, LOOKS.ip], ['look', LOOKS.all]]);
+      const all = take([...own, ['look', LOOKS.all], ...(card ? [['card look', LOOKS.card]] : [])]);
       if (all) throw refuse(503, 'busy', all, wait(all));
     }
     if (!looking.has(mint) && house) {
@@ -209,15 +215,21 @@ async function answer(mint, who) {
     if (!reading.has(mint)) {
       if (house) { const sec = take(DEEP.house.map((w) => ['house', w])); if (sec) throw refuse(503, 'busy', sec, wait(sec)); }
       else {
-        const mine = Math.max(...DEEP.ip.map((w) => over(`deep ${who}`, w)));
+        const own = [...DEEP.ip.map((w) => [`deep ${who}`, w]), ...(card ? DEEP.cardIp.map((w) => [`card ${who}`, w]) : [])], all = [...own, ...DEEP.all.map((w) => ['deep', w]), ...(card ? DEEP.card.map((w) => ['card', w]) : [])];
+        const mine = short(own);
         if (mine) throw refuse(429, 'busy', mine, wait(mine, true));
-        if (holding.has(who)) throw refuse(429, 'busy', 3, SAY.one);
+        if (!card && holding.has(who)) throw refuse(429, 'busy', 3, SAY.one);
+        // a crawler asks for several links at once, and once only
+        for (const end = Date.now() + TURN_MS; card && holding.size >= AT_ONCE && !short(all) && Date.now() < end;) await new Promise((r) => setTimeout(r, 40));
+        const come = fresh(good.get(mint)) || fresh(refused.get(mint));
+        if (come) return come;
+        if (reading.has(mint)) return reading.get(mint);
         if (holding.size >= AT_ONCE) throw refuse(503, 'busy', 5);
-        const sec = take([...DEEP.ip.map((w) => [`deep ${who}`, w]), ...DEEP.all.map((w) => ['deep', w])]);
+        const sec = take(all);
         if (sec) throw refuse(503, 'busy', sec, wait(sec));
-        holding.add(who);
+        holding.add(place);
       }
-      share(reading, mint, () => readCoin(mint, facts, until).then((r) => keep(mint, r)).finally(() => { if (!house) holding.delete(who); }));
+      share(reading, mint, () => readCoin(mint, facts, until).then((r) => keep(mint, r)).finally(() => { if (!house) holding.delete(place); }));
     }
   }
   return reading.get(mint);
@@ -237,7 +249,7 @@ export default async function handler(req, res) {
   if (u.search !== `?mint=${mint}`) { res.setHeader('location', `/api/gt/replay?mint=${mint}`); return send(308, { state: 'moved' }, [3600, 86400]); }
   try {
     if (CLUSTER !== 'mainnet' || !CALM_POOL) throw own('mainnet only');
-    const e = await answer(mint, visitor(req)), ttl = ttlOf(e.body);
+    const pic = cardVisitor(req, mint), e = await answer(mint, pic ?? visitor(req), pic !== null), ttl = ttlOf(e.body);
     return send(200, e.body, [ttl, ttl * 2]);
   } catch (e) {
     // the last good answer, a little old and marked so, beats a refusal

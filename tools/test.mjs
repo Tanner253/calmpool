@@ -33,6 +33,8 @@ const steps = [
   ['fee replay: which trades count (brute force, real coins), gaps, warm-up', 'node', ['tests/coin-replay.mjs']],
   ['fee replay API: every refusal, budgets, caches, hostile input', 'node', ['tests/coin-tape.mjs']],
   ['fee replay page: what a paste is, the words, the card, the markup', 'node', ['tests/coin-page.mjs']],
+  ['the server\'s canvas: shapes, letters against Chrome\'s, the png it writes', 'node', ['tests/raster.mjs']],
+  ['fee replay previews: a coin\'s card, its page, where they read', 'node', ['tests/replay-card.mjs']],
   ['tree API proof trail per shipped version (real mainnet history)', 'node', ['tests/proof-trail.mjs']],
   ['tree API gate record per cycle (the mainnet tree store)', 'node', ['tests/tree-gates.mjs']],
   ['beat the AI: challenge API (loop parity, hostile input, board)', 'node', ['tests/challenge.mjs']],

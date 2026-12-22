@@ -11,6 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
 const PORT = Number(process.argv[2] || 4173);
 process.env.CALM_ORIGINS = [process.env.CALM_ORIGINS, `http://localhost:${PORT}`].filter(Boolean).join(',');
+process.env.CALM_CARD_ORIGIN ??= `http://localhost:${PORT}`; // the link previews read this server's own tape
 const keyFile = join(ROOT, 'keys', 'rpc.devnet.txt');
 if (!process.env.CALM_RPC_URL && existsSync(keyFile)) process.env.CALM_RPC_URL = readFileSync(keyFile, 'utf8').trim();
 if (!process.env.FAUCET_KEY && existsSync(join(ROOT, 'keys', 'faucet.json'))) process.env.FAUCET_KEY = readFileSync(join(ROOT, 'keys', 'faucet.json'), 'utf8').trim();

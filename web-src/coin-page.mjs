@@ -5,7 +5,7 @@
 import { $, el, tween, reduced, exUrl } from './ui.mjs';
 import { CA } from './launch.mjs';
 import { replayCoin, isAddress, EXAMPLES } from './coin-replay.mjs';
-import { readPaste, sayReplay, coinName, shareUrl, num, span, PASTE_MAX } from './coin-words.mjs';
+import { readPaste, sayReplay, coinName, shareUrl, coinIn, num, span, PASTE_MAX } from './coin-words.mjs';
 import { SHIPPED } from './shadow.mjs';
 import { pace, feeText } from './shadow-river.mjs';
 import { tapePlayer } from './shadow-player.mjs';
@@ -178,12 +178,13 @@ setInterval(() => { if (!document.hidden) meta(); }, 10_000);
 const toResult = () => { const y = box.getBoundingClientRect().top; if (y < 0 || y > innerHeight * 0.5) box.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); };
 
 /* ── the address bar ── */
-const linked = () => new URLSearchParams(location.search).get('coin');
-const address = (mint) => { if (linked() !== mint) history.pushState(null, '', `/replay?coin=${mint}`); };
+const linked = () => coinIn(location);
+const address = (mint) => { if (linked() !== mint) history.pushState(null, '', shareUrl('', mint)); };
 async function arrive() {
   const c = linked();
   if (c == null) input.value = '';
   if (c == null || isAddress(c)) {
+    if (c && location.pathname !== shareUrl('', c)) history.replaceState(null, '', shareUrl('', c)); // an old link: the bar shows the one whose preview is this coin's
     const want = c ?? CA;
     if (cur?.mint !== want) look(want, c == null ? 'start' : 'link');
     else drop(); // it is on screen: whatever else was being read is not wanted any more
@@ -235,15 +236,19 @@ q('try').append(...TRY.map(([t, mint]) => { const b = el('button', 'chip', t); b
 
 /* ── sharing ── */
 const say = (b, text) => { b.dataset.t ??= b.textContent; b.textContent = text; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = b.dataset.t; }, 1800); };
-q('link').onclick = async (e) => { const b = e.currentTarget; if (!cur) return; try { await navigator.clipboard.writeText(shareUrl(location.origin, cur.mint)); say(b, 'copied ✓'); } catch { say(b, 'copy blocked'); } };
+q('link').onclick = async (e) => {
+  const b = e.currentTarget;
+  if (!cur) return;
+  fetch(`/api/gt/replay-card?mint=${cur.mint}`, { priority: 'low' }).catch(() => {}); // the link's preview, drawn before anyone asks: some sites look once and keep what they got
+  try { await navigator.clipboard.writeText(shareUrl(location.origin, cur.mint)); say(b, 'copied ✓'); } catch { say(b, 'copy blocked'); }
+};
 q('image').onclick = async (e) => {
   const b = e.currentTarget, c = cur;
   if (!c) return;
   b.disabled = true;
   try {
-    const { cardBlob } = await import('./coin-card.mjs');
-    const date = new Date(c.r.sum.to * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).toLowerCase() + ' utc';
-    const url = URL.createObjectURL(await cardBlob({ say: c.say, L: pl.rv.layout, date, mint: c.mint })), a = el('a');
+    const { cardBlob, cardDate } = await import('./coin-card.mjs');
+    const url = URL.createObjectURL(await cardBlob({ say: c.say, L: pl.rv.layout, date: cardDate(c.r.sum.to), mint: c.mint })), a = el('a');
     a.href = url; a.download = `calm-fee-replay-${c.mint.slice(0, 8)}.png`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);

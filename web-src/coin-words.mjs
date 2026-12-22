@@ -61,7 +61,10 @@ export async function readPaste(input) {
   if (/^https?:|^[\w-]+(\.[\w-]+)+\//i.test(text)) return { why: NO.link };
   return { why: words.some(random) ? NO.short : NO.none };
 }
-export const shareUrl = (origin, mint) => `${origin}/replay?coin=${mint}`;
+/** A coin's own address on the site: what is shared, and whose preview is that coin's card. '' as origin: the path. */
+export const shareUrl = (origin, mint) => `${origin}/replay/${mint}`;
+/** The coin named by an address: /replay/<coin>, or /replay?coin=<coin> as links were at first. null: none. */
+export const coinIn = ({ pathname, search }) => /^\/replay\/([^/]+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('coin');
 
 /* ── the result ── */
 export const num = (n) => n.toLocaleString('en-US');

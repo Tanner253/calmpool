@@ -51,7 +51,7 @@ const file = (p) => new URL(`../${p}`, import.meta.url), read = (p) => readFileS
   const slow = [`${Array(40).fill('abc').join('   ')} !`, `${Array(20).fill('abc').join('   ')} !`, new URLSearchParams(`c=${Array(60).fill('abc').join('+++')}+!`).get('c'), `${'1,'.repeat(40)}${' '.repeat(500)}x`, 'a '.repeat(300), `${'9x '.repeat(200)}`, '1'.repeat(600), `${'A1 '.repeat(100)}${CALM}`, 'z'.repeat(600)];
   let worst = 0; for (const t of [...slow, slow[0]]) { const t0 = performance.now(); await readPaste(t); worst = Math.max(worst, performance.now() - t0); }
   ok(worst < 250, `no paste holds the page up: the slowest took ${worst.toFixed(0)} ms`);
-  ok(shareUrl('https://calmpool.fun', CALM) === `https://calmpool.fun/replay?coin=${CALM}`, 'the share link carries the coin and nothing else');
+  ok(shareUrl('https://calmpool.fun', CALM) === `https://calmpool.fun/replay/${CALM}`, 'the share link carries the coin and nothing else');
 }
 
 // ---- the coin's name
@@ -110,12 +110,12 @@ ok(sayReplay({ sum: { enough: false, n: 3 }, done: [], clock: {} }, {}) === null
     const L = layout(r.done, r.rule, pace(r.done)), nasty = { ...s, ...coinName({ symbol: 'W'.repeat(60), name: `\u202e<img src=x onerror=1> ${'W'.repeat(90)}`, mint: CALM }) }, out = paint(s, L), bad = paint(nasty, L);
     ok(clean(out) && clean(bad), `${name}: the card's words never touch or leave it, whatever the coin is called`);
     ok([out, bad].every((o) => o.filter((t) => t.v === '5jC1…pump').length === 1) && paint({ ...s, ...coinName({ mint: CALM }) }, L).filter((t) => t.v === '5jC1…pump').length === 1, `${name}: and the coin's own address, once, so a look-alike's card cannot pass for it`);
-    ok(out.some((t) => t.v === s.big) && out.some((t) => /a what-if, not income/.test(t.v)) && out.some((t) => t.v.includes(`rule ${s.rule}`)) && out.some((t) => t.v === 'calmpool.fun/replay') && !bad.some((t) => /\u202e/.test(t.v)), `${name}: the card carries the headline, the what-if, the rule and the address`);
+    ok(out.some((t) => t.v === s.big) && out.some((t) => /a what-if, not income\.$/.test(t.v) && t.y0 < 560) && out.some((t) => t.v.includes(`rule ${s.rule}`)) && out.some((t) => t.v === 'calmpool.fun/replay') && !bad.some((t) => /\u202e/.test(t.v)), `${name}: the card carries the headline, the what-if, the rule and the address`);
   }
   {
     // a fee that never came near pumpswap's: the card says how far apart they are, in the space between
-    const { r, s } = seen[0], flat = { ...s, low: true, times: '4.6x', rates: '', calm: '0.0653%', calmPpm: 653, calmLow: 653, pump: '0.3%', pumpPpm: 3000, top: '0.0766%', topPpm: 766, paid: true }, out = paint(flat, layout(r.done, r.rule));
-    ok(clean(out) && out.some((t) => t.v === '4.6x') && !paint({ ...s, low: false, times: '' }, layout(r.done, r.rule)).some((t) => /over calm/.test(t.v)), 'a coin far below pumpswap\u2019s fee: the image names the ratio between the two lines');
+    const { r, s } = seen[0], flat = { ...s, low: true, times: '4.6x', rates: '', calm: '0.0653%', calmPpm: 653, calmLow: 653, pump: '0.3%', pumpPpm: 3000, top: '0.0766%', topPpm: 766, paid: true }, still = { width: 1200, col: new Float32Array(1201).fill(653) }, out = paint(flat, still);
+    ok(clean(out) && out.some((t) => t.v === '4.6x') && !paint(flat, layout(r.done, r.rule)).some((t) => t.v === '4.6x') && !paint({ ...s, low: false, times: '' }, layout(r.done, r.rule)).some((t) => /over calm/.test(t.v)), 'a coin far below pumpswap\u2019s fee: the image names the ratio between the two lines, unless the water runs through there');
   }
   const { r, s } = seen[0], range = { ...s, ranged: true, big: '1,519 to 1,770', of: 'of 2,000 trades', calm: '0.0976 to 0.0989%', calmLow: 900, pump: '0.05 to 0.75%', top: '0.0653%', paid: false };
   ok(clean(paint(range, layout(r.done, r.rule))) && paint(range, layout(r.done, r.rule)).some((t) => t.v === range.of) && clean(paint(s, layout(r.done, r.rule), ['what would calm', 'have charged?'])), 'the longest numbers fit, and so does the page\'s own card');

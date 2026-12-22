@@ -4,7 +4,7 @@
 // mark is the flat horizon line.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -161,6 +161,13 @@ const vj = JSON.parse(readFileSync(join(WEB, 'vercel.json'), 'utf8'));
 const csp = vj.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy')?.value || '';
 check(/connect-src 'self'(;|$)/.test(csp) && /script-src 'self'(;|$)/.test(csp), "CSP: scripts and connections to 'self' only");
 check(vj.cleanUrls === true, 'clean URLs (/how, /proof)');
+{ // a shared replay link is served by a function that carries the page: it must be the page as built, and the picture's function must load
+  const coin = '5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump', res = { setHeader() {}, end(b) { this.body = b; } };
+  (await import(pathToFileURL(join(WEB, 'api', 'gt', 'replay-page.js')).href)).default({ method: 'GET', url: `/replay/${coin}`, headers: {} }, res);
+  const plain = (h) => h.replace(/^<meta (?:property|name)="(?:og:|twitter:)(?:image|image:alt|title|url)" .*$/gm, '');
+  check(res.statusCode === 200 && res.body.includes(`/api/gt/replay-card?mint=${coin}"`) && plain(res.body) === plain(readFileSync(join(WEB, 'replay.html'), 'utf8')), '/replay/<coin> is this build\'s replay page, with the coin\'s own preview');
+  check(typeof (await import(pathToFileURL(join(WEB, 'api', 'gt', 'replay-card.js')).href)).default === 'function', 'the preview picture\'s function loads');
+}
 
 // the public deployment record: addresses only, and the served certificate is the one on chain
 const dep = JSON.parse(readFileSync(join(WEB, 'data', 'deployment.json'), 'utf8'));

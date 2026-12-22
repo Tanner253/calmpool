@@ -57,6 +57,7 @@
 [data-tone="none"] .ck-big { display: none; }
 .ck-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 44px; margin-top: .7rem; }
 .ck-go { padding: .6rem 0; font-size: .98rem; font-weight: 560; white-space: nowrap; color: var(--calm-hi); text-decoration: none; } .ck-go i { display: inline-block; font-style: normal; transition: transform .2s var(--ease); }
+.ck-bagline { margin: 1rem 0 0; text-align: center; font-size: 1rem; } .ck-bagline a { display: inline-block; padding: .6rem 0; color: var(--mute); text-underline-offset: 3px; } .ck-bagline a:hover { color: var(--calm-hi); }
 .ck-go:hover i { transform: translateX(4px); }
 .ck-copy { min-height: 40px; white-space: nowrap; }
 

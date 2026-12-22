@@ -39,6 +39,8 @@ export const isHop = (l) => l.rates.lp === 0 && l.rates.creator === 0 && l.bps =
  * all that names the pool's SOL vault, whatever it moved. more() says whether there is time for another. anchor:
  * calm's pool's (coin-replay.mjs clocks). Resolves to { state: 'ok', tape, warm, ... } (the body's own fields), or
  * { state: 'quiet' | 'gapped' | 'too-busy' }, each with pages, gaps, explained and trades.
+ * virtualQuote, supply: as the newest trade's event gives them, null when it is an older one without: how much of the
+ * reserve that sets the price is no real SOL, and how many coins exist.
  */
 export async function readTrades({ page, more = () => true, mint, pool, rule, anchor = 0, limit = PAGE, maxPages = MAX_PAGES }) {
   let pages = 0, broke = null; // broke: a read after the first that failed
@@ -138,5 +140,6 @@ export async function readTrades({ page, more = () => true, mint, pool, rule, an
   }
   if (trades.length - from < MIN_TRADES && broke) throw broke;
   if (trades.length - from < MIN_TRADES) return { state: gaps ? 'gapped' : 'too-busy', ...facts() };
-  return { state: 'ok', tape, warm: warm(), ...facts(), counted: trades.length - from, complete: gaps === 0, from: a[0].t, to: a.at(-1).t, span: a.at(-1).t - a[0].t };
+  const end = a.at(-1), said = (v) => (v == null ? null : String(v));
+  return { state: 'ok', tape, warm: warm(), virtualQuote: said(end.virtualQuote), supply: said(end.supply), ...facts(), counted: trades.length - from, complete: gaps === 0, from: a[0].t, to: a.at(-1).t, span: a.at(-1).t - a[0].t };
 }

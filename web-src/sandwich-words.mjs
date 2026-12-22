@@ -104,7 +104,7 @@ export function sayAttack({ buy, limit, p, x, m }, { body, view }) {
   out.big = took(m);
   out.verdict = hit ? 'is the most a bot could take from this buy.' : 'this buy is not worth attacking.';
   out.less = kind === 'none' ? `you would get about ${coins(p.quoted)} ${unit}, with or without a bot.`
-    : !hit ? `you would get about ${coins(p.quoted)} ${unit}. a bot that tried could ${m.fixed ? `make you pay ${hurt} more` : `leave you ${hurt} less`}.`
+    : !hit ? `you would get about ${coins(p.quoted)} ${unit}. if your app ${m.fixed ? `fixes the coins, a bot that tried could make you pay ${hurt} more` : `${set}, a bot that tried could leave you ${hurt} less`}.`
     : m.fixed ? `if your app fixes the coins, you would pay ${hurt} more: ${held(m.buy)} instead of ${held(buy)} for ${coins(p.quoted)} ${unit}.`
     : `if your app ${set}, you would get ${hurt} less${coins(p.got) === coins(p.quoted) ? ` than the ${coins(p.quoted)} ${unit} quoted` : `: ${coins(p.got)} instead of ${coins(p.quoted)} ${unit}`}.`;
   const edge = m.fixed ? Number(x.cap - x.paid) <= 1e-4 * Number(buy) : Number(p.got - p.min) <= 1e-4 * Number(p.quoted);

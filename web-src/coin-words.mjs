@@ -65,8 +65,10 @@ export async function readPaste(input) {
 export const shareUrl = (origin, mint) => `${origin}/replay/${mint}`;
 /** The same coin on the sandwich check, the same way. what: the buy and the limit as typed, for the ones that are not the page's own. */
 export const sandwichUrl = (origin, mint, what = {}) => { const q = String(new URLSearchParams(what)); return `${origin}/sandwich/${mint}${q && `?${q}`}`; };
-/** The coin named by an address: /replay/<coin> or /sandwich/<coin>, or ?coin=<coin> (the links of both at first). null: none. */
-export const coinIn = ({ pathname, search }) => /^\/(?:replay|sandwich)\/([^/]+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('coin');
+/** And on the bag check. bag: how many coins, for a bag of the visitor's own. It goes after the #, which a browser never sends anywhere. */
+export const bagUrl = (origin, mint, bag = '') => `${origin}/bag/${mint}${bag && `#bag=${bag}`}`;
+/** The coin named by an address: /replay/<coin>, /sandwich/<coin> or /bag/<coin>, or ?coin=<coin> (the first two's links at first). null: none. */
+export const coinIn = ({ pathname, search }) => /^\/(?:replay|sandwich|bag)\/([^/]+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('coin');
 
 /* ── the result ── */
 export const num = (n) => n.toLocaleString('en-US');

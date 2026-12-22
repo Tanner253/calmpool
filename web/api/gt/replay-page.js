@@ -1,5 +1,5 @@
 import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);
-var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc01000023010000501a0000f1010000621b000054030000a08601000c00000063000000ae02000095000000e704000013010000db140000b3000000",2:"4547010d880300000d7f01007500000008000000dd010000970000003d1d0000f60100003d1d000054030000097f01001300000044000000b1020000ab000000d5060000bb000000931a000068010000",3:"45470101ac040000ce8201008d0000000f000000e3010000b900000025160000980200002516000059050000bd5f01000b00000055000000c30200001f010000ff0e0000d50000000c15000060000000",4:"4547010838020000a08601007f000000060000008d0200007b00000029260000460200002926000039060000a08601000900000071000000990200007f000000400d0000c0000000321e00008f020000"});var M="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";function u(n){if(typeof n!="string"||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(n))return!1;let e=[];for(let r of n){let t=M.indexOf(r);for(let o=0;o<e.length;o++)t+=e[o]*58,e[o]=t&255,t>>=8;for(;t;)e.push(t&255),t>>=8}return e.length+n.match(/^1*/)[0].length===32}var x={replay:{card:"",title:"fee replay:  on calm's fee rule",alt:"calm's fee replay: a coin's pumpswap trades put through calm's fee rule, drawn as a river"},sandwich:{card:"&amp;of=sandwich",title:"sandwich check:  on pumpswap",alt:"calm's sandwich check: the most a bot could take from a buy on pumpswap, drawn as a sandwich",size:[["og:image:height","630"]]}};function h(n,e="replay"){let r=/<meta property="og:image" content="(https:\/\/[a-z0-9.-]+)\//.exec(n)?.[1];if(!r)throw new Error(`${e}.html has no og:image`);let t=x[e],o=`${r}/api/gt/replay-card?mint=\0${t.card}`;for(let[s,a]of[["og:image",o],["twitter:image",o],["og:url",`${r}/${e}/\0`],["og:title",t.title],["twitter:title",t.title],["og:image:alt",t.alt],...t.size||[]]){let l=new RegExp(`(<meta (?:property|name)="${s}" content=")[^"]*(">)`,"g");if(n.match(l)?.length!==1)throw new Error(`${e}.html should have one ${s}`);n=n.replace(l,(p,f,c)=>f+a+c)}let i=n.split(/([\0\x01])/);return s=>i.map(a=>a==="\0"?s:a===""?`${s.slice(0,4)}\u2026${s.slice(-4)}`:a).join("")}var v={replay:h(`<!doctype html>
+var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc01000023010000501a0000f1010000621b000054030000a08601000c00000063000000ae02000095000000e704000013010000db140000b3000000",2:"4547010d880300000d7f01007500000008000000dd010000970000003d1d0000f60100003d1d000054030000097f01001300000044000000b1020000ab000000d5060000bb000000931a000068010000",3:"45470101ac040000ce8201008d0000000f000000e3010000b900000025160000980200002516000059050000bd5f01000b00000055000000c30200001f010000ff0e0000d50000000c15000060000000",4:"4547010838020000a08601007f000000060000008d0200007b00000029260000460200002926000039060000a08601000900000071000000990200007f000000400d0000c0000000321e00008f020000"});var M="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";function u(n){if(typeof n!="string"||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(n))return!1;let e=[];for(let r of n){let t=M.indexOf(r);for(let o=0;o<e.length;o++)t+=e[o]*58,e[o]=t&255,t>>=8;for(;t;)e.push(t&255),t>>=8}return e.length+n.match(/^1*/)[0].length===32}var x={replay:{card:"",title:"fee replay:  on calm's fee rule",alt:"calm's fee replay: a coin's pumpswap trades put through calm's fee rule, drawn as a river"},sandwich:{card:"&amp;of=sandwich",title:"sandwich check:  on pumpswap",alt:"calm's sandwich check: the most a bot could take from a buy on pumpswap, drawn as a sandwich",size:[["og:image:height","630"]]},bag:{card:"&amp;of=bag",title:"bag check:  on pumpswap",alt:"calm's bag check: what the pool would pay for a bag of a coin, against what the screen says, drawn as a sack to scale"}};function p(n,e="replay"){let r=/<meta property="og:image" content="(https:\/\/[a-z0-9.-]+)\//.exec(n)?.[1];if(!r)throw new Error(`${e}.html has no og:image`);let t=x[e],o=`${r}/api/gt/replay-card?mint=\0${t.card}`;for(let[a,s]of[["og:image",o],["twitter:image",o],["og:url",`${r}/${e}/\0`],["og:title",t.title],["twitter:title",t.title],["og:image:alt",t.alt],...t.size||[]]){let l=new RegExp(`(<meta (?:property|name)="${a}" content=")[^"]*(">)`,"g");if(n.match(l)?.length!==1)throw new Error(`${e}.html should have one ${a}`);n=n.replace(l,(h,f,c)=>f+s+c)}let i=n.split(/([\0\x01])/);return a=>i.map(s=>s==="\0"?a:s===""?`${a.slice(0,4)}\u2026${a.slice(-4)}`:s).join("")}var v={replay:p(`<!doctype html>
 <html lang="en" data-mood="calm">
 <head>
 <meta charset="utf-8">
@@ -31,7 +31,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-stake" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-stake" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><span class="nav-g" data-nav-group><a href="/replay" aria-current="location">tools</a><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-tools" aria-label="more tools pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-tools" hidden><a href="/replay" aria-current="page"><b>fee replay</b><span>any pump.fun coin, on calm\u2019s fee</span></a><a href="/sandwich"><b>sandwich check</b><span>what a bot could take from a buy</span></a><a href="/quantum"><b>quantum check</b><span>any swap, with ml-dsa-44</span></a></span></span><a href="/proof">proof</a></nav><!-- /nav -->
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-stake" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-stake" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><span class="nav-g" data-nav-group><a href="/replay" aria-current="location">tools</a><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-tools" aria-label="more tools pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-tools" hidden><a href="/replay" aria-current="page"><b>fee replay</b><span>any pump.fun coin, on calm\u2019s fee</span></a><a href="/sandwich"><b>sandwich check</b><span>what a bot could take from a buy</span></a><a href="/bag"><b>bag check</b><span>what the pool would really pay you</span></a><a href="/quantum"><b>quantum check</b><span>any swap, with ml-dsa-44</span></a></span></span><a href="/proof">proof</a></nav><!-- /nav -->
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
@@ -43,7 +43,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
   <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><button type="button" class="x" id="menu-x" aria-label="close the menu">\xD7</button></div>
   <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
-  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/replay" aria-current="page">fee replay</a></li><li><a href="/sandwich">sandwich check</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/replay" aria-current="page">fee replay</a></li><li><a href="/sandwich">sandwich check</a></li><li><a href="/bag">bag check</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
 </div></dialog><!-- /menu -->
 
 <main id="main" class="wrap page rp">
@@ -83,7 +83,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
           <div class="rp-top"><dt>highest fee the rule reached</dt><dd id="rp-top">\xB7</dd><dd class="rp-sub" id="rp-why">&nbsp;</dd></div>
         </dl>
       </div>
-      <ul class="rp-meta" aria-label="what this covers"><li id="rp-window">reading\u2026</li><li id="rp-rule">calm's live rule</li><li><b>a what-if, not income</b></li><li><a id="rp-sand" href="/sandwich">check a buy on this coin for sandwich bots \u2192</a></li><li class="old" id="rp-old" hidden>an older copy: the chain is slow just now</li></ul>
+      <ul class="rp-meta" aria-label="what this covers"><li id="rp-window">reading\u2026</li><li id="rp-rule">calm's live rule</li><li><b>a what-if, not income</b></li><li><a id="rp-sand" href="/sandwich">check a buy on this coin for sandwich bots \u2192</a></li><li><a id="rp-bag" href="/bag">what a whole bag of it would really pay \u2192</a></li><li class="old" id="rp-old" hidden>an older copy: the chain is slow just now</li></ul>
       <div class="sh-body">
         <div class="sh-stage">
           <canvas id="sh-river" role="img" aria-label="reading the trades"></canvas>
@@ -118,7 +118,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/replay" aria-current="page">fee replay</a><a href="/sandwich">sandwich check</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/replay" aria-current="page">fee replay</a><a href="/sandwich">sandwich check</a><a href="/bag">bag check</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun \u2197</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x \u2197</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits \u2192</a></p>
@@ -128,7 +128,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <script type="module" src="/assets/page.js"></script>
 </body>
 </html>
-`),sandwich:h(`<!doctype html>
+`),sandwich:p(`<!doctype html>
 <html lang="en" data-mood="calm">
 <head>
 <meta charset="utf-8">
@@ -161,7 +161,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-stake" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-stake" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><span class="nav-g" data-nav-group><a href="/replay" aria-current="location">tools</a><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-tools" aria-label="more tools pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-tools" hidden><a href="/replay"><b>fee replay</b><span>any pump.fun coin, on calm\u2019s fee</span></a><a href="/sandwich" aria-current="page"><b>sandwich check</b><span>what a bot could take from a buy</span></a><a href="/quantum"><b>quantum check</b><span>any swap, with ml-dsa-44</span></a></span></span><a href="/proof">proof</a></nav><!-- /nav -->
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-stake" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-stake" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><span class="nav-g" data-nav-group><a href="/replay" aria-current="location">tools</a><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-tools" aria-label="more tools pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-tools" hidden><a href="/replay"><b>fee replay</b><span>any pump.fun coin, on calm\u2019s fee</span></a><a href="/sandwich" aria-current="page"><b>sandwich check</b><span>what a bot could take from a buy</span></a><a href="/bag"><b>bag check</b><span>what the pool would really pay you</span></a><a href="/quantum"><b>quantum check</b><span>any swap, with ml-dsa-44</span></a></span></span><a href="/proof">proof</a></nav><!-- /nav -->
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
@@ -173,7 +173,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
   <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><button type="button" class="x" id="menu-x" aria-label="close the menu">\xD7</button></div>
   <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
-  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/replay">fee replay</a></li><li><a href="/sandwich" aria-current="page">sandwich check</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/replay">fee replay</a></li><li><a href="/sandwich" aria-current="page">sandwich check</a></li><li><a href="/bag">bag check</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
 </div></dialog><!-- /menu -->
 
 <main id="main" class="wrap page rp sw">
@@ -229,7 +229,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
         <div class="sw-note"><p class="sw-why" id="sw-why">&nbsp;</p><p class="sw-why" id="sw-other">&nbsp;</p></div>
       </div>
 
-      <ul class="rp-meta" aria-label="what this stands on"><li id="sw-size">reading\u2026</li><li id="sw-fee">pumpswap's fee</li><li id="sw-read">its latest trades</li><li><b>the most a bot could take, not a forecast</b></li><li><a id="sw-ex" href="https://explorer.solana.com/address/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">5jC1\u2026pump \u2197<span class="rp-sr"> on the solana explorer</span></a></li><li><a id="sw-replay" href="/replay">its fee replay \u2192</a></li><li class="old" id="sw-old" hidden>an older copy: the chain is slow just now</li></ul>
+      <ul class="rp-meta" aria-label="what this stands on"><li id="sw-size">reading\u2026</li><li id="sw-fee">pumpswap's fee</li><li id="sw-read">its latest trades</li><li><b>the most a bot could take, not a forecast</b></li><li><a id="sw-ex" href="https://explorer.solana.com/address/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">5jC1\u2026pump \u2197<span class="rp-sr"> on the solana explorer</span></a></li><li><a id="sw-replay" href="/replay">its fee replay \u2192</a></li><li><a id="sw-bag" href="/bag">its bag check \u2192</a></li><li class="old" id="sw-old" hidden>an older copy: the chain is slow just now</li></ul>
 
       <div class="sw-two" id="sw-two">
         <section class="sw-card sw-safe" aria-labelledby="sw-safe-h">
@@ -290,7 +290,7 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/replay">fee replay</a><a href="/sandwich" aria-current="page">sandwich check</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/replay">fee replay</a><a href="/sandwich" aria-current="page">sandwich check</a><a href="/bag">bag check</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun \u2197</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x \u2197</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits \u2192</a></p>
@@ -300,4 +300,169 @@ var E=1n<<64n;var P=Object.freeze({1:"4547013b4c040000a0860100bc00000011000000bc
 <script type="module" src="/assets/page.js"></script>
 </body>
 </html>
-`,"sandwich")};function y(n){let e;try{e=new URL(n,"http://x")}catch{return{of:"replay",all:[],q:new URLSearchParams}}let r=e.searchParams,t=/^\/(replay|sandwich)\/([^/]+)\/?$/.exec(e.pathname);return t?{of:t[1],all:[t[2]],q:r}:{of:r.get("of")==="sandwich"||e.pathname.startsWith("/sandwich/")?"sandwich":"replay",all:r.getAll("mint"),q:r}}var _=(n,e)=>{let r=n==="sandwich"?["buy","limit"].filter(t=>/^\d{1,9}(\.\d{1,9})?$/.test(e.get(t)||"")).map(t=>`${t}=${e.get(t)}`).join("&"):"";return r&&`?${r}`},m=n=>{try{return decodeURIComponent(n)}catch{return n}};function d(n){let e=new Set(n.flatMap(r=>m(m(r.slice(0,2e3))).match(/[1-9A-HJ-NP-Za-km-z]+/g)||[]).filter(u));return e.size===1?[...e][0]:null}function A(n,e){let r=(a,l,p="")=>{e.statusCode=a;for(let[f,c]of Object.entries(l))e.setHeader(f,c);return e.end(n.method==="HEAD"?void 0:p)};if(n.method!=="GET"&&n.method!=="HEAD")return r(405,{allow:"GET, HEAD","cache-control":"no-store"});let{of:t,all:o,q:i}=y(n.url),s=o.length&&o.every(a=>a===o[0])&&u(o[0])?o[0]:null;return s?r(200,{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=0, s-maxage=86400, stale-while-revalidate=604800"},v[t](s)):r(307,{location:d(o)?`/${t}/${d(o)}${_(t,i)}`:`/${t}?coin=`,"cache-control":"public, max-age=0, s-maxage=3600"})}export{A as default,h as preparePage};
+`,"sandwich"),bag:p(`<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bag check \xB7 calm</title>
+<meta name="description" content="paste any pump.fun coin that trades on pumpswap and see what the pool would really pay for a whole bag of it: how much the falling price takes, how much the fee takes, and the same bag under calm's fee rule. no wallet.">
+<meta property="og:title" content="bag check \xB7 calm">
+<meta property="og:description" content="paste any pump.fun coin that trades on pumpswap and see what the pool would really pay for a whole bag of it: how much the falling price takes, how much the fee takes, and the same bag under calm's fee rule. no wallet.">
+<meta name="twitter:description" content="paste any pump.fun coin that trades on pumpswap and see what the pool would really pay for a whole bag of it: how much the falling price takes, how much the fee takes, and the same bag under calm's fee rule. no wallet.">
+<meta property="og:image" content="https://calmpool.fun/assets/bag-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="a sack drawn to scale: what the pool pays at the bottom, the fee on it, and above them what the falling price takes">
+<meta property="og:url" content="https://calmpool.fun/bag">
+<meta name="twitter:title" content="bag check \xB7 calm">
+<meta name="twitter:image" content="https://calmpool.fun/assets/bag-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/shadow.css">
+<link rel="stylesheet" href="/assets/coin-box.css">
+<link rel="stylesheet" href="/assets/replay.css">
+<link rel="stylesheet" href="/assets/sandwich.css">
+<link rel="stylesheet" href="/assets/bag.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade#swap">buy here \u2192</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun \u2197</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-stake" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-stake" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><span class="nav-g" data-nav-group><a href="/replay" aria-current="location">tools</a><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-tools" aria-label="more tools pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-tools" hidden><a href="/replay"><b>fee replay</b><span>any pump.fun coin, on calm\u2019s fee</span></a><a href="/sandwich"><b>sandwich check</b><span>what a bot could take from a buy</span></a><a href="/bag" aria-current="page"><b>bag check</b><span>what the pool would really pay you</span></a><a href="/quantum"><b>quantum check</b><span>any swap, with ml-dsa-44</span></a></span></span><a href="/proof">proof</a></nav><!-- /nav -->
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade#swap">buy $calm</a>
+      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog" aria-label="menu"><i aria-hidden="true"></i>menu</button>
+    </div>
+  </div>
+</header>
+<!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
+  <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><button type="button" class="x" id="menu-x" aria-label="close the menu">\xD7</button></div>
+  <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/replay">fee replay</a></li><li><a href="/sandwich">sandwich check</a></li><li><a href="/bag" aria-current="page">bag check</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+</div></dialog><!-- /menu -->
+
+<main id="main" class="wrap page rp sw bg">
+  <section id="bag-check" aria-labelledby="rp-title">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>bag check</p>
+    <h1 id="rp-title">what is your bag <em>really</em> worth?</h1>
+    <p class="lead">your screen says one number. the pool would pay another.</p>
+
+    <form id="rp-form" class="glass rp-ask" autocomplete="off" novalidate>
+      <canvas id="rp-water" class="rp-water" aria-hidden="true"></canvas>
+      <label for="rp-input">coin address or pump.fun link</label>
+      <div class="rp-field">
+        <input id="rp-input" type="text" inputmode="text" placeholder="paste it here" aria-describedby="rp-msg" maxlength="600" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="go">
+        <button class="btn primary" id="rp-go" type="submit">weigh it</button>
+      </div>
+      <div class="rp-under">
+        <p class="rp-msg" id="rp-msg" role="status" data-kind="tip"><span>any pump.fun coin that trades on pumpswap. no wallet, read only.</span></p>
+        <div class="rp-try" id="rp-try" role="group" aria-label="coins to try"><span>or try</span></div>
+      </div>
+    </form>
+
+    <article class="glass shadow rp-res sw-res bg-res wait" id="rp-res" aria-labelledby="bg-coin" aria-busy="false">
+      <header class="sw-top">
+        <div class="rp-id"><h2 id="bg-coin" dir="auto">example pool</h2><p><bdi id="bg-name">100 sol deep, with a 1% fee</bdi></p></div>
+        <button type="button" class="btn glass sm" id="bg-link" disabled>copy link</button>
+      </header>
+
+      <div class="bg-main" id="bg-main">
+        <div class="bg-head" id="bg-head" tabindex="-1">
+          <p class="bg-screen" id="bg-screen">&nbsp;</p>
+          <p class="sw-big" id="bg-big">&nbsp;</p>
+          <p class="sw-verdict" id="bg-verdict">&nbsp;</p>
+        </div>
+        <figure class="bg-fig" id="bg-fig">
+          <canvas id="bg-sack" role="img" aria-label="a sack, waiting for its coins"></canvas>
+          <p class="bg-full" id="bg-full" aria-hidden="true"><span>you get</span><b></b></p>
+          <ol class="bg-rows" id="bg-rows" aria-label="where the screen's number goes"><li><b></b><span></span></li><li><b></b><span></span></li><li><b></b><span></span></li></ol>
+          <figcaption>drag the bag to make it bigger. a full one is what the screen says.</figcaption>
+        </figure>
+        <form class="bg-ask" id="bg-form" autocomplete="off" novalidate>
+          <div class="bg-slide">
+            <p class="bg-now"><label for="bg-range">bag size</label><b id="bg-now"></b></p>
+            <input type="range" id="bg-range" min="0" max="1000" step="1" value="435">
+            <div class="sw-ticks" id="bg-ticks" aria-hidden="true"></div>
+            <p class="bg-axis" id="bg-axis" aria-hidden="true">compared with the coins in the pool</p>
+          </div>
+          <div class="sw-f">
+            <label for="bg-coins">coins in your bag</label>
+            <div class="sw-in"><input id="bg-coins" type="text" inputmode="text" maxlength="32" spellcheck="false" autocapitalize="none" aria-describedby="bg-say" enterkeyhint="done"><span id="bg-unit" aria-hidden="true">coins</span></div>
+          </div>
+          <div class="sw-f">
+            <p class="bg-l" id="bg-sizes-l">or what the screen shows, in sol</p>
+            <div class="sw-chips" id="bg-sizes" role="group" aria-labelledby="bg-sizes-l"></div>
+          </div>
+          <p class="sw-say" id="bg-say" role="status">&nbsp;</p>
+        </form>
+      </div>
+
+      <ul class="rp-meta" aria-label="what this stands on"><li id="bg-size">&nbsp;</li><li id="bg-fee"></li><li id="bg-read"></li><li class="r" id="bg-proof"></li><li class="r"><a id="bg-ex" href="https://explorer.solana.com" target="_blank" rel="noopener">&nbsp;</a></li><li class="r"><a id="bg-replay" href="/replay">its fee replay \u2192</a></li><li class="r"><a id="bg-sand" href="/sandwich">its sandwich check \u2192</a></li><li class="old" id="bg-old" hidden>an older copy: the chain is slow just now</li></ul>
+
+      <div class="bg-two">
+        <section class="sw-card bg-push" aria-labelledby="bg-push-h">
+          <h3 id="bg-push-h">this sale would push the price down</h3>
+          <p class="sw-num" id="bg-push">\xB7</p>
+          <div class="bg-plot" aria-hidden="true"><svg id="bg-curve" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="p"/><path class="f"/><path class="q"/><path class="l"/></svg><i class="bg-y">price</i><i class="bg-x">your coins, sold one after another \u2192</i></div>
+          <p id="bg-fall">&nbsp;</p>
+          <p class="sw-fine">the first coin gets the price on the screen, and each one after it a little less. the colors are the bag's, and so are the areas. the fee is the gold line under the white one, and a small fee is a very thin one.</p>
+        </section>
+        <section class="sw-card bg-kept" aria-labelledby="bg-kept-h">
+          <h3 id="bg-kept-h">about the biggest bag that still brings 95%</h3>
+          <p class="sw-num" id="bg-kept">\xB7</p>
+          <p id="bg-kept-t">&nbsp;</p>
+          <div class="bg-try"><button type="button" class="btn primary" id="bg-kept-b" hidden>try that bag</button><canvas id="bg-kept-s" aria-hidden="true"></canvas></div>
+          <p class="bg-pieces" id="bg-pieces">&nbsp;</p>
+        </section>
+      </div>
+      <section class="sw-card bg-calm" aria-labelledby="bg-calm-h">
+        <h3 id="bg-calm-h">the same bag under calm's live rule</h3>
+        <p class="sw-says" id="bg-calm-t">&nbsp;</p>
+        <div class="bg-fees"><table><caption class="rp-sr">what each pool would take as its fee, and pay</caption><thead><tr><th scope="col">pool</th><th scope="col">its fee</th><th scope="col">on this bag, to one scale</th><th scope="col">you get</th></tr></thead><tbody id="bg-fees"><tr><th scope="row">pumpswap</th><td>\xB7</td><td></td><td>\xB7</td></tr><tr><th scope="row">calm, when quiet</th><td>\xB7</td><td></td><td>\xB7</td></tr><tr><th scope="row">calm, at its highest</th><td>\xB7</td><td></td><td>\xB7</td></tr></tbody></table></div>
+        <p id="bg-calm-w">&nbsp;</p>
+        <p class="sw-fine" id="bg-depth">calm's side is a pool of the same depth. pumpswap's depth can include a virtual reserve, and then the same real sol in calm would make a smaller pool.</p>
+      </section>
+
+      <details class="sh-more" id="bg-how"><summary>how each number is worked out</summary><div>
+        <p><b>what the screen says.</b> your coins, times the price that the pool's reserves give after its latest trade. wallets and charts show about that. it is the price of the next single coin, not of a whole bag.</p>
+        <p><b>what the pool would pay.</b> pumpswap's own sum for a sale of all of it at once, in whole lamports and coin units: the sol reserve times your coins, over the coin reserve plus your coins. then its three fees come off, each rounded up. <span id="bg-tested">on a coin's page it is tried on that coin's own latest sells.</span></p>
+        <p><b>the falling price</b> is what the screen says less that sum before its fees. <b>the fee</b> is the rest. so the three amounts always add up to the screen's number, also as they are written here: what rounding leaves over goes to the amount it fits best.</p>
+        <p><b>how far the price falls</b> compares the reserves before and after the sale. a bag that is small next to the pool pushes it down by about twice its share of the pool.</p>
+        <p><b>the fee</b> is the one the newest trades really paid, <span id="bg-stays">and only part of it stays in the pool</span>. pumpswap sets it by the coin's size. steps inside a longer route pay less and are left out.</p>
+        <p><b>the reserves</b> are the ones pumpswap sets its price by, read from its own trade events. that is the sol the pool holds plus any virtual reserve pumpswap adds. a sale is paid from the real sol alone, and one that needs more is refused whole. the newest trade says how much is virtual, so the page stops at the most the pool can pay, and says so. when a trade leaves that out, a bag that needs over a quarter of the reserve is only said to bring "at most" that.</p>
+        <p><b>how many coins exist</b> is in the newest trade too, and the page says when a bag is bigger than that. when a trade leaves it out, the page says when a bag is bigger than the pool's own coins, and that it does not know if so many exist.</p>
+        <p><b>calm's side</b> is one sale by calm's own program's sum, on the same reserves. its fee is taken from the coins that go in, before they reach the price, and shown here as the sol it costs you. it is set before your sale, by the trades of the moments before. "quiet" is a pool with none of those. "right after the trades just read" starts from what this coin's own latest trades would have left behind. calm forgets by halves, at fixed steps counted from the moment its pool opened. no calm pool of this coin ever opened, so every setting of that clock is tried, and the range is the lowest and the highest fee they give. "at its highest" is the 10% cap in the rule, for a rush.</p>
+        <p><b>in pieces.</b> on pumpswap many small sales with no buyer in between bring about the same as one big one, or a little less: its fee goes up as the coin gets smaller. under calm's rule they can bring less, because each one can raise the fee of the next. buyers coming back in between lift the price again, and nobody knows if they will.</p>
+        <p><b>your number</b> stays in this page. it is not sent with the lookup. a link you copy carries it after the #, a part that browsers do not send to any site.</p>
+      </div></details>
+      <p class="rp-sr" id="bg-live" role="status"></p>
+    </article>
+
+    <div class="rp-end">
+      <div><h2>calm's rule runs one pool today: $calm.</h2><p>its fee rises in a rush and falls when it is quiet. no fee rule stops a big sale from pushing the price down.</p></div>
+      <p class="rp-ways"><a class="btn primary" href="/how">how calm works \u2192</a><a class="btn glass" id="bg-back" href="/sandwich">sandwich check</a></p>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/replay">fee replay</a><a href="/sandwich">sandwich check</a><a href="/bag" aria-current="page">bag check</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun \u2197</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x \u2197</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits \u2192</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>
+`,"bag")};function y(n){let e;try{e=new URL(n,"http://x")}catch{return{of:"replay",all:[],q:new URLSearchParams}}let r=e.searchParams,t=/^\/(replay|sandwich|bag)\/([^/]+)\/?$/.exec(e.pathname);return t?{of:t[1],all:[t[2]],q:r}:{of:["sandwich","bag"].find(o=>r.get("of")===o||e.pathname.startsWith(`/${o}/`))||"replay",all:r.getAll("mint"),q:r}}var _=(n,e)=>{let r=n==="sandwich"?["buy","limit"].filter(t=>/^\d{1,9}(\.\d{1,9})?$/.test(e.get(t)||"")).map(t=>`${t}=${e.get(t)}`).join("&"):"";return r&&`?${r}`},m=n=>{try{return decodeURIComponent(n)}catch{return n}};function d(n){let e=new Set(n.flatMap(r=>m(m(r.slice(0,2e3))).match(/[1-9A-HJ-NP-Za-km-z]+/g)||[]).filter(u));return e.size===1?[...e][0]:null}function A(n,e){let r=(s,l,h="")=>{e.statusCode=s;for(let[f,c]of Object.entries(l))e.setHeader(f,c);return e.end(n.method==="HEAD"?void 0:h)};if(n.method!=="GET"&&n.method!=="HEAD")return r(405,{allow:"GET, HEAD","cache-control":"no-store"});let{of:t,all:o,q:i}=y(n.url),a=o.length&&o.every(s=>s===o[0])&&u(o[0])?o[0]:null;return a?r(200,{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=0, s-maxage=86400, stale-while-revalidate=604800"},v[t](a)):r(307,{location:d(o)?`/${t}/${d(o)}${_(t,i)}`:`/${t}?coin=`,"cache-control":"public, max-age=0, s-maxage=3600"})}export{A as default,p as preparePage};

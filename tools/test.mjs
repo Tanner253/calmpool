@@ -34,6 +34,7 @@ const steps = [
   ['fee replay API: every refusal, budgets, caches, hostile input', 'node', ['tests/coin-tape.mjs']],
   ['fee replay page: what a paste is, the words, the card, the markup', 'node', ['tests/coin-page.mjs']],
   ['sandwich check: PumpSwap trade by trade, the best attack by brute force, the scan, the words, the page', 'node', ['tests/sandwich.mjs']],
+  ['bag check: every real sell to the lamport, sums that add up, bags of every size, the words, the page', 'node', ['tests/bag.mjs']],
   ['the server\'s canvas: shapes, letters against Chrome\'s, the png it writes', 'node', ['tests/raster.mjs']],
   ['fee replay previews: a coin\'s card, its page, where they read', 'node', ['tests/replay-card.mjs']],
   ['tree API proof trail per shipped version (real mainnet history)', 'node', ['tests/proof-trail.mjs']],

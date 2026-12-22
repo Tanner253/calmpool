@@ -5,7 +5,7 @@
 // and only ever set as text.
 import { $, el, svgEl, reduced, exUrl } from './ui.mjs';
 import { CA } from './launch.mjs';
-import { coinName, sandwichUrl, shareUrl } from './coin-words.mjs';
+import { coinName, sandwichUrl, shareUrl, bagUrl } from './coin-words.mjs';
 import { coinBox, DOWN, say, explorer, warmCard } from './coin-box.mjs';
 import { clockText } from './shadow-player.mjs';
 import { readPool, pumpVenue, calmVenue, freeSize, drifts, looksLike } from './sandwich.mjs';
@@ -56,7 +56,7 @@ function name(o) {
   const n = coinName(o);
   put('coin', n.label); put('name', n.name);
   explorer(q('ex'), o.mint, exUrl('address', o.mint));
-  q('replay').href = q('back').href = shareUrl('', o.mint);
+  q('replay').href = q('back').href = shareUrl('', o.mint); q('bag').href = bagUrl('', o.mint);
 }
 function show(next, how) {
   const { view, body, mint } = next;

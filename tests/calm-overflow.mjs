@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 4300 + Math.floor(Math.random() * 400);
 const BASE = `http://127.0.0.1:${PORT}`;
 // /arena?mock: the bounty panel, the board and a result filled in, so their layout is measured too
-const PAGES = ['/', '/how', '/arena', '/arena?mock', '/lock-calculator', '/stake?mock', '/trade', '/replay', '/sandwich', '/quantum', '/proof', '/404.html'];
+const PAGES = ['/', '/how', '/arena', '/arena?mock', '/lock-calculator', '/stake?mock', '/trade', '/replay', '/sandwich', '/bag', '/quantum', '/proof', '/404.html'];
 // width in css px, the device pixel ratio (zoom), a phone or not
 const SIZES = [
   { w: 1440 }, { w: 1400 }, { w: 1280 }, { w: 1024 },
@@ -147,6 +147,23 @@ function fits() {
   }
   return out;
 }
+// /bag: the longest numbers it can say, in every place that shows one
+function bagFits() {
+  const out = [], box = document.getElementById('rp-res'), put = (id, t) => { document.getElementById(id).textContent = t; };
+  const past = (el, name) => { const r = document.createRange(); r.selectNodeContents(el); const a = r.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!a.width || a.right > b.right - 4 || a.left < b.left) out.push(`${name} "${el.textContent}" is ${Math.round(a.right - b.right)}px past its card`); };
+  for (const text of ['0.9673 sol', '0.00000001 sol', '18,446,744.1 sol', '123,456,789 sol']) {
+    const big = document.getElementById('bg-big'); big.textContent = text; big.style.setProperty('--n', String(Math.max(7, text.length))); past(big, 'the headline'); // as bag-page.mjs sets it
+    for (const li of document.querySelectorAll('#bg-rows li b')) { li.textContent = `\u2212${text}`; past(li, 'a layer\'s amount'); }
+    for (const tr of document.querySelectorAll('#bg-fees tr')) for (const range of [false, true]) { // a pool's name, its fee and its pay keep clear of each other
+      const [th, fee, , td] = tr.children; tr.classList.toggle('range', range); th.textContent = 'calm, after those trades'; fee.textContent = range ? '0.809% to 0.988%' : '0.0653%'; td.textContent = range ? `${text.replace(' sol', '')} to ${text}` : text; past(td, 'a pool\'s pay');
+      const at = [th, fee, td].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); });
+      at.forEach((a, i) => at.slice(i + 1).forEach((b) => { if (a.right > b.left + 0.5 && b.right > a.left + 0.5 && a.bottom > b.top + 3 && b.bottom > a.top + 3) out.push(`"${td.textContent}" runs into the pool's name or fee`); }));
+    }
+  }
+  put('bg-unit', 'WWWWWWWWWWWWWWWW\u2026'); put('bg-now', '18.45t WWWWWWWWWWWWWWWW\u2026'); put('bg-kept', '18.45t WWWWWWWWWWWWWWWW\u2026'); past(document.getElementById('bg-kept'), 'the biggest bag');
+  if (document.documentElement.scrollWidth > innerWidth) out.push('long numbers make the page wider than the window');
+  return out;
+}
 // the detector itself: the kind of bug that shipped (a nowrap heading grown past its card) and a line too
 // long for its card, planted in #liquidity
 const PLANT = `(() => {
@@ -196,6 +213,7 @@ async function main() {
       const v = r.result.value || { out: [`could not audit: ${JSON.stringify(r.exceptionDetails?.text || r.result)}`], n: 0 };
       if (!v.n && !v.out.length) v.out.push('no text was measured');
       if (path === '/sandwich') { const f = await ev(`(${fits})()`); v.out.push(...(f.result.value || [`could not measure the headline: ${JSON.stringify(f.exceptionDetails?.exception?.description || f.result)}`])); }
+      if (path === '/bag') { const f = await ev(`(${bagFits})()`); v.out.push(...(f.result.value || [`could not measure the bag: ${JSON.stringify(f.exceptionDetails?.exception?.description || f.result)}`])); }
       if (plant) { await ev(PLANT); const p = (await ev(`(${audit})()`)).result.value?.out || []; v.planted = [p.some((l) => /li\.glass \| b "get \$calm"/.test(l)), p.some((l) => /#lp-calc/.test(l) && /planted/.test(l))]; v.plantOut = p; }
       return v;
     };

@@ -1,13 +1,15 @@
-// The pictures in the link previews of a shared fee replay and a shared sandwich check (built to
+// The pictures in the link previews of a shared fee replay, a shared sandwich check and a shared bag check (built to
 // web/api/gt/replay-card.js, a Vercel function):
 //
 //   GET /api/gt/replay-card?mint=<address>               a 1200 x 675 PNG of that coin's own replay: the page's "save
 //                                                        image", by the same code (replayCoin, sayReplay, layout, drawCard)
 //   GET /api/gt/replay-card?mint=<address>&of=sandwich   a 1200 x 630 PNG of the most a bot could take from 1 SOL of it at
 //                                                        a 10% limit, with /sandwich's numbers and words (sandwich-card.mjs)
+//   GET /api/gt/replay-card?mint=<address>&of=bag        a 1200 x 630 PNG of what its pool would pay for a bag that the
+//                                                        screen shows at 1 SOL, with /bag's numbers and words (bag-card.mjs)
 //
-// both drawn on raster.mjs's canvas, from the same answer, which is kept for both: reads, budgets and times are one. When there is no result to show (not a coin, still on the curve, too few
-// trades, a busy or slow reader) the answer is a redirect to a picture with no numbers on it (tools/replay-og.mjs; the check's own social card).
+// all drawn on raster.mjs's canvas, from the same answer, which is kept for all three: reads, budgets and times are one. When there is no result to show (not a coin, still on the curve, too few
+// trades, a busy or slow reader) the answer is a redirect to a picture with no numbers on it (tools/replay-og.mjs, tools/bag-og.mjs; the sandwich check's own social card).
 // Never an error, and never a number that was not worked out from the coin's own trades: the page's own social card has
 // $calm's, so the replay's is not used here. A coin with no result keeps that answer for a minute; a reader that is busy, down or
 // slow says nothing about the coin, so that answer is not kept and cannot take a good card's place at the edge.
@@ -31,6 +33,8 @@ import { drawCard, cardDate, CARD } from './coin-card.mjs';
 import { readPool } from './sandwich.mjs';
 import { askOf } from './sandwich-words.mjs';
 import { drawSandwichCard, SIZE } from './sandwich-card.mjs';
+import { askOf as bagOf } from './bag-words.mjs';
+import { drawBagCard, SIZE as BAG } from './bag-card.mjs';
 import { Raster, drawable } from './raster.mjs';
 import { visitor, cardHeader } from './card-key.mjs';
 
@@ -87,6 +91,13 @@ const KINDS = {
     if (!ask) return null;
     const c = new Raster(SIZE.width, SIZE.height);
     drawSandwichCard(c, { ...ask, date: cardDate(view.t), mint: body.mint });
+    return c;
+  } },
+  bag: { general: '/assets/bag-og.png', draw(body) {
+    const view = readPool(body), ask = view && bagOf(view, body);
+    if (!ask) return null;
+    const c = new Raster(BAG.width, BAG.height);
+    drawBagCard(c, { ...ask, date: cardDate(view.t), mint: body.mint });
     return c;
   } },
 };
@@ -148,7 +159,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 0, { allow: 'GET, HEAD' });
   try { u = new URL(req.url, 'http://x'); } catch { return general(0); }
   const mint = u.searchParams.get('mint');
-  if (u.searchParams.get('of') === 'sandwich') of = 'sandwich';
+  of = ['sandwich', 'bag'].find((k) => u.searchParams.get('of') === k) || of;
   if (!isAddress(mint)) return general(3600);
   if (u.pathname + u.search !== addressOf(mint, of)) return send(308, 86400, { location: addressOf(mint, of) });
   const site = req.headers['sec-fetch-site'];

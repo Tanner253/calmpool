@@ -4,13 +4,15 @@
 //
 // state "ok": what web-src/coin-replay.mjs replayCoin() takes
 //   { state, mint, name, symbol, decimals, pool, rule: { v, hex, anchor }, tape: { fields, rows }, warm: { fields, rows, open, born },
-//     trades, counted, complete, gaps, explained, from, to, span, at }
+//     virtualQuote, supply, trades, counted, complete, gaps, explained, from, to, span, at }
 //   name, symbol  cleaned, null when there is none; text from the chain all the same: textContent only
 //   rule          calm's live rule, read from its pool in the same call as the coin; anchor: the slot its clock counts
 //                 from (left out when the pool did not read)
 //   tape          the coin's latest PumpSwap trades, oldest first, /api/gt/pump's fields plus hop (a step in one of
 //                 pump's longer routes, charged 0.05%)
 //   warm          the older trades that can still be in the rule's memory: [slot, sell 0 or 1, what it added]
+//   virtualQuote  the part of the pool's priced reserve that is no real SOL (lamports), and supply, the coins that exist
+//                 (units): strings, from the newest trade's own event, so they cost no read. null when it does not say
 //   complete      no trade is missing between from and to. gaps, explained: web-src/coin-reader.mjs
 // Any other state comes with error (one line to show) and, once the coin is known, its name, symbol and pool:
 //   about the coin (200)  not-token (coin: the mint, when a coin's pool was pasted), on-curve, no-pool, quiet, gapped, too-busy

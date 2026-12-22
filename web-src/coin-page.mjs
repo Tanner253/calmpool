@@ -5,7 +5,7 @@
 import { $, el, tween, reduced, exUrl } from './ui.mjs';
 import { CA } from './launch.mjs';
 import { replayCoin } from './coin-replay.mjs';
-import { sayReplay, coinName, shareUrl, sandwichUrl, num, span } from './coin-words.mjs';
+import { sayReplay, coinName, shareUrl, sandwichUrl, bagUrl, num, span } from './coin-words.mjs';
 import { coinBox, DOWN, say, explorer as link, warmCard } from './coin-box.mjs';
 import { SHIPPED } from './shadow.mjs';
 import { pace, feeText } from './shadow-river.mjs';
@@ -53,7 +53,7 @@ function show(next, how) {
   box.dataset.tone = say.hot ? 'hot' : 'calm';
   put('coin', say.label); put('name', say.name);
   explorer(mint); shares(false); box.classList.remove('wait');
-  q('sand').href = sandwichUrl('', mint);
+  q('sand').href = sandwichUrl('', mint); q('bag').href = bagUrl('', mint);
   // the headline
   const big = q('n'), n = Number(say.big.replaceAll(',', ''));
   big.classList.toggle('long', say.big.length > 6);

@@ -4,7 +4,7 @@
 // (coin-words.mjs) and only ever set as text.
 import { $, reduced, exUrl } from './ui.mjs';
 import { CA } from './launch.mjs';
-import { coinName } from './coin-words.mjs';
+import { coinName, bagUrl } from './coin-words.mjs';
 import { coinBox, say, explorer, warmCard } from './coin-box.mjs';
 import { EXAMPLES } from './coin-replay.mjs';
 import { readCheckup, windowOf } from './checkup-words.mjs';
@@ -80,7 +80,7 @@ const fees = feeArt(canvases[0]), stack = sandwichArt(canvases[1], { mini: true 
 /* ── the cards ── */
 /** Whose cards these are. */
 function name({ label, name: more, mint, window }) {
-  $('ck-name').textContent = label; $('ck-sub').textContent = more; $('ck-window').textContent = window; explorer($('ck-ex'), mint, exUrl('address', mint));
+  $('ck-name').textContent = label; $('ck-sub').textContent = more; $('ck-window').textContent = window; explorer($('ck-ex'), mint, exUrl('address', mint)); $('ck-bag').href = bagUrl('', mint);
 }
 let cur = null;
 setInterval(() => { if (cur && !document.hidden && !sec.dataset.reading) $('ck-window').textContent = windowOf(cur, Date.now()); }, 10_000); // as the tools' own pages do
@@ -102,7 +102,7 @@ function show(v, how) {
   if (how !== 'start') $('ck-live').textContent = `${v.label}. ${v.cards.map((c, i) => `${cards[i].querySelector('h3').textContent} ${c.big} ${c.of} ${c.line}`.replace(/ +/g, ' ')).join(' ')}`;
 }
 /** Back to how the section was before anyone asked. */
-function rest() { delete sec.dataset.on; delete sec.dataset.reading; }
+function rest() { delete sec.dataset.on; delete sec.dataset.reading; $('ck-bag').href = '/bag'; }
 
 const box = coinBox({
   within: sec, shore: res, first: part(cards[0], 'line'), base: '/', link: () => '/', go: 'check', show: (v, how) => { delete sec.dataset.reading; show(v, how); }, failed: rest,

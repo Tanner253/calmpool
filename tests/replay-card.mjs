@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { drawCard, cardDate, CARD } from '../web-src/coin-card.mjs';
-import { sayReplay, coinName, coinIn, shareUrl, sandwichUrl } from '../web-src/coin-words.mjs';
+import { sayReplay, coinName, coinIn, shareUrl, sandwichUrl, bagUrl } from '../web-src/coin-words.mjs';
 import { replayCoin, EXAMPLES, isAddress } from '../web-src/coin-replay.mjs';
 import { readTrades } from '../web-src/coin-reader.mjs';
 import { layout, pace } from '../web-src/shadow-river.mjs';
@@ -22,11 +22,14 @@ import { readPool } from '../web-src/sandwich.mjs';
 import { askOf, sayAttack, attackOn, checkBuy, sayCheck, adviceFor, ASK } from '../web-src/sandwich-words.mjs';
 import { pumpVenue, calmVenue } from '../web-src/sandwich.mjs';
 import { createHash } from 'node:crypto';
+import { askOf as bagOf, readBagCoin, sayBag } from '../web-src/bag-words.mjs';
+import { sellBag, coinsWorth } from '../web-src/bag.mjs';
+import { drawBagCard, standsOf } from '../web-src/bag-card.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), read = (p) => readFileSync(join(ROOT, p), 'utf8');
 let pass = 0, fail = 0;
 const ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'}  ${m}`); if (c) pass++; else fail++; };
-const CALM = COINS.calm.mint, V4 = decode(fromHex(SHIPPED[4])), HTML = read('web/replay.html'), SANDWICH = read('web/sandwich.html');
+const CALM = COINS.calm.mint, V4 = decode(fromHex(SHIPPED[4])), HTML = read('web/replay.html'), SANDWICH = read('web/sandwich.html'), BAG = read('web/bag.html');
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 let made = 0; const newMint = () => { for (;;) { const m = CALM.slice(0, 36) + [...'0000'].map((_, i) => B58[Math.floor(++made / 7 ** i + i * 11) % 58]).join('') + 'pump'; if (isAddress(m)) return m; } };
 
@@ -35,7 +38,7 @@ const OUT = (n) => join(ROOT, 'data', 'cache', `${n}-${process.pid}.mjs`), CARD_
 mkdirSync(dirname(CARD_JS), { recursive: true });
 const node = { bundle: true, format: 'esm', platform: 'node', target: ['node20'], minify: true, logLevel: 'warning', banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" } };
 await build({ ...node, entryPoints: [join(ROOT, 'web-src', 'replay-card.mjs')], outfile: CARD_JS, define: { __CALM_REPLAY__: JSON.stringify({ mint: CALM }) } });
-await build({ ...node, entryPoints: [join(ROOT, 'web-src', 'replay-page.mjs')], outfile: PAGE_JS, define: { __CALM_REPLAY_HTML__: JSON.stringify(HTML), __CALM_SANDWICH_HTML__: JSON.stringify(SANDWICH) } });
+await build({ ...node, entryPoints: [join(ROOT, 'web-src', 'replay-page.mjs')], outfile: PAGE_JS, define: { __CALM_REPLAY_HTML__: JSON.stringify(HTML), __CALM_SANDWICH_HTML__: JSON.stringify(SANDWICH), __CALM_BAG_HTML__: JSON.stringify(BAG) } });
 process.on('exit', () => { for (const f of [CARD_JS, PAGE_JS]) rmSync(f, { force: true }); });
 let copy = 0; const fresh = async (f) => (await import(`${pathToFileURL(f).href}?${++copy}`)).default; // a new instance each time
 const { cardOf } = await import(pathToFileURL(CARD_JS).href);
@@ -127,6 +130,9 @@ const TAPES = JSON.parse(read('tests/fixtures/sandwich-tapes.json')), SAND = ['c
     drawSandwichCard(w, { ...ask, date: '22 dec 2026 utc', mint });
     return { c, out, has: (v) => out.some((t) => t.v === v) };
   };
+  // nor has the bag check moved a pixel of this one
+  const THEN = { calm: '6e7850dbc838aece7c0e67a5fccef33634dcff919a1e07f1267b3904fb0efd19', p27: 'a511220a222075e072a6a11bf3a026b565cd5450de5590d0eebf7d1a67e2321f', usff: '7d19d14f79474911f61b5fa3d8d3f7358a66a70a5220d98b9e151438c9490d9c' };
+  ok(Object.entries(THEN).every(([k, h]) => { const c = paint(askOf(readPool(TAPES[k]), TAPES[k]), TAPES[k].mint).c, png = inflated(cardOf(TAPES[k], 'sandwich')); return createHash('sha256').update(c.px).digest('hex') === h && Buffer.compare(png, inflated(c.png())) === 0; }), 'the sandwich card of three saved coins is the one it was, to the pixel');
   const BUN = [650, 906, 100, 540], cut = (v) => v.endsWith('…');
   const clear = ({ out }) => out.every((a) => a.x0 >= 40 && a.x1 <= SIZE.width - 40 && a.y0 >= 42 && a.y1 <= SIZE.height - 40 && (a.x1 <= BUN[0] || a.x0 >= BUN[1] || a.y1 <= BUN[2] || a.y0 >= BUN[3])) && out.every((a, i) => out.every((b, j) => j <= i || a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0));
   // X lays the page's title over the bottom left: nothing but the site's own address may be under it
@@ -146,6 +152,34 @@ const TAPES = JSON.parse(read('tests/fixtures/sandwich-tapes.json')), SAND = ['c
   ok(sizeOf(png) === '1200x630' && png.length < 600_000 && Buffer.compare(png, cardOf(TAPES.calm)) !== 0, `it is a 1200 x 630 png, ${(png.length / 1024).toFixed(0)} kB`);
   ok(same({ name: '狗狗币', symbol: '🐸' }, { name: null, symbol: null }) && !same({}, { name: null, symbol: null }) && sizeOf(cardOf({ ...TAPES.calm, name: '"><script>', symbol: '\u202egpj' }, 'sandwich')) === '1200x630', 'a name the font cannot write is left out here too');
   ok([null, {}, 'x', { state: 'quiet' }, { state: 'ok' }, { ...TAPES.calm, mint: 'x' }, { ...TAPES.calm, tape: null }, { ...TAPES.calm, rule: { v: 4, hex: 'zz' } }].every((b) => cardOf(b, 'sandwich') === null), 'no answer, no card');
+}
+
+// ---- the bag check's card, of the same three coins
+{
+  const paint = (ask, mint = CALM) => {
+    const c = new Raster(SIZE.width, SIZE.height), out = [], w = new Proxy(c, { get: (o, k) => (k === 'fillText' ? (v, x, y) => { const n = o.measureText(v).width, size = Number(/([\d.]+)px/.exec(o.font)[1]), x0 = o.textAlign === 'right' ? x - n : x; if (o.fillStyle !== 'rgba(4,18,30,.5)') out.push({ v, x0, x1: x0 + n, y0: y - size * 0.73, y1: y }); o.fillText(v, x, y); } : typeof o[k] === 'function' ? o[k].bind(o) : o[k]), set: (o, k, v) => { o[k] = v; return true; } });
+    drawBagCard(w, ask ? { ...ask, date: '22 dec 2026 utc', mint } : undefined);
+    return { c, out, bags: boxes(ask ? 1 + ask.more.length : 1), has: (v) => out.some((t) => t.v === v) };
+  };
+  // the words round the bags stay off them, and the bags off each other; only a share and its two words stand on one
+  const boxes = (n) => standsOf(n).map(({ cx, y, h }) => [cx - h / 2, cx + h / 2, y - h * 0.215, y + h]), ON = /^((under )?[\d.]+%|you get|at most)$/;
+  const clear = ({ out, bags }) => out.every((a) => a.x0 >= 40 && a.x1 <= SIZE.width - 40 && a.y0 >= 42 && a.y1 <= SIZE.height - 40 && (ON.test(a.v) ? bags.some(([x0, x1, y0, y1]) => a.x0 > x0 && a.x1 < x1 && a.y0 > y0 && a.y1 < y1) : bags.every(([x0, x1, y0, y1]) => a.x1 <= x0 || a.x0 >= x1 || a.y1 <= y0 || a.y0 >= y1))) && out.every((a, i) => out.every((b, j) => j <= i || a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0));
+  const covered = ({ out }) => out.filter((a) => a.x0 < 420 && a.y1 > SIZE.height - 90).map((a) => a.v).join();
+  for (const b of SAND) {
+    const view = readPool(b), ask = bagOf(view, b), p = paint(ask, b.mint), { s } = ask;
+    ok(clear(p) && p.has(s.paid) && p.has('is what the pool would pay') && p.has('for a bag the screen shows at 1 sol.') && p.has(s.full) && p.has('you get') && p.has('1 sol bag') && ask.more.length === 2 && ask.more.every((m) => p.has(m.paid) && p.has(`${m.screen} bag`) && p.has(m.full) && m.limit === '') && covered(p) === 'calmpool.fun/bag' && !p.out.some((t) => t.v.endsWith('\u2026')), `${s.label}: "${s.paid}" for 1 sol on the screen, with room round every word`);
+  }
+  const view = readPool(TAPES.calm), at = (coins, more = {}, says = {}) => { const body = { ...TAPES.calm, ...more }, coin = readBagCoin(body, view), s = { ...sayBag(sellBag(view.pool, view.rates, coins), coin), ...says }; return { ...bagOf(view, body), s, more: [s, s] }; }, big = (sol) => coinsWorth(view.pool, BigInt(sol) * 1_000_000_000n);
+  const odd = [at(1n), at(big(1), {}, { paid: '18,446,744.1 sol' }), at(big(1_000_000)), at(big(1), { symbol: 'W'.repeat(60), name: `<img src=x onerror=1> ${'W'.repeat(90)}` }), at(big(1), { symbol: null, name: null })];
+  ok(odd.every((x) => { const p = paint(x); return clear(p) && covered(p) === 'calmpool.fun/bag'; }), 'a bag of one unit, one a million sol wide, long numbers, the widest names: nothing touches, nothing leaves the card');
+  // one size, a clear gap between them, and well inside the card; and a bag its pool would refuse is not said to be paid
+  ok([1, 2, 3].every((n) => { const b = boxes(n); return new Set(standsOf(n).map((x) => `${x.y} ${x.h}`)).size === 1 && b.every(([x0, x1, y0, y1], i) => x0 > 582 && x1 < 1136 && y0 > 110 && y1 < 520 && (!i || x0 - b[i - 1][1] >= 20)); }), 'one, two or three bags of one size, with room between them');
+  for (const [v, says, you] of [['47910000000', 'is about the most the pool could pay', 'at most'], ['17581680123', 'is what the pool would pay', 'you get']]) { const b = { ...TAPES.calm, virtualQuote: v, supply: '919613084826546' }, ask = bagOf(readPool(b), b), p = paint(ask); ok(clear(p) && p.has(says) && p.has(you) && p.has(ask.s.paid) && (you === 'you get' ? p.has('50 sol bag') && p.has('24.161 sol') && !p.has('100 sol bag') : ask.more.length === 0), `with ${v} lamports of the pool virtual: "${ask.s.paid} ${says}"`, p.out.map((t) => t.v)); }
+  const g = paint(null); ok(g.out.length === 8 && g.out.every((t) => t.y1 > 560 || t.y0 < 80 || t.x1 < 690) && !g.out.some((t) => /\d|\$/.test(t.v)) && covered(g) === 'calmpool.fun/bag', `and no number and no coin on it: ${g.out.map((t) => t.v).join(' / ')}`);
+  const png = cardOf(TAPES.calm, 'bag'), same = (a, b) => Buffer.compare(cardOf({ ...TAPES.calm, ...a }, 'bag'), cardOf({ ...TAPES.calm, ...b }, 'bag')) === 0;
+  ok(sizeOf(png) === '1200x630' && png.length < 600_000 && Buffer.compare(png, paint(bagOf(view, TAPES.calm)).c.png()) === 0, `it is a 1200 x 630 png, ${(png.length / 1024).toFixed(0)} kB`);
+  ok(same({ name: '狗狗币', symbol: '🐸' }, { name: null, symbol: null }) && !same({}, { name: null, symbol: null }) && sizeOf(cardOf({ ...TAPES.calm, name: '"><script>', symbol: '\u202egpj' }, 'bag')) === '1200x630', 'a name the font cannot write is left out here too');
+  ok([null, {}, 'x', { state: 'quiet' }, { state: 'ok' }, { ...TAPES.calm, mint: 'x' }, { ...TAPES.calm, tape: null }, { ...TAPES.calm, rule: { v: 4, hex: 'zz' } }].every((b) => cardOf(b, 'bag') === null), 'no answer, no card');
 }
 
 // ---- nothing but the site is ever asked
@@ -203,6 +237,23 @@ env();
   const v = JSON.parse(read('web/vercel.json')).rewrites.find((x) => x.source === '/sandwich/:mint'), at = (u) => coinIn(new URL(u, 'https://x'));
   ok(v?.destination === '/api/gt/replay-page?mint=:mint&of=sandwich' && sandwichUrl('https://calmpool.fun', CALM) === `https://calmpool.fun/sandwich/${CALM}` && sandwichUrl('', CALM, { buy: '0.1', limit: '3' }) === `/sandwich/${CALM}?buy=0.1&limit=3` && at(`/sandwich/${CALM}?buy=1`) === CALM && at(`/sandwich/${CALM}/`) === CALM && at(`/sandwich?coin=${CALM}&buy=2`) === CALM && at('/sandwich') === null, 'vercel.json sends /sandwich/<coin> to it, and the page finds its coin in the new address and in the old one');
   ok(![...SANDWICH.matchAll(/\s(?:href|src)="([^"]*)"/g)].some((m) => !/^(\/|#|https:\/\/)/.test(m[1])) && !/url\((?!["']?(\/|data:|#|%23))/.test(read('web/assets/sandwich.css')), 'nothing on it is linked relative to its address');
+}
+
+// ---- /bag/<coin>
+{
+  const h = await fresh(PAGE_JS), r = await ask(h, `/api/gt/replay-page?mint=${CALM}&of=bag`), t = r.body;
+  const meta = (p, x = t) => [...x.matchAll(new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)">`, 'g'))].map((m) => m[1]).join('|');
+  ok(r.statusCode === 200 && meta('og:image') === `https://calmpool.fun/api/gt/replay-card?mint=${CALM}&amp;of=bag` && meta('twitter:image') === meta('og:image') && meta('og:url') === `https://calmpool.fun/bag/${CALM}` && meta('og:title') === 'bag check: 5jC1…pump on pumpswap' && meta('twitter:title') === meta('og:title') && meta('og:image:height') === '630', 'a shared bag check\u2019s preview is that coin\u2019s own card, under its own address and title');
+  const lines = BAG.split('\n'), now = t.split('\n'), diff = lines.flatMap((l, i) => (l === now[i] ? [] : [l]));
+  ok(now.length === lines.length && diff.length === 6 && diff.every((l) => /^<meta (property|name)="(og:(image|image:alt|url|title)|twitter:(image|title))"/.test(l)) && !/undefined|\0|\x01/.test(t), 'every other byte is web/bag.html\u2019s');
+  ok((await ask(h, `/bag/${CALM}`)).body === t && (await ask(h, `/bag/${CALM}?bag=5&x=%3Cscript%3E`)).body === t, 'the same page whatever else is on the link');
+  const evil = ['', 'x', `${CALM}x`, `${CALM}"><script>alert(1)</script>`, `${CALM}%22%3E%3Cscript%3E`, '%00', '%', '..%2f..%2fetc%2fpasswd', `${CALM}%0d%0aset-cookie:a=b`, '//evil.example', `\u202e${CALM}`, 'x'.repeat(9000), '__proto__'], rs = [];
+  for (const e of evil) for (const u of [`/bag/${e}`, `/api/gt/replay-page?mint=${e}&of=bag`]) if (u !== '/bag/') rs.push(await ask(h, u));
+  ok(rs.every((x) => x.statusCode === 307 && ['/bag?coin=', `/bag/${CALM}`].includes(x.headers.location) && !x.body), `${rs.length} bad addresses: all sent to /bag, and nothing of them but a checked address`);
+  ok((await ask(h, `/bag/${CALM}.?bag=7&buy=1`)).headers.location.startsWith(`/bag/${CALM}`) && calls.length === 0, 'and none of it read anything');
+  const v = JSON.parse(read('web/vercel.json')).rewrites.find((x) => x.source === '/bag/:mint'), at = (u) => coinIn(new URL(u, 'https://x'));
+  ok(v?.destination === '/api/gt/replay-page?mint=:mint&of=bag' && at(bagUrl('', CALM, '5')) === CALM && at(`/bag/${CALM}/`) === CALM && at(`/bag?coin=${CALM}`) === CALM && at('/bag') === null, 'vercel.json sends /bag/<coin> to it, and the page finds its coin in the address');
+  ok(![...BAG.matchAll(/\s(?:href|src)="([^"]*)"/g)].some((m) => !/^(\/|#|https:\/\/)/.test(m[1])) && !/url\(/.test(read('web/assets/bag.css')), 'nothing on it is linked relative to its address');
 }
 
 // ---- the address on the site
@@ -329,6 +380,13 @@ const fits = (u) => ({ ...BODY, mint: new URL(u).searchParams.get('mint'), at: M
   ok(bare(q) && secOf(q) === 60 && bare(busy) && busy.headers['cache-control'] === 'no-store', 'a coin with no answer gives the general picture, a busy reader one that is not kept');
   const five = newMint(); answer = async (u) => json({ ...TAPES.calm, mint: new URL(u).searchParams.get('mint'), at: Math.floor(Date.now() / 1000) }); calls.length = 0; await Promise.all(Array.from({ length: 5 }, () => ask(h, S(five))));
   ok(calls.length === 1, 'five asking at once share one read');
+  // and the bag check's: a third kind, from the same answer
+  answer = (u) => json({ ...TAPES.calm, mint: new URL(u).searchParams.get('mint'), at: Math.floor(Date.now() / 1000) }); calls.length = 0;
+  const G = (x) => `${URL_(x)}&of=bag`, b = newMint(), one = await ask(h, G(b)), again = await ask(h, G(b)), plain = (x) => x.statusCode === 307 && x.headers.location === '/assets/bag-og.png' && !x.body;
+  ok(one.statusCode === 200 && sizeOf(one.body) === '1200x630' && calls.length === 1 && calls[0].url === `https://calmpool.fun/api/gt/replay?mint=${b}` && Buffer.compare(again.body, one.body) === 0 && Buffer.compare((await ask(h, S(b))).body, one.body) !== 0, 'a bag check\u2019s card is drawn from the same one read, and is not taken for the sandwich');
+  const n1 = calls.length; ok((await ask(h, `${G(CALM)}&bag=5`)).headers.location === G(CALM) && plain(await ask(h, G('x'))) && calls.length === n1, 'its address is one, and no coin gives its general picture');
+  answer = () => json({ state: 'quiet' }); const qb = await ask(h, G(newMint())); answer = () => json({ state: 'busy' }, { status: 503 }); const bb = await ask(h, G(newMint()));
+  ok(plain(qb) && secOf(qb) === 60 && plain(bb) && bb.headers['cache-control'] === 'no-store', 'a coin with no answer gives the general picture, a busy reader one that is not kept');
 }
 {
   const src = read('web-src/replay-card.mjs'), hosts = [...new Set([...readFileSync(CARD_JS, 'utf8').matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]))];

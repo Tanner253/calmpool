@@ -100,6 +100,8 @@ coin(CALM, { name: 'calm pool', symbol: '$calm', txs: real('calm').txs, older: t
   const [first] = COINS.calm.txs, leg = ammTrades(real('calm').txs[0], COINS.calm.pool)[0], row = b.tape.rows[0];
   ok(row[0] === first[2] && row[1] === first[0] && row[2] === first[1] && row[3] === first[3] && row[4] === (leg.buy ? 0 : 1) && row[5] === Number(leg.sol) && row[8] === Number(leg.quote) && row[10] === leg.bps, 'a row is the trade as the chain has it');
   ok(b.rule.v === 5 && b.rule.hex === SHIPPED[3] && decodePool(LIVE5).generation === 4 && b.rule.anchor === Number(decodePool(LIVE5).pool.sig.anchor) && b.rule.anchor > 0, 'the rule is the one calm\'s pool runs now, not the build\'s, with the slot its clock counts from');
+  const end = ammTrades(real('calm').txs.at(-1), COINS.calm.pool).at(-1);
+  ok(end.virtualQuote > 0n && b.virtualQuote === String(end.virtualQuote) && b.supply === String(end.supply) && BigInt(b.supply) > 9n * 10n ** 14n, 'how much of the pool is virtual, and how many coins exist, are the newest trade\'s own, at no extra read');
   ok(!('vault' in b) && !JSON.stringify(Object.keys(b)).includes('ours'), 'and only what the page needs is sent');
   const x = replayCoin(b);
   ok(x && x.v === 5 && x.sum.n === b.counted && x.sum.enough, 'the page\'s replay counts the same trades the reader did');

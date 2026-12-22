@@ -1,0 +1,107 @@
+/* bag check (/bag): the paste box and the coin's head are replay.css's, the inputs and the cards sandwich.css's. blue is what the pool
+   pays, red what the falling price takes, gold the fee: in the bag, in the words beside it and in the curve. */
+.bg { --price: #ff8f92; --fee: #ffd873; --paid: #a9d3f2; }
+.bg-res { background: radial-gradient(ellipse 52% 560px at 80% 4%, rgba(58, 118, 164, .3), transparent), radial-gradient(ellipse 50% 420px at 2% 0, rgba(74, 128, 172, .2), transparent), rgba(10, 24, 38, .84); }
+.busy:not(.wait) > .bg-main, .busy > .bg-two, .busy > .bg-calm { opacity: .42; }
+.bg-main, .bg-two, .bg-calm { transition: opacity .35s; }
+.wait :is(.bg-rows, .bg-full, .bg-now b, .bg-fees, .bg-plot svg, .bg-try, #bg-push, #bg-fall, #bg-kept, #bg-kept-t, #bg-calm-t, #bg-calm-w, #bg-depth, #bg-proof, #bg-sizes, #bg-ticks) { visibility: hidden; }
+
+.bg-main { scroll-margin-top: 78px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-areas: "head fig" "ask fig"; grid-template-rows: auto 1fr; column-gap: clamp(1.2rem, 3vw, 2.6rem); margin-top: .5rem; }
+.bg-head { grid-area: head; container-type: inline-size; outline: none; }
+.bg-screen { margin: 0; font-size: 1.12rem; line-height: 1.4; color: var(--mute); overflow-wrap: anywhere; }
+.bg-screen b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.bg .sw-big { --top: 5.4rem; }
+.bg .sw-verdict { min-height: 2.4em; }
+
+.bg-fig { grid-area: fig; align-self: start; position: relative; min-width: 0; margin: -2.4rem 0 0; }
+.bg-fig canvas { display: block; width: 100%; height: 420px; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.bg-fig canvas:active { cursor: grabbing; }
+.bg-full { position: absolute; top: 0; left: 0; margin: 0; text-align: center; font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1; font-weight: 680; letter-spacing: -.055em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 3px rgba(4, 18, 30, .5), 0 0 24px rgba(4, 18, 30, .55); pointer-events: none; }
+.bg-full span { display: block; margin-bottom: .1em; font-size: .4em; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; color: #dceefb; } .bg-full b { font-weight: inherit; }
+.bg-rows { list-style: none; position: absolute; top: 0; left: 0; width: 100%; height: 420px; margin: 0; padding: 0; pointer-events: none; }
+.bg-rows li { position: absolute; top: 0; left: 0; display: grid; line-height: 1.28; }
+.bg-rows b { white-space: nowrap; font-size: 1.12rem; font-weight: 640; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bg-rows span { font-size: .92rem; color: var(--mute); text-wrap: balance; }
+.bg-rows li:nth-child(1) b { color: var(--price); } .bg-rows li:nth-child(2) b { color: var(--fee); } .bg-rows li:nth-child(3) b { color: var(--paid); }
+.bg-fig figcaption { display: block; margin: .1rem 0 0; font-size: .86rem; line-height: 1.45; color: var(--mute); }
+
+.bg-ask { grid-area: ask; align-self: end; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; margin-top: 1rem; }
+.bg-slide { grid-column: 1 / -1; }
+.bg-now { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0; }
+.bg-now label, .bg-l { margin: 0; font-size: .9rem; font-weight: 550; line-height: inherit; }
+.bg-now b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.2rem; font-weight: 640; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bg-slide input[type="range"] { margin: 0; height: 48px; }
+.bg-slide input[type="range"]::-webkit-slider-runnable-track { height: 10px; background: linear-gradient(90deg, #8fc0e6 0, #8fc0e6 calc(var(--deep, .7) * 60%), #d98f92 calc(var(--deep, .7) * 92%), var(--panic) 100%); }
+.bg-slide input[type="range"]::-moz-range-track { height: 10px; background: linear-gradient(90deg, #8fc0e6 0, #8fc0e6 calc(var(--deep, .7) * 60%), #d98f92 calc(var(--deep, .7) * 92%), var(--panic) 100%); }
+.bg-slide input[type="range"]::-webkit-slider-thumb { width: 34px; height: 34px; margin-top: -12px; }
+.bg-slide input[type="range"]::-moz-range-thumb { width: 34px; height: 34px; }
+.bg-slide .sw-ticks { --in: 17px; }
+.bg-slide .sw-ticks span::before { content: ""; position: absolute; left: 50%; top: -9px; width: 1px; height: 7px; background: rgba(232, 236, 238, .4); }
+.bg-axis { margin: 0; font-size: .8rem; line-height: 1.3; color: var(--mute); }
+.bg .sw-in span { flex: none; max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bg .sw-in input { font-size: 1.35rem; padding-right: .6rem; text-overflow: ellipsis; } .bg .sw-in[data-long="yes"] input { font-size: 1.12rem; } .bg .sw-in[data-long="very"] input { font-size: 1rem; } .bg .sw-in[data-long="very"] span { display: none; }
+.bg .sw-chips { margin-top: .35rem; } .bg .sw-chips .chip { min-height: 56px; padding-inline: .2rem; border-radius: 14px; font-size: .9rem; letter-spacing: -.02em; }
+.bg .sw-say { min-height: 2.9em; }
+.bg .sw-say[data-kind="care"] { color: #f6dfae; }
+.bg .rp-meta { margin-bottom: 1.1rem; }
+[data-example] .rp-meta .r { display: none; }
+
+.bg-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; }
+.bg-kept { display: flex; flex-direction: column; align-items: flex-start; }
+.bg-try .btn { white-space: nowrap; } .bg-try { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; margin: .6rem 0; } .bg-try canvas { flex: none; width: 128px; height: 140px; }
+.bg-kept .btn { min-height: 48px; } .bg-kept .btn[aria-disabled="true"] { opacity: .55; cursor: default; box-shadow: none; }
+.bg-kept .sw-num { max-width: 100%; overflow-wrap: anywhere; }
+.bg-push .sw-num { color: var(--price); }
+#bg-kept-t { min-height: 4.5em; }
+.bg-kept .bg-pieces { margin-top: auto; padding-top: 1.1rem; color: var(--mute); }
+.bg-plot { position: relative; margin: 1rem 0 1.9rem; border-left: 1px solid var(--stroke-2); border-bottom: 1px solid var(--stroke-2); }
+.bg-plot svg { display: block; width: 100%; height: 190px; }
+.bg-plot path { vector-effect: non-scaling-stroke; stroke: none; }
+.bg-plot .p { fill: rgba(229, 72, 77, .5); } .bg-plot .f { fill: var(--fee); } .bg-plot .q { fill: #5b9bcc; } .bg-plot .l { fill: none; stroke: #f4fafe; stroke-width: 1.6; stroke-linejoin: round; transform: translateY(-.8px); } /* above the gold, not over it */
+.bg-plot i { position: absolute; font-style: normal; font-size: .82rem; color: var(--mute); }
+.bg-plot .bg-y { left: .6rem; top: .35rem; padding: 0 .4rem; border-radius: 6px; color: #fff; background: rgba(6, 18, 29, .5); } .bg-plot .bg-x { left: 0; bottom: -1.6rem; }
+
+.bg-calm { margin-top: 1rem; }
+.bg-fees { margin: .9rem 0 0; }
+.bg-fees table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.bg-fees th, .bg-fees td { padding: .5rem 1rem .5rem 0; text-align: left; font-weight: 500; white-space: nowrap; }
+.bg-fees thead th { font-size: .84rem; color: var(--mute); }
+.bg-fees tbody tr { border-top: 1px solid rgba(255, 255, 255, .06); }
+.bg-fees th:nth-child(3), .bg-fees td:nth-child(3) { width: 46%; }
+.bg-fees th:last-child, .bg-fees td:last-child { padding-right: 0; text-align: right; }
+.bg-fees td:last-child { font-weight: 640; }
+.bg-fees i { display: block; width: 0; min-width: 2px; height: 12px; border-radius: 3px; background: #78b4e2; transition: width .3s var(--ease); }
+.bg-fees [data-id="now"] i { background: linear-gradient(90deg, #78b4e2 var(--from, 100%), rgba(120, 180, 226, .38) var(--from, 100%)); }
+.bg-fees [data-id="pump"] i { background: #f3e2be; } .bg-fees [data-id="cap"] i { background: linear-gradient(90deg, #78b4e2, #f0585c 60%); }
+.bg-fees .less td:last-child { color: var(--price); }
+.bg #bg-calm-w { color: var(--mute); }
+.bg .sh-more { margin-top: 1rem; }
+
+@media (max-width: 1100px) { .bg .sw-big { --top: 4.4rem; } }
+@media (max-width: 980px) { .bg-two { grid-template-columns: minmax(0, 1fr); } #bg-kept-t { min-height: 0; } }
+@media (max-width: 860px) {
+  .bg-fig { margin-top: 0; }
+  .bg-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "fig" "ask"; grid-template-rows: none; }
+  .bg-ask { margin-top: .5rem; }
+  .bg-fig canvas, .bg-rows { height: 330px; }
+}
+@media (max-width: 900px) {
+  .bg-fees thead { display: none; } .bg-fees table, .bg-fees tbody { display: block; }
+  .bg-fees tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .8rem; padding: .6rem 0; }
+  .bg-fees th, .bg-fees td, .bg-fees td:nth-child(3) { width: auto; padding: 0; } .bg-fees tbody th { white-space: normal; }
+  .bg-fees td:nth-child(2) { grid-row: 2; font-size: .88rem; color: var(--mute); } .bg-fees td:nth-child(3) { grid-row: 3; grid-column: 1 / -1; padding-top: .2rem; } .bg-fees td:last-child { grid-column: 2; grid-row: 1; }
+  /* a range is long: its fee and its pay share a line where they fit on one */
+  .bg-fees tbody .range { display: flex; flex-wrap: wrap; } .bg-fees .range th, .bg-fees .range td:nth-child(3) { flex: 1 0 100%; } .bg-fees .range td:nth-child(3) { order: 1; } .bg-fees .range td:last-child { margin-left: auto; }
+}
+@media (max-width: 480px) {
+  .bg .sw-big { --top: 3.3rem; } .bg-screen { font-size: 1rem; } .bg .sw-verdict { font-size: 1.1rem; }
+  .bg-main { margin-top: .2rem; }
+  .bg .rp-id h2 { flex: 0 0 auto; max-width: 100%; } .bg .rp-id p { flex: 1 1 0; min-width: 0; } [data-example] .rp-id p { display: none; }
+  .bg-slide .sw-ticks span:nth-child(even) { display: none; } /* room between them on a deep pool */
+  .bg-fig canvas, .bg-rows { height: 236px; } .bg-rows b { font-size: 1rem; } .bg-rows span { font-size: .84rem; }
+  .bg-full { font-size: 1.75rem; } .bg-full span { font-size: .46em; } .bg-try canvas { width: 96px; height: 112px; }
+  .bg-ask { grid-template-columns: minmax(0, 1fr); gap: .7rem; margin-top: .6rem; } .bg .sw-say { min-height: 4.4em; }
+  .bg .sw-chips { display: flex; min-height: 0; } .bg .sw-chips .chip { min-height: 48px; }
+  .bg-plot svg { height: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .bg-fees i { transition: none; } }

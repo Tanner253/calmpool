@@ -1,4 +1,4 @@
-// the paste box that /replay and /sandwich share: a coin address or link goes in, /api/gt/replay's answer for that coin
+// the paste box that /replay, /sandwich and /bag share: a coin address or link goes in, /api/gt/replay's answer for that coin
 // comes back, and the page around it draws it. Everything about asking is here: what a paste is (coin-words.mjs), the
 // line under the box, waiting and trying again, the coins already looked at, the address bar and the example chips.
 // The newest ask always wins. No wallet, nothing signed. Ids: rp-form, rp-input, rp-go, rp-msg, rp-water, rp-try and
@@ -24,10 +24,11 @@ export const DOWN = 'the trades could not be read just now. try again in a minut
  * keep: the parameters of an address that are the page's own, and stay in the bar when an old link becomes the new one.
  * words: { state: what to say } where the API's own line speaks of the other page. waits(text): a first read, which says
  * nothing under the box, is taking a while; the text is what a paste would have been told by now.
+ * rest(): for a page that reads nothing until it is asked to: shows what stands there while there is no coin. Without it that is calm.
  * within: the part of a page about something else that the box belongs to. shore: the element whose top the still water reaches.
  * first: the end of the first thing worth reading in an answer: it is brought into view when that is not (without it, the result's top).
  */
-export function coinBox({ base, link, go: word, read, show, busy: onBusy = () => {}, pending, failed, keep = [], words = {}, waits = null, within = null, shore = null, first = null }) {
+export function coinBox({ base, link, go: word, read, show, busy: onBusy = () => {}, pending, failed, keep = [], words = {}, waits = null, rest = null, within = null, shore = null, first = null }) {
   const q = (id) => $(`rp-${id}`);
   const box = q('res'), input = q('input'), msg = q('msg');
   const TIP = msg.textContent;
@@ -36,8 +37,8 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
   let turn = 0, ctl = null, steps = [];
   const kept = new Map(); // mint -> { body, at }: the coins looked at on this visit
 
-  /** Nothing is on screen, and what was asked for has no answer: a page of its own shows calm, a part of another goes back to how it was. */
-  const nothing = () => { if (cur) return; if (within) failed(); else look(CA, 'start'); };
+  /** Nothing is on screen, and what was asked for has no answer: a page of its own shows calm, or what it has to rest on, and a part of another goes back to how it was. */
+  const nothing = () => { if (cur) return; if (within) failed(); else if (rest) rest(); else look(CA, 'start'); };
 
   /* ── the line under the box ── */
   function tell(kind, text, { label = '', act = null } = {}) {
@@ -112,7 +113,7 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     if (quiet) { failed(() => my === turn); return; }
     water.no();
     const again = ['busy', 'down', 'gapped'].includes(answer.state) ? { text: 'try again', go: () => look(mint, how) } : null;
-    tell('no', `${words[answer.state] || (answer.error ? answer.error.slice(0, 200) : DOWN)}${within || mint === (cur?.mint || CA) ? '' : ` below is ${cur?.label || '$calm'}.`}`, { label: answer.symbol || answer.name ? `${coinName({ ...answer, mint }).label}:` : '', act: again });
+    tell('no', `${words[answer.state] || (answer.error ? answer.error.slice(0, 200) : DOWN)}${within || (rest && !cur) || mint === (cur?.mint || CA) ? '' : ` below is ${cur?.label || '$calm'}.`}`, { label: answer.symbol || answer.name ? `${coinName({ ...answer, mint }).label}:` : '', act: again });
     toForm();
     nothing();
   }
@@ -124,6 +125,7 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
   async function arrive() {
     const c = linked();
     if (c == null) input.value = '';
+    if (c == null && rest) { drop(); cur = null; rest(); return; }
     if (c == null || isAddress(c)) {
       if (c && location.pathname !== link(c).split('?')[0]) history.replaceState(null, '', link(c) + mine(location.search)); // an old link: the bar shows the one whose preview is this coin's
       const want = c ?? CA;
@@ -134,7 +136,8 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     history.replaceState(null, '', base); // not an address: do not keep it in the bar
     const p = await readPaste(c);
     if (p.mint) { look(p.mint, 'paste'); return; }
-    look(CA, 'start'); tell('no', 'that link has no coin address in it. paste one here.');
+    if (rest) nothing(); else look(CA, 'start');
+    tell('no', 'that link has no coin address in it. paste one here.');
   }
   const drop = () => { turn++; ctl?.abort(); busy(false); };
   if (!within) addEventListener('popstate', () => { asked++; last = ''; input.value = ''; water.done(); tell('tip', TIP); arrive(); }); // the old line was about another coin
@@ -184,7 +187,7 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     /** Something was shown that did not come through here (a page's own stand-in for calm). */
     shown(mint, label) { cur = { mint, label }; },
     get empty() { return !cur; },
-    /** Begin: whatever was pasted before this script had loaded, or the coin in the address bar, or calm. */
+    /** Begin: whatever was pasted before this script had loaded, or the coin in the address bar, or calm, or nothing (rest). */
     start() { if (input.value.trim() || within) go(input.value); else arrive(); },
   };
 }

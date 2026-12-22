@@ -19,6 +19,7 @@ export const LINKS = [
   { id: 'tools', href: '/replay', t: 'tools', flat: true, sub: [
     { id: 'replay', href: '/replay', t: 'fee replay', d: 'any pump.fun coin, on calm\u2019s fee' },
     { id: 'sandwich', href: '/sandwich', t: 'sandwich check', d: 'what a bot could take from a buy' },
+    { id: 'bag', href: '/bag', t: 'bag check', d: 'what the pool would really pay you' },
     { id: 'quantum', href: '/quantum', t: 'quantum check', d: 'any swap, with ml-dsa-44' },
   ] },
   { id: 'proof', href: '/proof', t: 'proof' },

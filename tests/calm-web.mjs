@@ -164,7 +164,7 @@ check(vj.cleanUrls === true, 'clean URLs (/how, /proof)');
 { // a shared link is served by a function that carries the page: it must be the page as built, and the picture's function must load
   const coin = '5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump', page = (await import(pathToFileURL(join(WEB, 'api', 'gt', 'replay-page.js')).href)).default;
   const plain = (h) => h.replace(/^<meta (?:property|name)="(?:og:|twitter:)(?:image|image:alt|image:height|title|url)" .*$/gm, '');
-  for (const [of, card] of [['replay', `${coin}"`], ['sandwich', `${coin}&amp;of=sandwich"`]]) {
+  for (const [of, card] of [['replay', `${coin}"`], ['sandwich', `${coin}&amp;of=sandwich"`], ['bag', `${coin}&amp;of=bag"`]]) {
     const res = { setHeader() {}, end(b) { this.body = b; } };
     page({ method: 'GET', url: `/${of}/${coin}`, headers: {} }, res);
     check(res.statusCode === 200 && res.body.includes(`/api/gt/replay-card?mint=${card}`) && plain(res.body) === plain(readFileSync(join(WEB, `${of}.html`), 'utf8')), `/${of}/<coin> is this build's page, with the coin's own preview`);

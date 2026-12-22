@@ -3,6 +3,8 @@
 //   <!-- nav --> the header's links   <!-- menu --> the phone sheet   <!-- foot-nav --> the footer's links
 // `test: true` marks a page that runs on solana's test network; the word shown comes from the staking
 // record (testNet below), so it goes away the day the record has a mainnet entry.
+// `flat: true` marks a group that is only a header sheet: the menu and the footer have room to list its pages
+// beside the others.
 export const LINKS = [
   { id: 'home', href: '/', t: 'home' },
   { id: 'how', href: '/how', t: 'how it works', short: 'how' },
@@ -14,7 +16,10 @@ export const LINKS = [
     { id: 'lock-calculator', href: '/lock-calculator', t: 'lock calculator', d: 'a simulation, no wallet' },
   ] },
   { id: 'arena', href: '/arena', t: 'beat the ai' },
-  { id: 'quantum', href: '/quantum', t: 'quantum check' },
+  { id: 'tools', href: '/replay', t: 'tools', flat: true, sub: [
+    { id: 'replay', href: '/replay', t: 'fee replay', d: 'any pump.fun coin, on calm\u2019s fee' },
+    { id: 'quantum', href: '/quantum', t: 'quantum check', d: 'any swap, with ml-dsa-44' },
+  ] },
   { id: 'proof', href: '/proof', t: 'proof' },
 ];
 // the menu's four plain answers to "where do you want to go?"
@@ -28,6 +33,7 @@ export const CHOICES = [
 const HOME = [['#try', 'try to panic'], ['#why', 'why'], ['#market', 'chart'], ['#versions', 'versions']];
 
 export const testNet = (stakeRecord) => (stakeRecord?.mainnet ? '' : 'devnet');
+const listed = LINKS.flatMap((l) => (l.flat ? l.sub : [l]));
 const PAGE = { index: 'home' };
 export const pageId = (file) => { const n = file.replace(/\.html$/, ''); return PAGE[n] || n; };
 
@@ -41,13 +47,13 @@ export function headerNav(id, net) {
   const items = LINKS.map((l) => {
     if (!l.sub) return a(l, id, net, l.short || l.t);
     const sub = l.sub.map((s) => `<a href="${s.href}"${cur(s, id)}><b>${s.t}${tag(s, net)}</b><span>${s.d}</span></a>`).join('');
-    return `<span class="nav-g" data-nav-group${mark(l, net)}>${a(l, id, net)}<button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub" hidden>${sub}</span></span>`;
+    return `<span class="nav-g" data-nav-group${mark(l, net)}>${a(l, id, net)}<button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-${l.id}" aria-label="more ${l.t} pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-${l.id}" hidden>${sub}</span></span>`;
   });
   return `<nav class="nav-main" id="nav-main" aria-label="pages">${items.join('')}</nav>`;
 }
 export function menuSheet(id, net, { view = false } = {}) {
   const go = CHOICES.map((c) => `<li><a class="mn-go" href="${c.href}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c.ic}"/></svg><span class="mn-t">${c.t}</span>${c.real ? '<i class="mn-tag" data-net="mainnet" hidden>real sol</i>' : c.free ? '<i class="mn-tag free">free</i>' : ''}<span class="mn-d">${c.d}</span></a></li>`).join('');
-  const all = LINKS.map((l) => (l.sub
+  const all = listed.map((l) => (l.sub
     ? `<li class="mn-g"${mark(l, net)}>${a(l, id, net)}<ul>${l.sub.map((s) => `<li>${a(s, id, net)}</li>`).join('')}</ul></li>`
     : `<li>${a(l, id, net)}</li>`)).join('');
   const here = id === 'home' ? `<nav class="mn-here" aria-label="on this page"><p class="mn-k">on this page</p>${HOME.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>` : '';
@@ -59,7 +65,7 @@ export function menuSheet(id, net, { view = false } = {}) {
 </div></dialog>`;
 }
 export function footNav(id, net) {
-  const [main, group] = [LINKS.filter((l) => !l.sub), LINKS.find((l) => l.sub)];
+  const [main, group] = [listed.filter((l) => !l.sub), listed.find((l) => l.sub)];
   const f = (l) => (tag(l, net) ? `<span class="fn-i">${a(l, id, net)}</span>` : a(l, id, net));
   return `<nav class="foot-nav" aria-label="all pages"><span class="fn-row">${main.map((l) => a(l, id, net)).join('')}<a href="/source/lean/">proof files</a></span><span class="fn-row"${mark(group, net)}>${f(group)}${group.sub.map(f).join('')}</span></nav>`;
 }

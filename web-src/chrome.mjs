@@ -32,7 +32,7 @@ export function chrome({ dep, x = '' }) {
   }
 }
 
-// every page calls this first: the phone menu and the header's staking links work before any data is read
+// every page calls this first: the phone menu and the header's groups work before any data is read
 export function menus() {
   sheet();
   navGroup();
@@ -77,7 +77,7 @@ function sheet() {
   matchMedia('(min-width: 1121px)').addEventListener('change', (e) => { if (e.matches) close(true); });
 }
 
-// the header's staking links on a wide screen: hover with a mouse, or the arrow button with a tap or a key
+// the header's grouped links on a wide screen: hover with a mouse, or the arrow button with a tap or a key
 function navGroup() {
   for (const g of document.querySelectorAll('[data-nav-group]')) {
     const b = g.querySelector('.nav-more'), sub = g.querySelector('.nav-sub');

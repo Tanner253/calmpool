@@ -12,16 +12,30 @@ const TRADE_EVENT = [189, 219, 127, 211, 78, 230, 97, 238]; // pump.fun's TradeE
 const EVENT_IX_TAG = [228, 69, 165, 46, 81, 203, 154, 29]; // Anchor's emit_cpi tag (sha256("anchor:event")[..8], little-endian)
 const BUY_EVENT = [103, 244, 82, 31, 44, 245, 119, 119];
 const SELL_EVENT = [62, 47, 55, 10, 165, 3, 220, 42];
+const CREATE_POOL_EVENT = [177, 49, 12, 210, 160, 118, 167, 116]; // the new pool's address at 173
 
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 export const b58 = (b) => { let n = 0n; for (const x of b) n = n * 256n + BigInt(x); let t = ''; while (n > 0n) { t = B58[Number(n % 58n)] + t; n /= 58n; } for (const x of b) { if (x) break; t = `1${t}`; } return t; };
-const unb58 = (s) => {
-  let n = 0n;
-  for (const c of s) { const i = B58.indexOf(c); if (i < 0) return null; n = n * 58n + BigInt(i); }
-  const out = [];
-  while (n > 0n) { out.unshift(Number(n % 256n)); n /= 256n; }
-  for (const c of s) { if (c !== '1') break; out.unshift(0); }
-  return Uint8Array.from(out);
+const D58 = new Int8Array(128).fill(-1);
+[...B58].forEach((c, i) => { D58[c.charCodeAt(0)] = i; });
+// four characters at a time into 24-bit limbs, lowest first: every product stays a whole number below 2^53. A read
+// of 1,000 transactions decodes thousands of 400-byte events, which a BigInt per character turned into a second
+export const unb58 = (s) => {
+  const limbs = [];
+  for (let i = 0; i < s.length;) {
+    let mul = 1, add = 0;
+    for (let k = 0; k < 4 && i < s.length; k++, i++) { const c = s.charCodeAt(i), d = c < 128 ? D58[c] : -1; if (d < 0) return null; mul *= 58; add = add * 58 + d; }
+    for (let j = 0; j < limbs.length; j++) { const x = limbs[j] * mul + add; add = Math.floor(x / 16777216); limbs[j] = x - add * 16777216; }
+    while (add) { limbs.push(add % 16777216); add = Math.floor(add / 16777216); }
+  }
+  let zeros = 0, at = 0;
+  while (zeros < s.length && s[zeros] === '1') zeros++;
+  const be = [];
+  for (let j = limbs.length - 1; j >= 0; j--) be.push((limbs[j] >>> 16) & 255, (limbs[j] >>> 8) & 255, limbs[j] & 255);
+  while (at < be.length && be[at] === 0) at++;
+  const out = new Uint8Array(zeros + be.length - at);
+  out.set(be.slice(at), zeros);
+  return out;
 };
 const unb64 = (s) => { try { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); } catch { return null; } };
 const starts = (b, tag, at = 0) => b.length >= at + tag.length && tag.every((x, i) => b[at + i] === x);
@@ -96,12 +110,13 @@ export function curveTick(tx, coin) {
  */
 export function ammTrades(tx, pool) {
   if (!pool) return [];
-  const cpi = cpiEvents(tx, AMM_PROGRAM), out = [];
+  const cpi = cpiEvents(tx, AMM_PROGRAM), out = [], key = unb58(pool);
+  if (key?.length !== 32) return [];
   for (const b of cpi.length ? cpi : programData(tx, AMM_PROGRAM)) {
     const buy = starts(b, BUY_EVENT), sell = starts(b, SELL_EVENT);
     if ((!buy && !sell) || b.length < 8 + 176) continue;
     const e = b.subarray(8), dv = new DataView(e.buffer, e.byteOffset, e.byteLength), u = (o) => (o + 8 <= e.length ? dv.getBigUint64(o, true) : 0n);
-    if (b58(e.subarray(112, 144)) !== pool) continue;
+    if (!starts(e, key, 112)) continue;
     // after the creator fee (344) a buy has its volume tracking and the instruction's name (a string); then both
     // have cashback and buyback (four u64), the virtual quote reserve (an i128) and the coin's supply
     const at = buy ? 429 + (e.length >= 397 ? dv.getUint32(393, true) : 0) : 384, whole = e.length >= at + 25;
@@ -115,6 +130,8 @@ export function ammTrades(tx, pool) {
   }
   return out;
 }
+/** Whether this transaction opened the pool: its history starts here, so nothing traded on it before. */
+export const ammCreated = (tx, pool) => { const key = unb58(pool); return key?.length === 32 && cpiEvents(tx, AMM_PROGRAM).some((b) => starts(b, CREATE_POOL_EVENT) && starts(b, key, 173)); };
 /** What the transaction's last trade left in PumpSwap's canonical pool: its price, and the reserves behind it. */
 export function ammTick(tx, pool) {
   const k = ammTrades(tx, pool).at(-1);

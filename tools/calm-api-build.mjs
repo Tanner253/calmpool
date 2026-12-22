@@ -6,6 +6,7 @@
 //   web/api/stake/summary.js  calm-stake's numbers and a wallet's positions (web-src/stake-api.mjs)
 //   web/api/stake/faucet.js   devnet only: test calm and devnet SOL for the staking preview (STAKE_FAUCET_KEY)
 //   web/api/rpc-devnet.js     the staking preview's relay: rpc.mjs forced to devnet (CALM_DEVNET_RPC_URL)
+//   web/api/gt/replay.js  the fee replay's tape for any pump.fun coin (web-src/coin-tape.mjs; CALM_REPLAY_RPC_URL and CALM_REPLAY_HOURLY, optional)
 //   web/api/gt/*.js     the market API (web-src/gt-api.mjs): chart, trades, stats, SOL/USD, holders, GeckoTerminal adapter
 // Deployment records: web/data/deployment.json (devnet, from loop/setup-calm.mjs) and, after the owner's
 // launch, web/data/deployment.mainnet.json. CALM_CLUSTER picks one at run time.
@@ -73,6 +74,8 @@ export async function buildApi() {
     pq: PublicKey.findProgramAddressSync([Buffer.from('pq'), new PublicKey(d.pool).toBuffer()], new PublicKey(d.programId))[0].toBase58(),
   }]));
   await build({ ...node, entryPoints: [join(ROOT, 'web-src', 'tree-api.mjs')], outfile: join(WEB, 'api', 'gt', 'tree.js'), define: { __CALM_DEFAULT_CLUSTER__: cl, __CALM_TREE_DEPLOYMENTS__: JSON.stringify(treeDeps) }, plugins: [builtinFetch] });
+  // the fee replay (web-src/coin-tape.mjs): any coin's PumpSwap trades, in a function of its own, so a rush of lookups stays out of the others
+  await build({ ...node, entryPoints: [join(ROOT, 'web-src', 'coin-tape.mjs')], outfile: join(WEB, 'api', 'gt', 'replay.js'), define: { __CALM_REPLAY__: JSON.stringify({ pool: deps.mainnet?.pool ?? null, mint: deps.mainnet?.mintA ?? null }), __CALM_DEFAULT_CLUSTER__: cl } });
   // "beat the AI" (web-src/challenge-api.mjs): the Blob client and calm-sim in WebAssembly, in a bundle of its own
   await build({ ...node, entryPoints: [join(ROOT, 'web-src', 'challenge-api.mjs')], outfile: join(WEB, 'api', 'gt', 'challenge.js'), loader: { '.wasm': 'binary' }, plugins: [builtinFetch] });
   // calm-stake (web-src/stake-api.mjs): GET /api/stake/summary, from web/data/stake.json's deployments

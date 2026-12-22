@@ -20,15 +20,21 @@ const heat = (ppm) => Math.max(0, Math.min(1, Math.log(ppm / 6000) / Math.log(10
 export const feeText = (ppm) => { const v = ppm / 1e4; return v < 1 ? feePct(ppm) : `${Number(v.toFixed(v >= 10 ? 1 : 2))}%`; };
 const FONT = 'Inter, system-ui, sans-serif';
 
+/** The scale for a tape of any pace: PX_SLOT unless its trades would sit on top of each other, then wide enough to
+ *  tell them apart. least: the px between two trades of one block; quiet: slots, so a shortened gap keeps its width. */
+export function pace(done) {
+  const slots = done.length > 1 ? done.at(-1).slot - done[0].slot : 0, px = Math.min(3, Math.max(PX_SLOT, (done.length * 6) / Math.max(1, slots)));
+  return px > PX_SLOT ? { px, quiet: Math.round((QUIET * PX_SLOT) / px), least: 2.4 } : {};
+}
 /** Where everything sits along the river, in px: xs[i] a trade, cuts the shortened gaps, line the fee between. */
-export function layout(done, rule) {
+export function layout(done, rule, { px = PX_SLOT, quiet = QUIET, least = 0.8 } = {}) {
   const xs = [], cuts = [], line = []; // line: [x, ppm]
   let x = 0;
   done.forEach((t, i) => {
     if (i) {
-      const p = done[i - 1], gap = t.slot - p.slot, shown = Math.min(gap, QUIET);
+      const p = done[i - 1], gap = t.slot - p.slot, shown = Math.min(gap, quiet);
       const x0 = x, hl = rule.halfLife;
-      x += Math.max(shown * PX_SLOT, 0.8);
+      x += Math.max(shown * px, least);
       const rise = Math.min(3, (x - x0) * 0.5);
       let at = feeAt(rule, p, p.slot);
       line.push([x0 + rise, at]);
@@ -36,7 +42,7 @@ export function layout(done, rule) {
       for (let s = Number(p.after.anchor) + hl; s < p.slot + shown; s += hl) {
         if (s <= p.slot) continue;
         const next = feeAt(rule, p, s);
-        const hx = x0 + (s - p.slot) * PX_SLOT;
+        const hx = x0 + (s - p.slot) * px;
         if (hx > x0 + rise && hx < x - 0.5) line.push([hx, Math.sqrt(at * next)]);
         at = next;
       }
@@ -49,7 +55,7 @@ export function layout(done, rule) {
   if (last) {
     let at = feeAt(rule, last, last.slot);
     line.push([x + 3, at]);
-    for (let s = Number(last.after.anchor) + rule.halfLife, k = 0; k < 8; s += rule.halfLife, k++) { if (s <= last.slot) continue; const n = feeAt(rule, last, s); line.push([x + (s - last.slot) * PX_SLOT + 3, Math.sqrt(at * n)]); at = n; }
+    for (let s = Number(last.after.anchor) + rule.halfLife, k = 0; k < 8; s += rule.halfLife, k++) { if (s <= last.slot) continue; const n = feeAt(rule, last, s); line.push([x + (s - last.slot) * px + 3, Math.sqrt(at * n)]); at = n; }
   }
   // the points to one value a px, monotone between them so it never overshoots a real fee
   const W = Math.ceil(x) + 1, col = new Float32Array(Math.ceil(line.at(-1)?.[0] ?? 0) + 1);
@@ -64,16 +70,17 @@ export function layout(done, rule) {
     col[k] = (2 * u3 - 3 * u2 + 1) * P[i][1] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * P[i + 1][1] + (u3 - u2) * h * m[i + 1];
   }
   for (let k = 0; k < col.length; k++) col[k] = Math.exp(col[k]);
-  return { xs, cuts, col, width: W };
+  return { xs, cuts, col, width: W, px, quiet };
 }
 export const radius = (sol) => Math.min(24, 2.2 + 6.4 * Math.sqrt(sol / 1e9));
 
 export function river(cv, { compact = false, onHead = null, onState = null, onPick = null } = {}) {
   const ctx = cv.getContext('2d');
   const wave = waveLine();
-  let W = 0, H = 0, dpr = 1, done = [], L = { xs: [], cuts: [], col: new Float32Array(1), width: 0 }, sum = null, pump = 12_500;
+  let W = 0, H = 0, dpr = 1, done = [], L = { xs: [], cuts: [], col: new Float32Array(1), width: 0 }, sum = null, pump = 12_500, mixed = false, peak = true, low = false, tick = 300, thin = 1; // thin: smaller drops where trades crowd
   let cam = 0, camTo = 0, head = 0, playing = false, stopAt = Infinity, after = null, sel = -1, hover = -1, seen = -1;
   let raf = 0, lastT = 0, onScreen = false, grad = null, fill = null, ripples = [], stepT = 0, clock = 0;
+  const rad = (t) => Math.max(2, radius(t.sol) * thin);
   const pad = () => ({ t: compact ? 14 : 26, b: compact ? 12 : 30, r: compact ? 0 : 0 });
   const y = (ppm) => { const p = pad(); return p.t + (H - p.t - p.b) * (1 - Math.log(Math.max(LO, Math.min(HI, ppm)) / LO) / Math.log(HI / LO)); };
   const feeCol = (x) => L.col[Math.max(0, Math.min(L.col.length - 1, Math.round(x)))];
@@ -131,13 +138,17 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
     if (!compact) for (const g of [1000, 10_000, 100_000]) { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(0, Math.round(y(g)), W, 1); }
     // the warm-up: water that is only filling the memory
     const warmN = done.findIndex((t) => !t.warm), warmX = warmN < 0 ? L.width : warmN ? (L.xs[warmN - 1] + L.xs[warmN]) / 2 : -1e9;
+    // where a drop falls from: the sky; or, on a river far below PumpSwap's line, just above where it lands, so the
+    // drops on their way down never draw a climb the fee did not make
+    const sky = (ty) => (low ? Math.max(p.t - 14, ty - 40) : p.t - 14);
     // rain: a thin thread from the sky to each drop
     for (let i = i0; i < i1; i++) {
       const x = L.xs[i] - cam;
       if (L.xs[i] > head) break;
       const t = done[i], h = heat(t.fee);
       ctx.fillStyle = mix(h, (t.warm ? 0.05 : 0.1) + 0.1 * h);
-      ctx.fillRect(x - 0.5, p.t - 8, 1, Math.max(0, y(t.fee) - p.t + 8));
+      const y0 = low ? sky(y(t.fee)) : p.t - 8;
+      ctx.fillRect(x - 0.5, y0, 1, Math.max(0, y(t.fee) - y0));
     }
     // the water: depth, a second line under the surface, and the surface
     if (x1 > x0) {
@@ -149,28 +160,34 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
       path(0); ctx.globalAlpha = 0.2; ctx.lineWidth = 9; ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = 2.4; ctx.stroke();
     }
-    // PumpSwap's fee, flat
+    // PumpSwap's fee, flat; or, where it charged more than one rate, a dash at each trade's own
     const py = y(pump);
-    ctx.fillStyle = 'rgba(6,16,25,.55)'; ctx.fillRect(0, py - 2, W, 4);
-    ctx.fillStyle = 'rgba(243,226,190,.9)'; ctx.fillRect(0, py - 0.75, W, 1.5);
+    if (mixed) for (let i = i0; i < i1 && L.xs[i] <= head; i++) {
+      const x = L.xs[i] - cam, yy = y(done[i].bps * 100);
+      ctx.fillStyle = 'rgba(6,16,25,.6)'; ctx.fillRect(x - 4, yy - 2, 8, 4);
+      ctx.fillStyle = '#f3e2be'; ctx.fillRect(x - 3, yy - 1, 6, 2);
+    } else {
+      ctx.fillStyle = 'rgba(6,16,25,.55)'; ctx.fillRect(0, py - 2, W, 4);
+      ctx.fillStyle = 'rgba(243,226,190,.9)'; ctx.fillRect(0, py - 0.75, W, 1.5);
+    }
     // the shortened quiets
     for (const c of L.cuts) {
       const x = c.x - cam;
       if (x < -60 || x > W + 60 || c.x > head) continue;
       ctx.strokeStyle = 'rgba(232,236,238,.28)'; ctx.lineWidth = 1; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(x, p.t); ctx.lineTo(x, H - p.b); ctx.stroke(); ctx.setLineDash([]);
       if (compact || x < 0 || x > W) continue;
-      const q = `${c.sec >= 5400 ? `${(c.sec / 3600).toFixed(1)}h` : `${Math.round(c.sec / 60)}m`} quiet`, half = wide(q) / 2 + 6;
+      const q = `${c.sec >= 5400 ? `${(c.sec / 3600).toFixed(1)}h` : c.sec >= 90 ? `${Math.round(c.sec / 60)}m` : `${c.sec}s`} quiet`, half = wide(q) / 2 + 6;
       label(q, Math.max(half, Math.min(W - half, x)), H - p.b - 12, { align: 'center', color: 'rgba(232,236,238,.72)' }); // whole at either edge
     }
     // the drops that have landed, and the ones on their way down
     for (let i = i0; i < i1; i++) {
-      const t = done[i], x = L.xs[i] - cam, r = radius(t.sol) * (compact ? 0.8 : 1), ty = y(t.fee);
+      const t = done[i], x = L.xs[i] - cam, r = rad(t) * (compact ? 0.8 : 1), ty = y(t.fee);
       const wait = (L.xs[i] - head) / SPEED;
       if (wait > 0) {
         if (!playing || still || wait > FALL) break;
-        const k = 1 - wait / FALL;
-        ctx.fillStyle = mix(heat(t.fee), 0.25 * k); ctx.fillRect(x - 0.5, 0, 1, (p.t - 14) + (ty - p.t + 14) * k * k);
-        drop(x, p.t - 14 + (ty - p.t + 14) * k * k, r, t, 0.35 + 0.65 * k);
+        const k = 1 - wait / FALL, y0 = sky(ty), yy = y0 + (ty - y0) * k * k, from = low ? y0 : 0;
+        ctx.fillStyle = mix(heat(t.fee), 0.25 * k); ctx.fillRect(x - 0.5, from, 1, yy - from);
+        drop(x, yy, r, t, low ? k * k : 0.35 + 0.65 * k);
         continue;
       }
       drop(x, ty, r, t, t.warm ? 0.34 : i === sel || i === hover ? 1 : 0.92);
@@ -187,14 +204,14 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
       if (w2) label(w2, right, p.t + 6, { align: 'right', color: 'rgba(232,236,238,.8)' });
     }
     // the peak and what set it off
-    if (sum && sum.top >= 0 && L.xs[sum.top] <= head) mark(sum, p);
+    if (peak && sum && sum.top >= 0 && L.xs[sum.top] <= head) mark(sum, p);
     // the trade in hand
     const k = hover >= 0 ? hover : sel;
     if (k >= 0 && !compact && L.xs[k] <= head) {
-      const t = done[k], x = L.xs[k] - cam, r = radius(t.sol), ty = y(t.fee);
+      const t = done[k], x = L.xs[k] - cam, r = rad(t), ty = y(t.fee);
       ctx.fillStyle = 'rgba(238,240,238,.34)'; ctx.fillRect(x - 0.5, p.t - 8, 1, H - p.t - p.b + 8);
       ctx.beginPath(); ctx.arc(x, ty, r + 5 + (still ? 0 : Math.sin(clock * 3) * 0.8), 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(243,240,232,.95)'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, py, 4, 0, 7); ctx.fillStyle = '#f3e2be'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#081723'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, mixed ? y(t.bps * 100) : py, 4, 0, 7); ctx.fillStyle = '#f3e2be'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#081723'; ctx.stroke();
     }
     if (playing && !still) { const x = head - cam; const g = ctx.createLinearGradient(x - 60, 0, x, 0); g.addColorStop(0, 'rgba(169,203,230,0)'); g.addColorStop(1, 'rgba(169,203,230,.1)'); ctx.fillStyle = g; ctx.fillRect(x - 60, 0, 60, H); }
     if (!compact) {
@@ -202,7 +219,7 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
       ticks(p);
     }
     // its name, on a plate of its own at the right edge, so no water runs through the words
-    const nm = `pumpswap ${feeText(pump)}`;
+    const nm = mixed ? `pumpswap ${mixed}` : `pumpswap ${feeText(pump)}`;
     ctx.font = `600 12px ${FONT}`;
     const nw = ctx.measureText(nm).width + 16;
     ctx.beginPath(); ctx.roundRect(W - nw - 6, py - 11, nw, 22, 7); ctx.fillStyle = '#122a3b'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(243,226,190,.55)'; ctx.stroke();
@@ -217,21 +234,21 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
       const gx = L.xs[s.trigger] - cam, gy = y(g.fee);
       ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx, (gy + ty) / 2, x, ty); ctx.setLineDash([3, 4]); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(243,240,232,.7)'; ctx.stroke(); ctx.setLineDash([]);
     }
-    label(compact ? `calm ${txt}` : g ? `${txt}, set off by a ${solText(g.sol)} ${g.sell ? 'sell' : 'buy'}` : `the peak: ${txt}`, lx, p.t - (compact ? 4 : 14), { align: 'center', size: compact ? 12 : 13, weight: 650, color: '#ffb3b5' });
+    label(compact ? `calm ${txt}` : g ? `${txt}, set off by ${aSol(g.sol)} ${g.sell ? 'sell' : 'buy'}` : `the peak: ${txt}`, lx, low ? Math.max(p.t - 14, ty - rad(t) - 16) : p.t - (compact ? 4 : 14), { align: 'center', size: compact ? 12 : 13, weight: 650, color: t.fee > pump ? '#ffb3b5' : '#d5e6f3' });
   }
   function ticks(p) {
     let edge = -1e9;
-    const every = 300;
+    const every = tick;
     for (let i = Math.max(1, lower(cam)); i < done.length && L.xs[i] < cam + W; i++) {
       const a = done[i - 1].t, b = done[i].t;
       if (Math.floor(a / every) === Math.floor(b / every)) continue;
-      const m = Math.floor(b / every) * every, gap = Math.min(1, (QUIET / Math.max(1, done[i].slot - done[i - 1].slot)));
+      const m = Math.floor(b / every) * every, gap = Math.min(1, (L.quiet / Math.max(1, done[i].slot - done[i - 1].slot)));
       if (gap < 1) continue; // inside a shortened quiet a clock tick would lie about its place
       const x = L.xs[i - 1] + ((L.xs[i] - L.xs[i - 1]) * (m - a)) / Math.max(1, b - a) - cam;
       if (x - edge < 74 || x < 30 || x > W - 34) continue;
       edge = x;
       ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x, H - p.b + 3, 1, 5);
-      label(new Date(m * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase(), x, H - 10, { align: 'center', color: 'rgba(232,236,238,.72)' });
+      label(new Date(m * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...(every < 60 ? { second: '2-digit' } : {}) }).toLowerCase(), x, H - 10, { align: 'center', color: 'rgba(232,236,238,.72)' });
     }
   }
   // the first trade at or past an x
@@ -239,7 +256,7 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
   const nearest = (x) => { const i = lower(x); return i <= 0 ? 0 : i >= L.xs.length ? L.xs.length - 1 : x - L.xs[i - 1] < L.xs[i] - x ? i - 1 : i; };
 
   function land(i) {
-    const t = done[i], r = radius(t.sol), sx = L.xs[i] - cam;
+    const t = done[i], r = rad(t), sx = L.xs[i] - cam;
     if (!reduced()) {
       wave.hit(sx, 60 + 34 * r, 3);
       ripples.push({ x: L.xs[i], y: y(t.fee), r, h: heat(t.fee), a: 0 });
@@ -275,7 +292,7 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
     let down = null, moved = false;
     const at = (e) => e.clientX - cv.getBoundingClientRect().left;
     // the drop under the pointer, else the nearest one along the river
-    const pick = (e) => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, yy = e.clientY - r.top; let best = -1, bd = 1e9; for (let i = Math.max(0, lower(px + cam - 40)); i < L.xs.length && L.xs[i] < px + cam + 40; i++) { const d = Math.hypot(L.xs[i] - cam - px, (y(done[i].fee) - yy) * 0.6) - radius(done[i].sol) * 0.5; if (d < bd) { bd = d; best = i; } } return best >= 0 ? best : nearest(px + cam); };
+    const pick = (e) => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, yy = e.clientY - r.top; let best = -1, bd = 1e9; for (let i = Math.max(0, lower(px + cam - 40)); i < L.xs.length && L.xs[i] < px + cam + 40; i++) { const d = Math.hypot(L.xs[i] - cam - px, (y(done[i].fee) - yy) * 0.6) - rad(done[i]) * 0.5; if (d < bd) { bd = d; best = i; } } return best >= 0 ? best : nearest(px + cam); };
     cv.addEventListener('pointerdown', (e) => { if (e.button) return; down = { x: at(e), cam }; moved = false; cv.setPointerCapture?.(e.pointerId); });
     cv.addEventListener('pointermove', (e) => {
       if (down) {
@@ -291,8 +308,19 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
   }
 
   const api = {
-    /** New trades or another rule. The view stays where it is; the caller says where to look next. */
-    set(d, rule, s, pumpPpm) { const was = L.width; done = d; L = layout(d, rule); sum = s; pump = pumpPpm; hover = -1; if (!playing) { head = L.width + 1e6; seen = L.xs.length - 1; } if (!was) cam = camTo = clampCam(L.width); else cam = camTo = clampCam(cam); if (!W) size(); draw(0); wake(); },
+    /** New trades or another rule. The view stays where it is; the caller says where to look next. scale: pace()'s, for
+     *  a tape of any pace. rates: PumpSwap's, in words, when it charged more than one. calm: no peak worth a label.
+     *  below: the fee stayed under PumpSwap's all along: short falls, and the peak named where it is. */
+    set(d, rule, s, pumpPpm, { scale = null, rates = false, calm = false, below = false } = {}) {
+      const was = L.width; done = d; L = layout(d, rule, scale || {}); sum = s; pump = pumpPpm; thin = scale?.px ? 0.62 : 1; mixed = rates; peak = !calm; low = below;
+      // a clock label about every 120 px once the scale is not the usual one
+      const dt = d.length > 1 ? d.at(-1).t - d[0].t : 0; tick = scale?.px ? [10, 15, 30, 60, 120].find((v) => (v * L.width) / Math.max(1, dt) >= 120) || 300 : 300;
+      hover = -1;
+      if (!playing) { head = L.width + 1e6; seen = L.xs.length - 1; }
+      cam = camTo = clampCam(was ? cam : L.width);
+      if (!W) size();
+      draw(0); wake();
+    },
     get playing() { return playing; },
     get width() { return L.width; },
     get layout() { return L; },
@@ -322,6 +350,8 @@ export function river(cv, { compact = false, onHead = null, onState = null, onPi
   return api;
 }
 export const solText = (lamports) => { const v = lamports / 1e9; return `${(v >= 1 ? Number(v.toFixed(2)) : Number(v.toPrecision(3))).toLocaleString('en-US', { maximumFractionDigits: 9 })} sol`; };
+/** With its article: "a 2 sol", "an 8.24 sol". */
+export const aSol = (lamports) => { const s = solText(lamports); return `${/^(8|1[18](\D|$))/.test(s) ? 'an' : 'a'} ${s}`; };
 
 /** The whole river in one strip: the fee as a small area, for the scrubber. */
 export function strip(cv, L, pump) {
@@ -336,5 +366,5 @@ export function strip(cv, L, pump) {
   ctx.beginPath(); ctx.moveTo(0, H);
   for (let x = 0; x <= W; x++) { const a = Math.floor((x / W) * L.width), b = Math.min(L.col.length - 1, Math.floor(((x + 1) / W) * L.width)); let m = 0; for (let k = a; k <= b; k++) if (L.col[k] > m) m = L.col[k]; ctx.lineTo(x, y(m || L.col[Math.min(a, L.col.length - 1)])); }
   ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-  ctx.fillStyle = 'rgba(243,226,190,.7)'; ctx.fillRect(0, y(pump), W, 1);
+  if (pump) { ctx.fillStyle = 'rgba(243,226,190,.7)'; ctx.fillRect(0, y(pump), W, 1); }
 }

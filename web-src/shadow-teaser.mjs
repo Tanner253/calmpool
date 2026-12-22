@@ -2,7 +2,7 @@
 // line of numbers, and the way to the full replay on /trade#shadow.
 import { $ } from './ui.mjs';
 import { readTape, rulesOf, replay, summarize, warmupSlots, oldTape, spanText } from './shadow.mjs';
-import { river, feeText, solText } from './shadow-river.mjs';
+import { river, feeText, aSol } from './shadow-river.mjs';
 
 export async function shadowTeaser({ live } = {}) {
   const state = $('st-state');
@@ -24,7 +24,7 @@ export async function shadowTeaser({ live } = {}) {
   if (!sum.enough) { $('st-say').textContent = `only ${sum.n} trades to count so far, too few to sum up. the replay shows each one.`; return; }
   const by = done[sum.trigger], top = done[sum.top];
   // the tape is read once: how old it is, and its last trade, are said and kept true while the page stays open
-  const say = () => { $('st-say').textContent = `${oldTape(body, (Date.now() - readAt) / 1000)}of the last ${sum.n} $calm trades on pumpswap, ${sum.lower} would have paid a lower fee under calm's rule. the highest it reached was ${feeText(top.fee)}${by ? `, set off by a ${solText(by.sol)} ${by.sell ? 'sell' : 'buy'}` : ''}. pumpswap charged ${feeText(pump)}. the latest trade here was ${spanText(Date.now() / 1000 - done.at(-1).t)} ago.`; };
+  const say = () => { $('st-say').textContent = `${oldTape(body, (Date.now() - readAt) / 1000)}of the last ${sum.n} $calm trades on pumpswap, ${sum.lower} would have paid a lower fee under calm's rule. the highest it reached was ${feeText(top.fee)}${by ? `, set off by ${aSol(by.sol)} ${by.sell ? 'sell' : 'buy'}` : ''}. pumpswap charged ${feeText(pump)}. the latest trade here was ${spanText(Date.now() / 1000 - done.at(-1).t)} ago.`; };
   say(); setInterval(() => { if (!document.hidden) say(); }, 30_000);
   if (top.fee <= pump || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // the storm goes by once each time the card comes into view

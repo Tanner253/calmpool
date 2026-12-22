@@ -123,7 +123,7 @@ ok(sayReplay({ sum: { enough: false, n: 3 }, done: [], clock: {} }, {}) === null
 
 // ---- the page
 {
-  const h = read('web/replay.html'), main = h.slice(h.indexOf('<main'), h.indexOf('</main>')), src = read('web-src/coin-page.mjs'), pl = read('web-src/shadow-player.mjs');
+  const h = read('web/replay.html'), main = h.slice(h.indexOf('<main'), h.indexOf('</main>')), src = read('web-src/coin-page.mjs') + read('web-src/coin-box.mjs'), pl = read('web-src/shadow-player.mjs');
   const ids = new Set([...h.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
   ok([...h.matchAll(/\sid="([^"]+)"/g)].length === ids.size, 'every id on the page is there once');
   const used = [...src.matchAll(/\bq\('([\w-]+)'\)|\bput\('([\w-]+)'/g)].map((x) => `rp-${x[1] || x[2]}`).concat([...(src + pl).matchAll(/\$\('([\w-]+)'\)/g)].map((x) => x[1]));

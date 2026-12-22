@@ -2885,6 +2885,8 @@ html:is([data-feed="late"], [data-feed="off"]) .nf-side { --nf: 150, 165, 178; b
 .slip button { position: relative; }
 .slip button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 44px; transform: translate(-50%, -50%); }
 @media (max-width: 620px) { dialog#swap[open] { display: flex; flex-direction: column; } #swap > .buy-sheet { order: 9; margin-top: 1rem; } }
+/* three columns of names need this much room: under it they run on, with a real gap between them */
+@media (max-width: 460px) { .mn-all > ul { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 1.2rem; } .mn-all .mn-g { flex-basis: 100%; } }
 @media (max-width: 380px) { .mn-g > ul { gap: 0 .8rem; } .mn-all a, .mn-g > ul a { font-size: .88rem; } }
 @media (min-width: 561px) and (max-width: 860px) { .lb-view { display: none; } }
 body:has(.dl-b[aria-expanded="true"]) .dock { opacity: 0; pointer-events: none; }

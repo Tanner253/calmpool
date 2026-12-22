@@ -63,7 +63,9 @@ export async function readPaste(input) {
 }
 /** A coin's own address on the site: what is shared, and whose preview is that coin's card. '' as origin: the path. */
 export const shareUrl = (origin, mint) => `${origin}/replay/${mint}`;
-/** The coin named by an address: /replay/<coin>, or /replay?coin=<coin> as links were at first. null: none. */
+/** The same coin on the sandwich check (/sandwich). */
+export const sandwichUrl = (origin, mint) => `${origin}/sandwich?coin=${mint}`;
+/** The coin named by an address: /replay/<coin>, or ?coin=<coin> (the sandwich check's links, and the replay's at first). null: none. */
 export const coinIn = ({ pathname, search }) => /^\/replay\/([^/]+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('coin');
 
 /* ── the result ── */

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-mood="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>sandwich check · calm</title>
+<meta name="description" content="paste any pump.fun coin and see the most a sandwich bot could take from a buy on pumpswap right now, the slippage limit that leaves it nothing, and the same buy under calm's fee rule. no wallet.">
+<meta property="og:title" content="sandwich check · calm">
+<meta property="og:description" content="paste any pump.fun coin and see the most a sandwich bot could take from a buy on pumpswap right now, the slippage limit that leaves it nothing, and the same buy under calm's fee rule. no wallet.">
+<meta name="twitter:description" content="paste any pump.fun coin and see the most a sandwich bot could take from a buy on pumpswap right now, the slippage limit that leaves it nothing, and the same buy under calm's fee rule. no wallet.">
+<meta property="og:image" content="https://calmpool.fun/assets/sandwich-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="a buy between a bot's buy and its sale, drawn as a sandwich with a bite taken out">
+<meta property="og:url" content="https://calmpool.fun/sandwich">
+<meta name="twitter:title" content="sandwich check · calm">
+<meta name="twitter:image" content="https://calmpool.fun/assets/sandwich-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050d14">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/shadow.css">
+<link rel="stylesheet" href="/assets/replay.css">
+<link rel="stylesheet" href="/assets/sandwich.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade#swap">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-stake" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-stake" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><span class="nav-g" data-nav-group><a href="/replay" aria-current="location">tools</a><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub-tools" aria-label="more tools pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub-tools" hidden><a href="/replay"><b>fee replay</b><span>any pump.fun coin, on calm’s fee</span></a><a href="/sandwich" aria-current="page"><b>sandwich check</b><span>what a bot could take from a buy</span></a><a href="/quantum"><b>quantum check</b><span>any swap, with ml-dsa-44</span></a></span></span><a href="/proof">proof</a></nav><!-- /nav -->
+    <div class="top-r">
+      <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
+      <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
+      <a class="btn sm primary" href="/trade#swap">buy $calm</a>
+      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog" aria-label="menu"><i aria-hidden="true"></i>menu</button>
+    </div>
+  </div>
+</header>
+<!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
+  <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><button type="button" class="x" id="menu-x" aria-label="close the menu">×</button></div>
+  <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/replay">fee replay</a></li><li><a href="/sandwich" aria-current="page">sandwich check</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+</div></dialog><!-- /menu -->
+
+<main id="main" class="wrap page rp sw">
+  <section id="sandwich-check" aria-labelledby="rp-title">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>sandwich check</p>
+    <h1 id="rp-title">how big a <em>bite</em> could a bot take?</h1>
+    <p class="lead">a sandwich bot buys just before you and sells just after. see the most it could take.</p>
+
+    <form id="rp-form" class="glass rp-ask" autocomplete="off" novalidate>
+      <canvas id="rp-water" class="rp-water" aria-hidden="true"></canvas>
+      <label for="rp-input">coin address or pump.fun link</label>
+      <div class="rp-field">
+        <input id="rp-input" type="text" inputmode="text" placeholder="paste it here" aria-describedby="rp-msg" maxlength="600" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="go">
+        <button class="btn primary" id="rp-go" type="submit">check</button>
+      </div>
+      <div class="rp-under">
+        <p class="rp-msg" id="rp-msg" role="status" data-kind="tip"><span>it starts by itself. no wallet, read only.</span></p>
+        <div class="rp-try" id="rp-try" role="group" aria-label="coins to try"><span>or try</span></div>
+      </div>
+    </form>
+
+    <article class="glass shadow rp-res sw-res wait" id="rp-res" aria-labelledby="sw-coin" aria-busy="true" data-kind="none">
+      <header class="sw-top">
+        <div class="rp-id"><h2 id="sw-coin" dir="auto">$calm</h2><p><bdi id="sw-name">calm pool</bdi></p></div>
+        <button type="button" class="btn glass sm" id="sw-link" disabled>copy link</button>
+      </header>
+
+      <div class="sw-main" id="sw-main">
+        <div class="sw-head" id="sw-head" tabindex="-1">
+          <p class="sw-big" id="sw-big">&nbsp;</p>
+          <p class="sw-verdict" id="sw-verdict">reading the pool…</p>
+        </div>
+        <p class="sw-less" id="sw-less">&nbsp;</p>
+        <figure class="sw-fig" id="sw-fig">
+          <canvas id="sw-stack" role="img" aria-label="reading the pool"></canvas>
+          <ol class="sw-steps" id="sw-steps" aria-hidden="true"><li><i>1</i><b></b><span></span><em></em></li><li><i>2</i><b></b><span></span><em></em></li><li><i>3</i><b></b><span></span><em></em></li></ol>
+          <figcaption id="sw-cap">&nbsp;</figcaption>
+        </figure>
+        <form class="sw-ask" id="sw-form" autocomplete="off" novalidate>
+          <div class="sw-f">
+            <label for="sw-buy">you buy with</label>
+            <div class="sw-in"><input id="sw-buy" type="text" inputmode="decimal" value="1" maxlength="24" aria-describedby="sw-say" enterkeyhint="done"><span aria-hidden="true">sol</span></div>
+            <div class="sw-chips" id="sw-sizes" role="group" aria-label="buy sizes, in sol"></div>
+          </div>
+          <div class="sw-f">
+            <label for="sw-limit">slippage limit</label>
+            <div class="sw-in"><input id="sw-limit" type="text" inputmode="decimal" value="10" maxlength="12" aria-describedby="sw-say" enterkeyhint="done"><span aria-hidden="true">%</span></div>
+            <div class="sw-chips" id="sw-limits" role="group" aria-label="slippage limits"></div>
+          </div>
+          <div class="sw-slide"><p class="sw-now" aria-hidden="true"><span>slippage limit</span><b id="sw-now">10%</b></p><input type="range" id="sw-range" min="0" max="150" step="1" value="70" aria-label="slippage limit"><div class="sw-ticks" id="sw-ticks" aria-hidden="true"></div></div>
+          <p class="sw-say" id="sw-say" role="status">the limit is how far the price may move against you before your buy is called off.</p>
+        </form>
+        <div class="sw-note"><p class="sw-why" id="sw-why">&nbsp;</p><p class="sw-why" id="sw-other">&nbsp;</p></div>
+      </div>
+
+      <ul class="rp-meta" aria-label="what this stands on"><li id="sw-size">reading…</li><li id="sw-fee">pumpswap's fee</li><li id="sw-read">its latest trades</li><li><b>the most a bot could take, not a forecast</b></li><li><a id="sw-ex" href="https://explorer.solana.com/address/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">5jC1…pump ↗<span class="rp-sr"> on the solana explorer</span></a></li><li><a id="sw-replay" href="/replay">its fee replay →</a></li><li class="old" id="sw-old" hidden>an older copy: the chain is slow just now</li></ul>
+
+      <div class="sw-two" id="sw-two">
+        <section class="sw-card sw-safe" aria-labelledby="sw-safe-h">
+          <h3 id="sw-safe-h">a limit that is not worth attacking</h3>
+          <p class="sw-num" id="sw-safe-n">·</p>
+          <p id="sw-safe-t">&nbsp;</p>
+          <button type="button" class="btn primary" id="sw-safe-b" hidden>set it</button>
+          <p class="sw-care" id="sw-safe-f"></p>
+          <div class="sw-odds" id="sw-odds" aria-hidden="true">
+            <p><span>a bot could take</span><b id="sw-odds-t">·</b></p><div class="sw-plot t"><svg id="sw-odds-ts" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div>
+            <div id="sw-odds-r"><p><span>your buy would have failed</span><b id="sw-odds-f">·</b></p><div class="sw-plot"><svg id="sw-odds-fs" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div></div>
+            <div class="sw-ticks" id="sw-odds-k"></div><p class="sw-axis">slippage limit</p>
+          </div>
+          <div class="sw-free"><p id="sw-free-t">&nbsp;</p><button type="button" class="btn glass sm" id="sw-free-b" hidden>try it</button></div>
+        </section>
+        <section class="sw-card sw-calm" aria-labelledby="sw-calm-h">
+          <h3 id="sw-calm-h">the same buy under calm's live rule</h3>
+          <p class="sw-fine">calm only takes buys that spend a set amount of sol, so both sides here are that kind.</p>
+          <div class="sw-pair">
+            <figure><canvas id="sw-mini-p" aria-hidden="true"></canvas><figcaption><span>pumpswap</span><b id="sw-take-p">·</b></figcaption></figure>
+            <figure><canvas id="sw-mini-c" aria-hidden="true"></canvas><figcaption><span>calm's rule</span><b id="sw-take-c">·</b></figcaption></figure>
+          </div>
+          <p class="sw-says" id="sw-calm-t">&nbsp;</p>
+          <p id="sw-calm-w">&nbsp;</p>
+          <div class="sw-facts"><div class="sw-tw"><table><caption class="rp-sr">the bot's best attack, trade by trade</caption><thead><tr><td></td><th scope="col">pumpswap</th><th scope="col">calm's rule</th></tr></thead><tbody id="sw-rows"><tr><th scope="row">fee on the bot's buy</th><td>·</td><td>·</td></tr><tr><th scope="row">fee on your buy</th><td>·</td><td>·</td></tr><tr><th scope="row">fee on the bot's sale</th><td>·</td><td>·</td></tr><tr><th scope="row">the bot buys with</th><td>·</td><td>·</td></tr><tr><th scope="row">the bot keeps</th><td>·</td><td>·</td></tr><tr><th scope="row">you get, no bot</th><td>·</td><td>·</td></tr><tr><th scope="row">you get, after that attack</th><td>·</td><td>·</td></tr><tr><th scope="row">not worth attacking up to</th><td>·</td><td>·</td></tr></tbody></table></div>
+          <p class="sw-fine">calm's side is a pool of the same depth, quiet until this block. after recent trades its fees start higher. pumpswap's depth can include a virtual reserve, and then the same real sol in calm would make a smaller pool.</p>
+          <p class="sw-fine">in a big pool a bot could split its trades into pieces too small for calm's rule to notice, and take more than this.</p></div>
+        </section>
+      </div>
+
+      <section class="sw-scan" aria-labelledby="sw-scan-h">
+        <h3 id="sw-scan-h">reading its latest trades…</h3>
+        <p id="sw-scan-t">&nbsp;</p>
+        <ul id="sw-scan"></ul>
+        <p class="sw-fine">what counts: a buy, another buy after it, then a sale of the same coins (to 0.01%) at a gain, all in one block and in separate transactions. the trades carry no wallet names, so it is only "looks like". a bot that splits its trades or waits a block is not found.</p>
+      </section>
+
+      <details class="sh-more" id="sw-how"><summary>how each number is worked out</summary><div>
+        <p><b>the pool.</b> the reserves pumpswap sets its price by, as the latest trade left them, read from its own trade events. that is the sol the pool holds plus any virtual reserve pumpswap adds, and the trades give only the two together, so the sol really in there can be lower. calm adds none, so the same real sol there can make a smaller pool, with other numbers than these. the fee is the one its newest trades really paid. steps inside a longer route pay less and are left out. nothing newer is known, and a buy before yours changes the answer.</p>
+        <p><b>two kinds of buy.</b> one spends a set amount of sol, and slippage means fewer coins. the other fixes the coins, and slippage means paying more sol, up to the limit. pumpswap takes both, and its real trades show both. the big number is for whichever pays a bot more, and a limit or a size is only called not worth attacking when that is true of both.</p>
+        <p><b>the attack.</b> the bot buys, you buy, the bot sells all it bought, with nothing in between. every size the bot could pick is searched for the one that earns it most while your buy still passes its limit. the page uses whole lamports and coin units, by the same steps as the programs. a bot that splits its trades is not tried. on pumpswap splitting gains it next to nothing. under calm's rule it can, because a trade under 1/20,000 of the pool leaves no mark.</p>
+        <p><b>pumpswap's fee</b> is charged in sol on both sides, <span id="sw-lp">and only a small part of it stays in the pool</span>. it goes by the coin's size and is held still for the three trades.</p>
+        <p><b>calm's fee</b> is charged on what goes in, and all of it stays in the pool. each trade adds its share of the pool to the rule's memory, and trades in one block meet it before any of it fades. so a bot's own buy raises your fee and its own on the way out. that is why bigger is not always better for the bot, and why your own buy pays more when it is attacked.</p>
+        <p><b>after the attack</b> means after the one that pays the bot most. under calm's rule a bigger attack can cost you more and still leave the bot something.</p>
+        <p><b>the failed tries.</b> after each trade on the tape, a buy of this size is priced again with the trades of the next 5 seconds ahead of it. it fails when it would bring fewer coins than its quote less the limit.</p>
+        <p><b>"not worth attacking"</b> means a take of 0.001 sol or less. that is our allowance for the bot's costs: its two transactions pay the network at least 0.00001 sol, plus whatever it takes to land in the right order. a bot with lower costs could still bother.</p>
+        <p><b>the bot's take</b> is before those costs. it is not the same as what you lose: part of that goes to fees and part stays in the pool.</p>
+      </div></details>
+      <p class="rp-sr" id="sw-live" role="status"></p>
+    </article>
+
+    <div class="rp-end">
+      <div><h2>calm's rule runs one pool today: $calm.</h2><p>trades that pile into one block pay more there. that is the whole idea.</p></div>
+      <p class="rp-ways"><a class="btn primary" href="/how">how calm works →</a><a class="btn glass" id="sw-back" href="/replay">fee replay</a></p>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/replay">fee replay</a><a href="/sandwich" aria-current="page">sandwich check</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
+    <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
+    <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
+    <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<script type="module" src="/assets/page.js"></script>
+</body>
+</html>

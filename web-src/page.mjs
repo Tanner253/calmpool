@@ -12,6 +12,7 @@ if (document.getElementById('holder-desk')) import('./holders.mjs');
 if (document.getElementById('unlock-tracker')) import('./unlocks.mjs');
 if (document.getElementById('quantum-check')) import('./quantum.mjs');
 if (document.getElementById('fee-replay')) import('./coin-page.mjs');
+if (document.getElementById('sandwich-check')) import('./sandwich-page.mjs');
 
 const { demo } = await config();
 demoLabel(demo, 'demo data: the home page replays real trades from another solana memecoin through calm\u2019s fee rule. it is not calm\u2019s own market, and nothing there is live.');

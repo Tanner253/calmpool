@@ -155,8 +155,8 @@ env();
   ok(rw?.destination === '/api/gt/replay-page?mint=:mint' && v.headers.some((x) => x.source === '/(.*)' && x.headers.some((k) => k.key === 'Content-Security-Policy' && /default-src 'self'/.test(k.value))), 'vercel.json sends /replay/<coin> to it, under the site\u2019s own content policy');
   const at = (u) => coinIn(new URL(u, 'https://x'));
   ok(shareUrl('https://calmpool.fun', CALM) === `https://calmpool.fun/replay/${CALM}` && at(shareUrl('', CALM)) === CALM && at(`/replay/${CALM}/`) === CALM && at(`/replay?coin=${CALM}`) === CALM && at(`/replay/${CALM}?coin=x`) === CALM && at('/replay') === null && at('/replay/') === null && at('/replay?coin=') === '', 'the page finds its coin in the new address and in the old one');
-  const src = read('web-src/coin-page.mjs');
-  ok(!/\?coin=/.test(src) && /coinIn\(location\)/.test(src) && /pushState\(null, '', shareUrl\('', mint\)\)/.test(src), 'copy link and the address bar use the new one');
+  const src = read('web-src/coin-page.mjs'), box = read('web-src/coin-box.mjs'); // the box is shared with /sandwich, the address is not
+  ok(!/\?coin=/.test(src + box) && /link: \(mint\) => shareUrl\('', mint\)/.test(src) && /coinIn\(location\)/.test(box) && /pushState\(null, '', link\(mint\)\)/.test(box), 'copy link and the address bar use the new one');
   ok(![...HTML.matchAll(/\s(?:href|src)="([^"]*)"/g)].some((m) => !/^(\/|#|https:\/\/)/.test(m[1])) && !/url\((?!["']?(\/|data:|#|%23))/.test(read('web/assets/replay.css') + read('web/assets/calm.css') + read('web/assets/shadow.css')), 'nothing on the page is linked relative to its address, so the deeper path changes nothing');
 }
 

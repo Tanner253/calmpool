@@ -15,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 4300 + Math.floor(Math.random() * 400);
 const BASE = `http://127.0.0.1:${PORT}`;
 // /arena?mock: the bounty panel, the board and a result filled in, so their layout is measured too
-const PAGES = ['/', '/how', '/arena', '/arena?mock', '/lock-calculator', '/stake?mock', '/trade', '/replay', '/quantum', '/proof', '/404.html'];
+const PAGES = ['/', '/how', '/arena', '/arena?mock', '/lock-calculator', '/stake?mock', '/trade', '/replay', '/sandwich', '/quantum', '/proof', '/404.html'];
 // width in css px, the device pixel ratio (zoom), a phone or not
 const SIZES = [
   { w: 1440 }, { w: 1400 }, { w: 1280 }, { w: 1024 },
@@ -128,6 +128,25 @@ function audit() {
   if (sw > innerWidth + 1) out.push(`the page is ${sw - innerWidth}px wider than the window`);
   return { out, n };
 }
+// /sandwich: its headline is one long line sized to its column, so it is tried with the longest it can say; and the phone
+// menu's list of pages, on the page whose own link is the longest. Short lines of what does not fit
+function fits() {
+  const out = [], big = document.getElementById('sw-big'), box = document.getElementById('rp-res');
+  box.classList.remove('sw-down'); // no trades here: the headline is hidden with that
+  for (const text of ['0.0397 sol', '0.00404 sol', 'under 0.001 sol', '19,461.78 sol', '975,455.18 sol']) {
+    big.textContent = text; big.style.setProperty('--n', String(text.length)); // as sandwich-page.mjs sets it
+    const r = document.createRange(); r.selectNodeContents(big);
+    const over = r.getBoundingClientRect().right - big.parentElement.getBoundingClientRect().right;
+    if (!r.getBoundingClientRect().width || over > 0.5) out.push(`the headline "${text}" is ${Math.round(over)}px past its column`);
+  }
+  if (innerWidth < 500) {
+    document.getElementById('menu').showModal();
+    const at = [...document.querySelectorAll('.mn-all a')].map((a) => a.getBoundingClientRect());
+    at.forEach((a, i) => { const b = at[i + 1]; if (b && Math.abs(a.top - b.top) < 5 && b.left - a.right < 10) out.push(`two names in the menu are ${(b.left - a.right).toFixed(1)}px apart`); });
+    document.getElementById('menu').close();
+  }
+  return out;
+}
 // the detector itself: the kind of bug that shipped (a nowrap heading grown past its card) and a line too
 // long for its card, planted in #liquidity
 const PLANT = `(() => {
@@ -176,6 +195,7 @@ async function main() {
       const r = await ev(`(${audit})()`);
       const v = r.result.value || { out: [`could not audit: ${JSON.stringify(r.exceptionDetails?.text || r.result)}`], n: 0 };
       if (!v.n && !v.out.length) v.out.push('no text was measured');
+      if (path === '/sandwich') { const f = await ev(`(${fits})()`); v.out.push(...(f.result.value || [`could not measure the headline: ${JSON.stringify(f.exceptionDetails?.exception?.description || f.result)}`])); }
       if (plant) { await ev(PLANT); const p = (await ev(`(${audit})()`)).result.value?.out || []; v.planted = [p.some((l) => /li\.glass \| b "get \$calm"/.test(l)), p.some((l) => /#lp-calc/.test(l) && /planted/.test(l))]; v.plantOut = p; }
       return v;
     };

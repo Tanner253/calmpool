@@ -31,7 +31,7 @@ export const CHOICES = [
   { href: '/arena', t: 'beat the ai', d: 'draw a fee curve and get a score. no wallet needed.', free: true, ic: 'M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5' },
 ];
 // the home page's own sections, in its menu only
-const HOME = [['#try', 'try to panic'], ['#why', 'why'], ['#market', 'chart'], ['#versions', 'versions']];
+const HOME = [['#try', 'try to panic'], ['#why', 'why'], ['#market', 'chart'], ['#check', 'check any coin'], ['#versions', 'versions']];
 
 export const testNet = (stakeRecord) => (stakeRecord?.mainnet ? '' : 'devnet');
 const listed = LINKS.flatMap((l) => (l.flat ? l.sub : [l]));

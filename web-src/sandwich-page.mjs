@@ -6,10 +6,10 @@
 import { $, el, svgEl, reduced, exUrl } from './ui.mjs';
 import { CA } from './launch.mjs';
 import { coinName, sandwichUrl, shareUrl } from './coin-words.mjs';
-import { coinBox, DOWN, say, explorer } from './coin-box.mjs';
+import { coinBox, DOWN, say, explorer, warmCard } from './coin-box.mjs';
 import { clockText } from './shadow-player.mjs';
 import { readPool, pumpVenue, calmVenue, freeSize, drifts, looksLike } from './sandwich.mjs';
-import { sayCheck, sayPool, sayScan, checkBuy, adviceFor, curveFor, kindOf, readBuy, readLimit, unfinished, typed, limitText, SIZES, LIMITS, STOPS, TICKS, stopOf } from './sandwich-words.mjs';
+import { sayCheck, sayPool, sayScan, checkBuy, adviceFor, curveFor, layersOf, ASK, readBuy, readLimit, unfinished, typed, limitText, SIZES, LIMITS, STOPS, TICKS, stopOf } from './sandwich-words.mjs';
 import { sandwichArt, heightOf } from './sandwich-art.mjs';
 
 const q = (id) => $(`sw-${id}`);
@@ -37,13 +37,11 @@ const stack = sandwichArt(q('stack'), {
   },
 });
 const minis = [sandwichArt(q('mini-p'), { mini: true }), sandwichArt(q('mini-c'), { mini: true })];
-// an attack a bot would not get up for is drawn as none
-const layers = (r, paid = buy, lost = r.lost) => ({ front: Number(r.front) / 1e9, buy: Number(paid) / 1e9, out: Number(r.out) / 1e9, lost, none: kindOf(r) !== 'hit' });
 
 /* ── one coin ── */
 const shares = (on) => { q('link').disabled = on || !cur; };
 const paste = coinBox({
-  base: '/sandwich', link: (mint) => sandwichUrl('', mint), go: 'check', busy: shares, show,
+  base: '/sandwich', link: (mint) => sandwichUrl('', mint), keep: ['buy', 'limit'], go: 'check', busy: shares, show,
   read(body, mint) { const view = readPool(body); return view && { mint, body, view, label: coinName({ ...body, mint }).label }; },
   pending(mint) { name({ mint, ...(mint === CA ? { symbol: 'calm', name: 'calm pool' } : {}) }); },
   words: {
@@ -69,6 +67,7 @@ function show(next, how) {
   name({ ...body, mint }); shares(false);
   meta(); scan(); check();
   box.classList.remove('wait', 'sw-down'); box.setAttribute('aria-busy', 'false');
+  if (location.hash === '#sw-how' && how === 'link') { q('how').open = true; q('how').scrollIntoView({ block: 'start' }); } // the home page's "how the split is read"
   document.title = how === 'start' ? TITLE : `${next.label} \u00b7 sandwich check \u00b7 calm`;
 }
 function meta() {
@@ -95,8 +94,8 @@ function check() {
   s.three.forEach((t, i) => { for (let k = 0; k < 3; k++) steps[i].children[k + 1].textContent = t[k] || ''; });
   q('fig').dataset.kind = s.kind;
   q('stack').setAttribute('aria-label', s.picture);
-  const p = layers(r.p), c = layers(r.c), all = Math.max(heightOf(p), heightOf(c));
-  stack.set(layers(r.m, r.m.buy, r.m.bite)); minis[0].set({ ...p, all }); minis[1].set({ ...c, all });
+  const p = layersOf(r.p, buy), c = layersOf(r.c, buy), all = Math.max(heightOf(p), heightOf(c));
+  stack.set(layersOf(r.m, r.m.buy, r.m.bite)); minis[0].set({ ...p, all }); minis[1].set({ ...c, all });
   // the setting
   q('two').toggleAttribute('data-all', s.safe.all); // nothing to weigh up: no chart, and the two cards one above the other
   put('safe-n', s.safe.big); put('safe-t', s.safe.text); put('safe-f', s.safe.fails);
@@ -183,7 +182,10 @@ function scan() {
 q('link').onclick = async (e) => {
   const b = e.currentTarget;
   if (!cur) return;
-  try { await navigator.clipboard.writeText(`${sandwichUrl(location.origin, cur.mint)}&buy=${typed(buy)}&limit=${limit / 100}`); say(b, 'copied \u2713'); } catch { say(b, 'copy blocked'); }
+  warmCard(cur.mint, 'sandwich');
+  // the page opens on ASK's buy and limit: a link to those is the coin's alone
+  const what = buy === ASK.buy && limit === ASK.limit ? {} : { buy: typed(buy), limit: String(limit / 100) };
+  try { await navigator.clipboard.writeText(sandwichUrl(location.origin, cur.mint, what)); say(b, 'copied \u2713'); } catch { say(b, 'copy blocked'); }
 };
 // a shared link can carry the buy as well as the coin. When it does, it goes on saying what is on screen
 function linked() {

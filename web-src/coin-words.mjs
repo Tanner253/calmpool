@@ -63,10 +63,10 @@ export async function readPaste(input) {
 }
 /** A coin's own address on the site: what is shared, and whose preview is that coin's card. '' as origin: the path. */
 export const shareUrl = (origin, mint) => `${origin}/replay/${mint}`;
-/** The same coin on the sandwich check (/sandwich). */
-export const sandwichUrl = (origin, mint) => `${origin}/sandwich?coin=${mint}`;
-/** The coin named by an address: /replay/<coin>, or ?coin=<coin> (the sandwich check's links, and the replay's at first). null: none. */
-export const coinIn = ({ pathname, search }) => /^\/replay\/([^/]+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('coin');
+/** The same coin on the sandwich check, the same way. what: the buy and the limit as typed, for the ones that are not the page's own. */
+export const sandwichUrl = (origin, mint, what = {}) => { const q = String(new URLSearchParams(what)); return `${origin}/sandwich/${mint}${q && `?${q}`}`; };
+/** The coin named by an address: /replay/<coin> or /sandwich/<coin>, or ?coin=<coin> (the links of both at first). null: none. */
+export const coinIn = ({ pathname, search }) => /^\/(?:replay|sandwich)\/([^/]+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('coin');
 
 /* ── the result ── */
 export const num = (n) => n.toLocaleString('en-US');
@@ -91,6 +91,8 @@ export function coinName({ symbol, name, mint }) {
  *   split     shares of the bar, 0 to 1: a lower fee, one that moves with the clock, the rest
  *   calm, pump   the medians in words; calmPpm, pumpPpm for the bars (calmLow: where calm's range starts); gap: how they compare
  *   top, why, go   the highest fee, what set it off, and the trade to show for it (-1: none)
+ *   steps     the counted trades that paid less than the coin's rate, or nothing, and why, else ''
+ *   swings    calm is a range: the median moves with the clock
  *   rates     PumpSwap's fee in words when it charged more than one rate, else ''
  *   still     the rule never left its quiet fee
  */
@@ -125,7 +127,7 @@ export function sayReplay(r, body) {
     : a > 1 / 1.1 && b < 1.1 ? 'about the same.' : a > 1 / 1.1 ? `calm\u2019s was up to ${times(b)} pumpswap\u2019s.` : b < 1.1 ? `pumpswap\u2019s was up to ${times(1 / a)} calm\u2019s.` : 'below or above pumpswap\u2019s, by the clock.';
   const legs = [r.legs ? `${num(r.legs)} route ${r.legs === 1 ? 'step' : 'steps'} paid 0.05%.` : '', r.free ? `${num(r.free)} paid pumpswap nothing.` : ''].filter(Boolean).join(' ');
   out.gap = [swings && !ranged && / to |up to/.test(gap) ? gap.replace(/\.$/, ', by the clock.') : gap, legs].filter(Boolean).join(' ');
-  out.legs = r.legs;
+  out.legs = r.legs; out.steps = legs; out.swings = swings;
   // the top
   const top = done[sum.top], by = done[sum.trigger];
   out.top = feeText(top.fee); out.topPpm = top.fee;

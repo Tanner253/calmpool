@@ -3,11 +3,11 @@
 import { reduced } from './ui.mjs';
 import { waveLine } from './line.mjs';
 
-/** shore: the element whose top the still water reaches. */
-export function tide(cv, shore) {
+/** shore: the element whose top the still water reaches. most: how much of the strip it may fill at rest. */
+export function tide(cv, shore, most = 0.6) {
   const ctx = cv.getContext('2d'), wave = waveLine();
   let W = 0, H = 0, dpr = 1, rest = 0.3, level = 0.3, want = 0.3, rain = false, red = 0, drops = [], next = 0, clock = 0, last = 0, raf = 0, on = false;
-  const top = () => H * (1 - level);
+  const top = () => H * (1 - level), high = () => rest + Math.min(0.16, 34 / (H || 1)); // while it reads the water comes up a little, however tall the strip
   function size() {
     const r = cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
@@ -15,8 +15,8 @@ export function tide(cv, shore) {
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     wave.resize(W);
     const was = rest;
-    rest = Math.max(0.12, Math.min(0.6, (r.bottom - shore.getBoundingClientRect().top + 5) / H));
-    level += rest - was; want += rest - was;
+    rest = Math.max(0.12, Math.min(most, (r.bottom - shore.getBoundingClientRect().top + 5) / H));
+    level += rest - was; want = rain ? high() : rest;
     draw();
   }
   function draw() {
@@ -39,7 +39,7 @@ export function tide(cv, shore) {
     level += (want - level) * (1 - Math.exp(-dt * 1.6)); red *= Math.exp(-dt * 0.9);
     if (rain) { next -= dt; if (next <= 0) { next = 0.02 + Math.random() * 0.07; drops.push({ x: 10 + Math.random() * (W - 20), y: -8, v: 220, r: 1.8 + Math.random() * 3.4 }); } }
     drops = drops.filter((d) => { d.v += 900 * dt; d.y += d.v * dt; if (d.y < top()) return true; wave.hit(d.x, 40 + d.r * 26, 2); return false; });
-    wave.step(dt, 2.2, H * 0.2);
+    wave.step(dt, 2.2, Math.min(42, H * 0.2));
     draw();
     if (!reduced()) raf = requestAnimationFrame(frame);
   }
@@ -49,7 +49,7 @@ export function tide(cv, shore) {
   document.addEventListener('visibilitychange', wake);
   return {
     /** Reading: it rains and the water comes up. */
-    read() { rain = true; want = rest + 0.16; if (reduced()) { level = want; draw(); } wake(); },
+    read() { rain = true; want = high(); if (reduced()) { level = want; draw(); } wake(); },
     /** Read: one splash in the middle, then still. */
     done() { rain = false; want = rest; if (reduced()) { level = want; draw(); } else wave.hit(W / 2, 420, 6); wake(); },
     /** Refused: the line jumps, red for a moment. */

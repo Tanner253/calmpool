@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/source/v:n(\\d+).lean", "destination": "/api/gt/tree?cert=:n" }, { "source": "/replay/:mint", "destination": "/api/gt/replay-page?mint=:mint" }, { "source": "/api/gt/challenge/board", "destination": "/api/gt/challenge?board=1" }, { "source": "/api/gt/bounty", "destination": "/api/gt/challenge?bounty=1" }],
+  "rewrites": [{ "source": "/source/v:n(\\d+).lean", "destination": "/api/gt/tree?cert=:n" }, { "source": "/replay/:mint", "destination": "/api/gt/replay-page?mint=:mint" }, { "source": "/sandwich/:mint", "destination": "/api/gt/replay-page?mint=:mint&of=sandwich" }, { "source": "/api/gt/challenge/board", "destination": "/api/gt/challenge?board=1" }, { "source": "/api/gt/bounty", "destination": "/api/gt/challenge?bounty=1" }],
   "headers": [
     {
       "source": "/(.*)",

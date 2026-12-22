@@ -1,0 +1,92 @@
+/* check any coin (home page): the paste box above the water, three cards standing in it. the box is coin-box.css's.
+   before anyone asks the cards hold a picture and a sentence; the answers take the same room, so nothing moves.
+   the number and its sentence stand over the drawing: they are what a visitor came for, and a short window shows only them. */
+.ck { isolation: isolate; overflow: hidden; overflow: clip; /* clip: the box scrolls its answer into view, and hidden would let it scroll in here */ padding-bottom: clamp(3.6rem, 9vh, 6rem); }
+.ck-head { max-width: none; margin-bottom: 1.5rem; text-align: center; }
+.ck-head .lead { max-width: none; margin-top: .7rem; }
+
+/* the water: still in css, and coin-box's own (tide.mjs) once somebody asks */
+.ck-water { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: min(100%, 1200px); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.ck-sea { position: absolute; z-index: -1; top: -35px; left: 50%; width: 100vw; height: 760px; margin-left: -50vw; overflow: hidden; background: linear-gradient(180deg, rgba(110, 155, 192, .32), transparent) 0 60px no-repeat; transition: opacity .5s; }
+.ck-sea svg { display: block; width: 2700px; height: 60px; animation: ck-drift 16s linear infinite; }
+.ck-fill { fill: rgba(110, 155, 192, .32); } .ck-line { fill: none; stroke: #8fb6d4; stroke-width: 1.8; }
+.ck[data-box] .ck-sea { opacity: 0; } /* the live water has taken over */
+@keyframes ck-drift { to { transform: translateX(-337.5px); } }
+
+/* the box */
+.ck .rp-ask { max-width: 47rem; margin: 0 auto; padding: 0; overflow: visible; }
+.ck .rp-field { margin: 0; padding: .5rem; border-radius: 22px; background: rgba(6, 18, 29, .72); border: 1px solid rgba(169, 203, 230, .34); box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .8), 0 0 70px -22px rgba(110, 170, 220, .5); transition: border-color .25s, box-shadow .25s; }
+.ck .rp-field:focus-within { border-color: var(--calm-hi); box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .8), 0 0 80px -14px rgba(110, 170, 220, .75); }
+.ck .rp-field input { border: 0; background: none; box-shadow: none; outline-offset: -2px; }
+.ck .rp-field input:focus-visible { outline: 0; box-shadow: none; }
+.ck .rp-under { margin-top: .5rem; padding-inline: .7rem .2rem; }
+.ck .rp-msg { min-height: 4.1rem; } /* room for the longest answer, so a refusal moves nothing */
+
+/* whose it is */
+.ck-res { position: relative; margin-top: clamp(1.7rem, 4vh, 2.6rem); scroll-margin-top: clamp(0px, calc(100vh - 640px), 190px); /* the box stays in view where there is room for it and the answer */ padding-top: .4rem; }
+.ck-coin { display: grid; margin: 0 0 .8rem; min-height: 1.9rem; font-size: .95rem; color: var(--mute); text-align: center; }
+.ck-coin > span { grid-area: 1 / 1; min-width: 0; align-self: center; }
+.ck-id { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 .7rem; }
+.ck-id b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.3rem; line-height: 1.4; font-weight: 640; letter-spacing: -.035em; color: var(--text); }
+.ck-id bdi { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ck-id bdi:empty { display: none; }
+.ck-id a { color: var(--calm-hi); }
+
+/* the cards */
+.ck-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.ck-card { display: grid; grid-template-rows: auto auto auto auto 1fr auto; min-width: 0; padding: 1.2rem 1.3rem 1.05rem; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)), rgba(9, 25, 38, .8); }
+.ck-card h3 { margin: 0; font-size: 1.14rem; font-weight: 600; letter-spacing: -.03em; }
+.ck-card header p { margin: .1rem 0 0; font-size: .8rem; color: var(--mute); white-space: nowrap; }
+.ck-art { position: relative; height: 172px; margin-top: .8rem; }
+.ck-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ck-own { font-size: 12px; text-anchor: middle; fill: var(--mute); }
+.ck-cap { display: grid; margin: .45rem 0 0; font-size: .8rem; line-height: 1.4; min-height: 1.4em; color: var(--mute); text-align: center; }
+.ck-cap > span { grid-area: 1 / 1; }
+.ck-say, .ck-more { display: grid; }
+.ck-say { container-type: inline-size; min-height: 6.8rem; margin-top: .5rem; }
+.ck-say > *, .ck-more > * { grid-area: 1 / 1; min-width: 0; }
+.ck-say p, .ck-more p { margin: 0; }
+.ck-say > .ck-idle { padding-top: .5rem; font-size: 1.16rem; line-height: 1.5; letter-spacing: -.01em; color: rgba(232, 236, 238, .86); text-wrap: pretty; }
+.ck-big { height: 3.9rem; display: flex; align-items: baseline; gap: .45rem; white-space: nowrap; }
+.ck-big b { font-size: min(3.5rem, calc(100cqi / (var(--n, 6) * .56))); line-height: 3.9rem; font-weight: 660; letter-spacing: -.055em; font-variant-numeric: tabular-nums; color: var(--calm-hi); }
+.ck-big span { font-size: .98rem; color: var(--mute); letter-spacing: -.02em; }
+#ck-2[data-tone="hot"] .ck-big b { color: #ff9c86; }
+#ck-1[data-tone="hot"] .ck-big b { color: var(--panic-hi); }
+.ck-line { font-size: 1.08rem; line-height: 1.32; font-weight: 580; letter-spacing: -.025em; text-wrap: balance; }
+.ck-more { margin-top: .7rem; padding-top: .75rem; border-top: 1px solid var(--stroke); min-height: 7.5rem; }
+.ck-more p { font-size: .92rem; line-height: 1.45; color: var(--mute); overflow-wrap: anywhere; text-wrap: pretty; }
+[data-tone="none"] .ck-big { display: none; }
+.ck-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 44px; margin-top: .7rem; }
+.ck-go { padding: .6rem 0; font-size: .98rem; font-weight: 560; white-space: nowrap; color: var(--calm-hi); text-decoration: none; } .ck-go i { display: inline-block; font-style: normal; transition: transform .2s var(--ease); }
+.ck-go:hover i { transform: translateX(4px); }
+.ck-copy { min-height: 40px; white-space: nowrap; }
+
+/* which of the two is shown. They share their places, so the switch moves nothing */
+.ck-idle, .ck-a, .ck-id, .ck-cap [data-k], .ck-more [data-k] { transition: opacity .35s; }
+.ck:not([data-on]) .ck-a, .ck:not([data-on]) .ck-cap [data-k], .ck:not([data-on]) .ck-more [data-k], .ck:not([data-on], [data-reading]) .ck-id { opacity: 0; visibility: hidden; }
+.ck[data-on] .ck-idle, .ck[data-reading] .ck-coin .ck-idle { opacity: 0; visibility: hidden; }
+.busy .ck-art { animation: ck-wait 1s ease-in-out infinite alternate; }
+.busy .ck-say, .busy .ck-cap, .busy .ck-more, .ck[data-on] .busy .ck-id { opacity: .4; }
+@keyframes ck-wait { to { opacity: .35; } }
+
+/* the hero's way here */
+.h-top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0 0 1rem; }
+.h-top .eyebrow { margin: 0; }
+.h-check { padding: .3rem .8rem; border-radius: 999px; font-size: .84rem; line-height: 1.4; color: rgba(236, 240, 242, .95); background: rgba(4, 12, 19, .62); border: 1px solid rgba(169, 203, 230, .28); text-decoration: none; white-space: nowrap; }
+.h-check i { font-style: normal; color: var(--calm-hi); } .h-check:hover { border-color: var(--calm-hi); }
+
+@media (max-width: 1080px) { .ck-card { padding-inline: 1.05rem; } .ck-say { min-height: 8.3rem; } .ck-say > .ck-idle { font-size: 1.04rem; } .ck-more { min-height: 10.1rem; } }
+@media (max-width: 860px) {
+  .ck-cards { grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; }
+  .ck-say { min-height: 6.4rem; } .ck-say > .ck-idle { font-size: 1.16rem; } .ck-more { min-height: 7.5rem; } #ck-1 .ck-more, #ck-2 .ck-more { min-height: 5.1rem; } .ck-big { height: 3.5rem; } .ck-big b { line-height: 3.5rem; }
+}
+@media (max-width: 620px) {
+  .ck-head { margin-bottom: 1.1rem; }
+  .ck .rp-field { padding: .35rem; border-radius: 19px; }
+  .ck .rp-msg { min-height: 5.9rem; }
+  .ck-coin { min-height: 3.4rem; } .ck-id span { font-size: .87rem; }
+  .ck-art { height: 156px; }
+  .ck-go { font-size: .94rem; } .ck-copy { padding-inline: .7rem; font-size: .84rem; }
+}
+@media (max-width: 340px) { .ck-say > .ck-idle { font-size: 1.04rem; } .ck-coin { min-height: 4.8rem; } .ck .rp-msg { min-height: 7.2rem; } }
+@media (max-width: 380px) { .ck-more { min-height: 8.3rem; } .ck-foot { gap: .3rem; } .ck-go { font-size: .88rem; } .ck-copy { padding-inline: .55rem; font-size: .8rem; } }
+@media (prefers-reduced-motion: reduce) { .ck-sea svg, .busy .ck-art { animation: none; } }

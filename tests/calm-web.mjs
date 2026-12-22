@@ -39,7 +39,7 @@ const scopedOut = (html) => html.replace(/<section[^>]*id="(pq|edgenet)"[\s\S]*?
 for (const page of ['index.html', 'trade.html', 'how.html', 'arena.html', 'lock-calculator.html', 'proof.html', '404.html']) {
   const html = readFileSync(join(WEB, page), 'utf8');
   const v = visible(html);
-  check(!/[A-Z]/.test(v), `${page}: visible copy is lowercase`);
+  check(!/[A-Z]/.test(v.replace(/\$(P27|USFF)\b/g, '')), `${page}: visible copy is lowercase`); // the example coins' tickers are written as they are
   const hit = retired.find((re) => re.test(visible(scopedOut(html))));
   check(!hit, `${page}: no retired words${hit ? ` (found ${hit})` : ''}`);
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] || '';
@@ -161,11 +161,14 @@ const vj = JSON.parse(readFileSync(join(WEB, 'vercel.json'), 'utf8'));
 const csp = vj.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy')?.value || '';
 check(/connect-src 'self'(;|$)/.test(csp) && /script-src 'self'(;|$)/.test(csp), "CSP: scripts and connections to 'self' only");
 check(vj.cleanUrls === true, 'clean URLs (/how, /proof)');
-{ // a shared replay link is served by a function that carries the page: it must be the page as built, and the picture's function must load
-  const coin = '5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump', res = { setHeader() {}, end(b) { this.body = b; } };
-  (await import(pathToFileURL(join(WEB, 'api', 'gt', 'replay-page.js')).href)).default({ method: 'GET', url: `/replay/${coin}`, headers: {} }, res);
-  const plain = (h) => h.replace(/^<meta (?:property|name)="(?:og:|twitter:)(?:image|image:alt|title|url)" .*$/gm, '');
-  check(res.statusCode === 200 && res.body.includes(`/api/gt/replay-card?mint=${coin}"`) && plain(res.body) === plain(readFileSync(join(WEB, 'replay.html'), 'utf8')), '/replay/<coin> is this build\'s replay page, with the coin\'s own preview');
+{ // a shared link is served by a function that carries the page: it must be the page as built, and the picture's function must load
+  const coin = '5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump', page = (await import(pathToFileURL(join(WEB, 'api', 'gt', 'replay-page.js')).href)).default;
+  const plain = (h) => h.replace(/^<meta (?:property|name)="(?:og:|twitter:)(?:image|image:alt|image:height|title|url)" .*$/gm, '');
+  for (const [of, card] of [['replay', `${coin}"`], ['sandwich', `${coin}&amp;of=sandwich"`]]) {
+    const res = { setHeader() {}, end(b) { this.body = b; } };
+    page({ method: 'GET', url: `/${of}/${coin}`, headers: {} }, res);
+    check(res.statusCode === 200 && res.body.includes(`/api/gt/replay-card?mint=${card}`) && plain(res.body) === plain(readFileSync(join(WEB, `${of}.html`), 'utf8')), `/${of}/<coin> is this build's page, with the coin's own preview`);
+  }
   check(typeof (await import(pathToFileURL(join(WEB, 'api', 'gt', 'replay-card.js')).href)).default === 'function', 'the preview picture\'s function loads');
 }
 

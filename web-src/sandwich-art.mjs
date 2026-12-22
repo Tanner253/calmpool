@@ -7,6 +7,13 @@ import { reduced } from './ui.mjs';
 const GAP = 5, EMPTY = 0.4; // with no attack the filling is this much of the height, between two outlines
 /** The SOL the whole height stands for: what two drawings must share to be on one scale. */
 export const heightOf = ({ front, buy, out, none }) => (none ? buy / EMPTY : front + buy + out);
+/** How thick a layer of v SOL is in a drawing room px high that stands for all of them. */
+export const thick = (v, all, room) => Math.max(1.5, (v * room) / all);
+/** What the layers are made of: also on a shared link's card (sandwich-card.mjs). Seeds: across, down the dome, turned. */
+export const CRUST = {
+  lid: [[0, '#ffd3a8'], [0.45, '#f39a72'], [1, '#d9584f']], foot: [[0, '#ef7f66'], [1, '#b93c45']], water: [[0, '#b9dcf5'], [0.2, '#7db2dc'], [1, '#3f78a8']], gold: '#ffd873',
+  seeds: [[0.26, 0.4, -0.5], [0.4, 0.2, 0.3], [0.53, 0.42, -0.2], [0.64, 0.2, 0.5], [0.77, 0.4, 0.2]],
+};
 
 /** mini: drawn small, still once it has settled. place([y, y, y], right): called as the layers move. */
 export function sandwichArt(cv, { mini = false, place = null } = {}) {
@@ -28,7 +35,7 @@ export function sandwichArt(cv, { mini = false, place = null } = {}) {
     const dome = Math.min(h, w * 0.3), corners = top ? [[w * 0.36, dome], [7, Math.min(7, h / 3)]] : [[7, Math.min(7, h / 3)], [w * 0.13, Math.min(h * 0.7, w * 0.13)]];
     ctx.save(); ctx.globalAlpha = alpha;
     const g = ctx.createLinearGradient(0, y, 0, y + h);
-    if (top) { g.addColorStop(0, '#ffd3a8'); g.addColorStop(0.45, '#f39a72'); g.addColorStop(1, '#d9584f'); } else { g.addColorStop(0, '#ef7f66'); g.addColorStop(1, '#b93c45'); }
+    for (const [o, c] of top ? CRUST.lid : CRUST.foot) g.addColorStop(o, c);
     ctx.shadowColor = 'rgba(229,72,77,.45)'; ctx.shadowBlur = (mini ? 9 : W < 420 ? 13 : 24) * dpr;
     shape(x, y, w, h, corners, ctx); ctx.fillStyle = g; ctx.fill();
     ctx.shadowBlur = 0; ctx.clip();
@@ -40,7 +47,7 @@ export function sandwichArt(cv, { mini = false, place = null } = {}) {
     }
     if (top && h > 34) { // seeds
       ctx.globalAlpha = alpha * Math.min(1, (h - 34) / 24); ctx.fillStyle = 'rgba(255,248,232,.95)';
-      for (const [a, b, r] of [[0.26, 0.4, -0.5], [0.4, 0.2, 0.3], [0.53, 0.42, -0.2], [0.64, 0.2, 0.5], [0.77, 0.4, 0.2]]) {
+      for (const [a, b, r] of CRUST.seeds) {
         ctx.save(); ctx.translate(x + w * a, y + dome * (0.12 + b * 1.15)); ctx.rotate(r); ctx.beginPath(); ctx.ellipse(0, 0, w * 0.021, w * 0.0115, 0, 0, 7); ctx.fill(); ctx.restore();
       }
     }
@@ -63,7 +70,7 @@ export function sandwichArt(cv, { mini = false, place = null } = {}) {
     // teeth: as much in front of the true edge as behind it
     const deep = Math.min(mini ? 4 : 8, gone * 0.7, h * 0.3), n = Math.max(1, Math.round(h / (mini ? 13 : 24))), tooth = h / n;
     const g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, '#b9dcf5'); g.addColorStop(0.2, '#7db2dc'); g.addColorStop(1, '#3f78a8');
+    for (const [o, c] of CRUST.water) g.addColorStop(o, c);
     const outline = () => {
       ctx.beginPath(); ctx.moveTo(x, wave(x) + 1);
       for (let px = x; px < edge; px += 3) ctx.lineTo(px, wave(px));
@@ -94,7 +101,7 @@ export function sandwichArt(cv, { mini = false, place = null } = {}) {
     if (!cur) { empty(); return; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const { w, x, over } = frameOf(), pad = mini ? 10 : 18, room = H - pad * 2 - GAP * 2;
-    const k = room / cur.all, gh = cur.none, gone = (v) => Math.max(1.5, v * k) * (1 - gh);
+    const k = room / cur.all, gh = cur.none, gone = (v) => thick(v, cur.all, room) * (1 - gh);
     const g = mini ? 24 : 58, h1 = gone(cur.front) + g * gh, h2 = Math.max(2, cur.buy * k), h3 = gone(cur.out) + g * gh, apart = GAP + gh * (mini ? 5 : 12);
     let y = pad + (room + GAP * 2 - h1 - h2 - h3 - apart * 2) / 2;
     const y1 = y; ghost(x, y, w, h1, true, gh); if (gh < 0.99) bread(x, y, w, h1, true, 1 - gh); y += h1 + apart;
@@ -103,7 +110,7 @@ export function sandwichArt(cv, { mini = false, place = null } = {}) {
       bread(x, y, w, h3, false, 1 - gh);
       // what it keeps: the part of the sale that was not in the buy
       const t = Math.min(h3, Math.max(mini ? 1.5 : 2.5, (cur.out - cur.front) * k));
-      ctx.save(); shape(x, y, w, h3, [[7, Math.min(7, h3 / 3)], [w * 0.13, Math.min(h3 * 0.7, w * 0.13)]], ctx); ctx.clip(); ctx.globalAlpha = 1 - gh; ctx.fillStyle = '#ffd873'; ctx.shadowColor = '#ffd873'; ctx.shadowBlur = 10 * dpr; ctx.fillRect(x, y + h3 - t, w, t); ctx.restore();
+      ctx.save(); shape(x, y, w, h3, [[7, Math.min(7, h3 / 3)], [w * 0.13, Math.min(h3 * 0.7, w * 0.13)]], ctx); ctx.clip(); ctx.globalAlpha = 1 - gh; ctx.fillStyle = ctx.shadowColor = CRUST.gold; ctx.shadowBlur = 10 * dpr; ctx.fillRect(x, y + h3 - t, w, t); ctx.restore();
     }
     if (!place) return;
     const mid = [y1 + h1 / 2, y2 + h2 / 2, y3 + h3 / 2], at = place(mid, x + w + over, H, W);

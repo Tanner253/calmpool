@@ -6,7 +6,7 @@ import { $, el, tween, reduced, exUrl } from './ui.mjs';
 import { CA } from './launch.mjs';
 import { replayCoin } from './coin-replay.mjs';
 import { sayReplay, coinName, shareUrl, sandwichUrl, num, span } from './coin-words.mjs';
-import { coinBox, DOWN, say, explorer as link } from './coin-box.mjs';
+import { coinBox, DOWN, say, explorer as link, warmCard } from './coin-box.mjs';
 import { SHIPPED } from './shadow.mjs';
 import { pace, feeText } from './shadow-river.mjs';
 import { tapePlayer } from './shadow-player.mjs';
@@ -103,7 +103,7 @@ setInterval(() => { if (!document.hidden) meta(); }, 10_000);
 q('link').onclick = async (e) => {
   const b = e.currentTarget;
   if (!cur) return;
-  fetch(`/api/gt/replay-card?mint=${cur.mint}`, { priority: 'low' }).catch(() => {}); // the link's preview, drawn before anyone asks: some sites look once and keep what they got
+  warmCard(cur.mint);
   try { await navigator.clipboard.writeText(shareUrl(location.origin, cur.mint)); say(b, 'copied ✓'); } catch { say(b, 'copy blocked'); }
 };
 q('image').onclick = async (e) => {

@@ -70,6 +70,7 @@ const steps = [
   ['After graduation: PumpSwap route, math and allowlist', 'node', ['tests/pumpswap.mjs']],
   ['calm site: build', 'node', ['tools/calm-web-build.mjs']],
   ['calm site: checks', 'node', ['tests/calm-web.mjs']],
+  ['check any coin: three cards that say what the tools say, the split of the fee, nothing loaded before it is used', 'node', ['tests/checkup.mjs']],
   ['calm site: navigation, menu and first screen', 'node', ['tests/nav.mjs']],
 ];
 if (has('--rust') || has('--full')) {

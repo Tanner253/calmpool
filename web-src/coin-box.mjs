@@ -2,8 +2,9 @@
 // comes back, and the page around it draws it. Everything about asking is here: what a paste is (coin-words.mjs), the
 // line under the box, waiting and trying again, the coins already looked at, the address bar and the example chips.
 // The newest ask always wins. No wallet, nothing signed. Ids: rp-form, rp-input, rp-go, rp-msg, rp-water, rp-try and
-// rp-res, the result it is busy about (one box a page).
-import { $, el, reduced } from './ui.mjs';
+// rp-res, the result it is busy about (one box a page). It can also stand inside a page about something else, the home
+// page's check-up: then it reads nothing until someone asks, and leaves the address bar alone.
+import { $, el, reduced, pasteFor } from './ui.mjs';
 import { CA } from './launch.mjs';
 import { isAddress, EXAMPLES } from './coin-replay.mjs';
 import { readPaste, coinName, coinIn, PASTE_MAX } from './coin-words.mjs';
@@ -20,17 +21,23 @@ export const DOWN = 'the trades could not be read just now. try again in a minut
  * 'start' (calm on opening: it leaves the line under the box alone).
  * busy(on): a read began or ended. pending(mint): whose answer is on its way while nothing is on screen yet.
  * failed(current): calm itself could not be read on opening; current() says whether that still matters.
+ * keep: the parameters of an address that are the page's own, and stay in the bar when an old link becomes the new one.
  * words: { state: what to say } where the API's own line speaks of the other page. waits(text): a first read, which says
  * nothing under the box, is taking a while; the text is what a paste would have been told by now.
+ * within: the part of a page about something else that the box belongs to. shore: the element whose top the still water reaches.
+ * first: the end of the first thing worth reading in an answer: it is brought into view when that is not (without it, the result's top).
  */
-export function coinBox({ base, link, go: word, read, show, busy: onBusy = () => {}, pending, failed, words = {}, waits = null }) {
+export function coinBox({ base, link, go: word, read, show, busy: onBusy = () => {}, pending, failed, keep = [], words = {}, waits = null, within = null, shore = null, first = null }) {
   const q = (id) => $(`rp-${id}`);
   const box = q('res'), input = q('input'), msg = q('msg');
   const TIP = msg.textContent;
-  const water = tide(q('water'), q('try'));
+  const water = tide(q('water'), shore || q('try'), shore ? 0.8 : undefined);
   let cur = null; // { mint, label }: what is on screen
   let turn = 0, ctl = null, steps = [];
   const kept = new Map(); // mint -> { body, at }: the coins looked at on this visit
+
+  /** Nothing is on screen, and what was asked for has no answer: a page of its own shows calm, a part of another goes back to how it was. */
+  const nothing = () => { if (cur) return; if (within) failed(); else look(CA, 'start'); };
 
   /* ── the line under the box ── */
   function tell(kind, text, { label = '', act = null } = {}) {
@@ -54,7 +61,7 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     const y = msg.getBoundingClientRect();
     if (y.top < 70 || y.bottom > innerHeight) q('form').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
   }
-  const toResult = () => { const y = box.getBoundingClientRect().top; if (y < 0 || y > innerHeight * 0.5) box.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); };
+  const toResult = () => { const y = box.getBoundingClientRect().top; if (y < (first ? 60 : 0) || (first ? first.getBoundingClientRect().bottom > innerHeight - 84 : y > innerHeight * 0.5)) box.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); };
 
   /* ── one coin ── */
   async function ask(mint, signal) {
@@ -105,19 +112,20 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     if (quiet) { failed(() => my === turn); return; }
     water.no();
     const again = ['busy', 'down', 'gapped'].includes(answer.state) ? { text: 'try again', go: () => look(mint, how) } : null;
-    tell('no', `${words[answer.state] || (answer.error ? answer.error.slice(0, 200) : DOWN)}${mint === (cur?.mint || CA) ? '' : ` below is ${cur?.label || '$calm'}.`}`, { label: answer.symbol || answer.name ? `${coinName({ ...answer, mint }).label}:` : '', act: again });
+    tell('no', `${words[answer.state] || (answer.error ? answer.error.slice(0, 200) : DOWN)}${within || mint === (cur?.mint || CA) ? '' : ` below is ${cur?.label || '$calm'}.`}`, { label: answer.symbol || answer.name ? `${coinName({ ...answer, mint }).label}:` : '', act: again });
     toForm();
-    if (!cur) look(CA, 'start');
+    nothing();
   }
 
   /* ── the address bar ── */
   const linked = () => coinIn(location);
-  const address = (mint) => { if (linked() !== mint) history.pushState(null, '', link(mint)); };
+  const mine = (search) => { const had = new URLSearchParams(search), q = String(new URLSearchParams(keep.filter((k) => had.has(k)).map((k) => [k, had.get(k)]))); return q && `?${q}`; };
+  const address = (mint) => { if (!within && linked() !== mint) history.pushState(null, '', link(mint)); };
   async function arrive() {
     const c = linked();
     if (c == null) input.value = '';
     if (c == null || isAddress(c)) {
-      if (c && location.pathname !== link(c).split('?')[0]) history.replaceState(null, '', link(c)); // an old link: the bar shows the one whose preview is this coin's
+      if (c && location.pathname !== link(c).split('?')[0]) history.replaceState(null, '', link(c) + mine(location.search)); // an old link: the bar shows the one whose preview is this coin's
       const want = c ?? CA;
       if (cur?.mint !== want) look(want, c == null ? 'start' : 'link');
       else drop(); // it is on screen: whatever else was being read is not wanted any more
@@ -129,7 +137,7 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     look(CA, 'start'); tell('no', 'that link has no coin address in it. paste one here.');
   }
   const drop = () => { turn++; ctl?.abort(); busy(false); };
-  addEventListener('popstate', () => { asked++; last = ''; input.value = ''; water.done(); tell('tip', TIP); arrive(); }); // the old line was about another coin
+  if (!within) addEventListener('popstate', () => { asked++; last = ''; input.value = ''; water.done(); tell('tip', TIP); arrive(); }); // the old line was about another coin
 
   /* ── the box ── */
   let last = '';
@@ -141,7 +149,7 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
     drop(); // the paste replaces whatever was being read, even when it is no coin
     if (p.secret) input.value = '';
     water.no(); tell('no', p.why); toForm();
-    if (!cur) look(CA, 'start');
+    nothing();
   }
   q('form').addEventListener('submit', (e) => { e.preventDefault(); go(input.value); });
   const pasted = (e) => {
@@ -154,28 +162,35 @@ export function coinBox({ base, link, go: word, read, show, busy: onBusy = () =>
   input.addEventListener('paste', pasted);
   input.addEventListener('focus', () => input.select()); // the next paste replaces the last one
   // a paste anywhere on the page is meant for the box
-  document.addEventListener('paste', (e) => { if (e.target !== input && !e.target.closest?.('input, textarea, dialog, [contenteditable]')) pasted(e); });
-  // dropped, dictated or filled in by the keyboard: once a whole address is there, start
+  document.addEventListener('paste', (e) => { if (e.target !== input && pasteFor(e, within)) pasted(e); });
+  // dropped, dictated or filled in by the keyboard: once a whole address is there, start. All but the last letter or two of an
+  // address can be another one, so a hand that types it is let finish
+  let had = input.value.length - 1;
   input.addEventListener('input', async () => {
-    const v = input.value;
+    const v = input.value, letter = v.length - had === 1;
+    had = v.length;
     if (msg.dataset.kind === 'no') tell('tip', TIP);
     const p = v.trim().length > 31 ? await readPaste(v) : {};
+    if (p.mint && letter) await new Promise((ok) => setTimeout(ok, 700));
     if (input.value !== v) return;
     if (p.secret) go(v); else if (p.mint && p.mint !== last) go(v);
   });
   // for a visitor with no address at hand. Named by ticker: a size could change, a name does not
   const TRY = [['$calm', CA], ...EXAMPLES];
-  q('try').append(...TRY.map(([t, mint]) => { const b = el('button', 'chip', t); b.type = 'button'; b.onclick = () => { input.value = ''; last = mint; look(mint); }; return b; }));
+  const chips = [...q('try').querySelectorAll('button')]; // a page that shows them before this script is there has them in its html
+  TRY.forEach(([t, mint], i) => { const b = chips[i] || el('button', 'chip', t); b.type = 'button'; b.onclick = () => { input.value = ''; last = mint; look(mint); }; if (!chips[i]) q('try').append(b); });
 
   return {
     /** Something was shown that did not come through here (a page's own stand-in for calm). */
     shown(mint, label) { cur = { mint, label }; },
     get empty() { return !cur; },
     /** Begin: whatever was pasted before this script had loaded, or the coin in the address bar, or calm. */
-    start() { if (input.value.trim()) go(input.value); else arrive(); },
+    start() { if (input.value.trim() || within) go(input.value); else arrive(); },
   };
 }
 /** A button that answers in its own place for a moment: "copied ✓". */
 export const say = (b, text) => { b.dataset.t ??= b.textContent; b.textContent = text; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = b.dataset.t; }, 1800); };
 /** A coin's address as a link to the explorer. */
 export const explorer = (a, mint, href) => { a.href = href; a.replaceChildren(`${mint.slice(0, 4)}…${mint.slice(-4)} ↗`, el('span', 'rp-sr', ' on the solana explorer')); };
+/** A shared link's preview, drawn before anyone asks: some sites look once and keep what they got. */
+export const warmCard = (mint, of = '') => { fetch(`/api/gt/replay-card?mint=${mint}${of && `&of=${of}`}`, { priority: 'low' }).catch(() => {}); };

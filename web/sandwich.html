@@ -21,6 +21,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/calm.css">
 <link rel="stylesheet" href="/assets/shadow.css">
+<link rel="stylesheet" href="/assets/coin-box.css">
 <link rel="stylesheet" href="/assets/replay.css">
 <link rel="stylesheet" href="/assets/sandwich.css">
 </head>
@@ -140,7 +141,7 @@
         <p><b>the pool.</b> the reserves pumpswap sets its price by, as the latest trade left them, read from its own trade events. that is the sol the pool holds plus any virtual reserve pumpswap adds, and the trades give only the two together, so the sol really in there can be lower. calm adds none, so the same real sol there can make a smaller pool, with other numbers than these. the fee is the one its newest trades really paid. steps inside a longer route pay less and are left out. nothing newer is known, and a buy before yours changes the answer.</p>
         <p><b>two kinds of buy.</b> one spends a set amount of sol, and slippage means fewer coins. the other fixes the coins, and slippage means paying more sol, up to the limit. pumpswap takes both, and its real trades show both. the big number is for whichever pays a bot more, and a limit or a size is only called not worth attacking when that is true of both.</p>
         <p><b>the attack.</b> the bot buys, you buy, the bot sells all it bought, with nothing in between. every size the bot could pick is searched for the one that earns it most while your buy still passes its limit. the page uses whole lamports and coin units, by the same steps as the programs. a bot that splits its trades is not tried. on pumpswap splitting gains it next to nothing. under calm's rule it can, because a trade under 1/20,000 of the pool leaves no mark.</p>
-        <p><b>pumpswap's fee</b> is charged in sol on both sides, <span id="sw-lp">and only a small part of it stays in the pool</span>. it goes by the coin's size and is held still for the three trades.</p>
+        <p><b>pumpswap's fee</b> is charged in sol on both sides, <span id="sw-lp">and only part of it stays in the pool</span>. the fee goes by the coin's size and is held still for the three trades.</p>
         <p><b>calm's fee</b> is charged on what goes in, and all of it stays in the pool. each trade adds its share of the pool to the rule's memory, and trades in one block meet it before any of it fades. so a bot's own buy raises your fee and its own on the way out. that is why bigger is not always better for the bot, and why your own buy pays more when it is attacked.</p>
         <p><b>after the attack</b> means after the one that pays the bot most. under calm's rule a bigger attack can cost you more and still leave the bot something.</p>
         <p><b>the failed tries.</b> after each trade on the tape, a buy of this size is priced again with the trades of the next 5 seconds ahead of it. it fails when it would bring fewer coins than its quote less the limit.</p>

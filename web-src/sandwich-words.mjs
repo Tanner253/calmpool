@@ -4,7 +4,7 @@ import { coinText } from './coin-replay.mjs';
 import { coinName, num, span } from './coin-words.mjs';
 import { feeText, solText } from './shadow-river.mjs';
 import { readAmount } from './amount.mjs';
-import { bestAttack, bestAttackFixed, safeLimit, freeSize, stopped, worth, COST, LIMIT_MAX, WAIT } from './sandwich.mjs';
+import { bestAttack, bestAttackFixed, pumpVenue, safeLimit, freeSize, stopped, worth, COST, LIMIT_MAX, WAIT } from './sandwich.mjs';
 
 export const SIZES = ['0.1', '0.5', '1', '5']; // SOL
 export const LIMITS = [100, 300, 1000, 2000]; // basis points
@@ -62,29 +62,41 @@ function most(p, x, buy) {
 export const curveFor = (pump, pool, buy, drift) => STOPS.flatMap((l, i) => (i % 2 && i !== STOPS.length - 1 ? [] : [[i, Number(most(bestAttack(pump, pool, buy, l), bestAttackFixed(pump, pool, buy, l), buy).take) / 1e9, stopped(drift, l)]]));
 /** The attacks on a buy at a limit. On PumpSwap: p when it spends a set amount of SOL, x when it fixes the coins, m the one that
  *  pays the bot more. c: p's kind under calm's rule. null when the buy is too small to bring one coin unit. */
-export function checkBuy({ pump, calm, pool }, buy, limit) {
-  const p = bestAttack(pump, pool, buy, limit), c = bestAttack(calm, pool, buy, limit), x = p && bestAttackFixed(pump, pool, buy, limit);
-  return p && c ? { buy, limit, p, c, x, m: most(p, x, buy) } : null;
+export function checkBuy(venues, buy, limit) {
+  const a = attackOn(venues, buy, limit), c = bestAttack(venues.calm, venues.pool, buy, limit);
+  return a && c ? { ...a, c } : null;
 }
+/** PumpSwap's side of it alone: what the headline, its picture and a shared link's card are made of. */
+export function attackOn({ pump, pool }, buy, limit) {
+  const p = bestAttack(pump, pool, buy, limit), x = p && bestAttackFixed(pump, pool, buy, limit);
+  return p && { buy, limit, p, x, m: most(p, x, buy) };
+}
+/** What the home page and a shared link's card check, and the page opens on: 1 SOL at 10%. */
+export const ASK = { buy: 1_000_000_000n, limit: 1000 };
+/** That check of a coin as it was read (sandwich.mjs readPool): { a: attackOn(), s: sayAttack() }, or null when 1 SOL buys no unit of it. */
+export function askOf(view, body) {
+  const a = attackOn({ pump: pumpVenue(view.rates), pool: view.pool }, ASK.buy, ASK.limit);
+  return a && { a, s: sayAttack(a, { body, view }) };
+}
+/** One attack as the drawing takes it (sandwich-art.mjs set(), sandwich-card.mjs). One a bot would not get up for is drawn as none. */
+export const layersOf = (r, paid, lost = r.lost) => ({ front: Number(r.front) / 1e9, buy: Number(paid) / 1e9, out: Number(r.out) / 1e9, lost, none: kindOf(r) !== 'hit' });
 export const kindOf = (r) => (worth(r.take) ? 'hit' : r.take > 0n ? 'crumbs' : 'none');
 const took = (r) => ({ hit: sol(r.take), crumbs: TINY, none: '0 sol' })[kindOf(r)];
 // a different number to read, not a rounding: more than 1% apart
 const apart = (a, b) => { const [x, y] = [Number(a), Number(b)]; return Math.abs(x - y) > 0.01 * Math.max(x, y); };
 
+const decimalsOf = (body) => (Number.isInteger(body.decimals) && body.decimals >= 0 && body.decimals <= 18 ? body.decimals : 6);
 /**
- * Everything about one checked buy. ctx: { body, view (readPool), advice (adviceFor), drift (drifts, or []) }.
+ * One buy on PumpSwap, and the most a bot could take from it. ctx: { body, view (readPool) }.
  *   kind          hit, crumbs (it earns, but no more than COST) or none
- *   big, verdict, less, why    "0.0339 sol", what it is, what the visitor would go without, and why when there is no attack
- *   other         which of the two kinds of buy that is for, and what the other one comes to
+ *   big, verdict, less, why    "0.0339 sol", what it is, what the visitor would go without, and why when there is no attack.
+ *                 less names the kind of buy it is true of: it stands on cards that say nothing about the other kind
+ *   other         what the other one comes to, or that both kinds are meant
  *   caption       what the picture shows
  *   three         the bot's buy, the visitor's, the bot's sale, in words, for the picture
- *   safe          { bps, all, none, text, button, fails, on }: the limit that leaves nothing to take
- *   free          { raw, text, button }: the size that is not worth attacking at any limit
- *   calm          { kind, side, head, why, you, rows }: both columns for a buy that spends a set amount,
- *                 the only kind calm's program has; pump, pumpKind: PumpSwap's side of it
  */
-export function sayCheck({ buy, limit, p, c, x, m }, { body, view, advice, drift, calmFree = 0n }) {
-  const name = coinName(body), dec = Number.isInteger(body.decimals) && body.decimals >= 0 && body.decimals <= 18 ? body.decimals : 6;
+export function sayAttack({ buy, limit, p, x, m }, { body, view }) {
+  const name = coinName(body), dec = decimalsOf(body);
   const coins = (raw) => coinText4(raw, dec), unit = name.label;
   const kind = kindOf(m), fee = feeText(view.bps * 100), allow = sol(COST);
   const out = { label: name.label, name: name.name, kind, limit: limitText(limit), buy: sol(buy), fee };
@@ -92,9 +104,9 @@ export function sayCheck({ buy, limit, p, c, x, m }, { body, view, advice, drift
   out.big = took(m);
   out.verdict = hit ? 'is the most a bot could take from this buy.' : 'this buy is not worth attacking.';
   out.less = kind === 'none' ? `you would get about ${coins(p.quoted)} ${unit}, with or without a bot.`
-    : !hit ? `you would get about ${coins(p.quoted)} ${unit}. a bot that tried would ${m.fixed ? `make you pay ${hurt} more` : `leave you ${hurt} less`}.`
-    : m.fixed ? `you would pay ${hurt} more: ${held(m.buy)} instead of ${held(buy)} for ${coins(p.quoted)} ${unit}.`
-    : `you would get ${hurt} less${coins(p.got) === coins(p.quoted) ? ` than the ${coins(p.quoted)} ${unit} quoted` : `: ${coins(p.got)} instead of ${coins(p.quoted)} ${unit}`}.`;
+    : !hit ? `you would get about ${coins(p.quoted)} ${unit}. a bot that tried could ${m.fixed ? `make you pay ${hurt} more` : `leave you ${hurt} less`}.`
+    : m.fixed ? `if your app fixes the coins, you would pay ${hurt} more: ${held(m.buy)} instead of ${held(buy)} for ${coins(p.quoted)} ${unit}.`
+    : `if your app ${set}, you would get ${hurt} less${coins(p.got) === coins(p.quoted) ? ` than the ${coins(p.quoted)} ${unit} quoted` : `: ${coins(p.got)} instead of ${coins(p.quoted)} ${unit}`}.`;
   const edge = m.fixed ? Number(x.cap - x.paid) <= 1e-4 * Number(buy) : Number(p.got - p.min) <= 1e-4 * Number(p.quoted);
   out.why = hit ? (edge ? `the bot buys first until your buy only just passes its ${limitText(limit)} limit.` : 'your limit would let it push the price further, but past this size the fees cost it more than it gains.')
     : kind === 'crumbs' ? `the best a bot could do is ${exact(m.take)}, less than the ${allow} we allow for its own costs.`
@@ -102,8 +114,8 @@ export function sayCheck({ buy, limit, p, c, x, m }, { body, view, advice, drift
       : `a bot would pay the pool\u2019s ${fee} fee twice, and a buy of this size does not move the price enough to cover that.`;
   const least = (t) => (worth(t) ? sol(t) : t > 0n ? TINY : 'nothing');
   out.other = !hit ? `that holds if your app ${set}, and if it fixes the coins and lets the sol rise.`
-    : m.fixed ? `that is if your app fixes the coins and lets the sol rise. if it ${set}, a bot could take ${least(p.take)}${worth(p.take) ? `, and you would get ${shareText(p.lost)} fewer coins` : ''}.`
-      : `that is if your app ${set}. if it fixes the coins and lets the sol rise, a bot could take ${least(x.take)}${worth(x.take) ? `, and you would pay ${shareText(x.more)} more` : ''}.`;
+    : m.fixed ? `if your app ${set} instead, a bot could take ${least(p.take)}${worth(p.take) ? `, and you would get ${shareText(p.lost)} fewer coins` : ''}.`
+      : `if your app fixes the coins and lets the sol rise instead, a bot could take ${least(x.take)}${worth(x.take) ? `, and you would pay ${shareText(x.more)} more` : ''}.`;
   out.three = !hit
     ? [['no bot buys first', ''], [`you buy with ${held(buy)}`, `${coins(p.quoted)} ${unit}`], ['no bot sells after', '']]
     : [['a bot buys first', sol(m.front)], m.fixed ? [`you pay ${held(m.buy)}`, `${hurt} more sol`] : [`you buy with ${held(buy)}`, `${hurt} fewer coins`], ['the bot sells it all', `for ${held(m.out)}`, `keeps ${held(m.take)}`]];
@@ -111,6 +123,18 @@ export function sayCheck({ buy, limit, p, c, x, m }, { body, view, advice, drift
     : `one block, top to bottom. each layer is as thick as its sol, and the bite is ${m.fixed ? 'the extra sol you pay' : 'the coins you miss out on'}.`;
   out.picture = !hit ? `no sandwich: at this size and limit no attack on a ${sol(buy)} buy ${kind === 'none' ? 'earns anything' : `earns more than ${allow}`}.`
     : `the sandwich, top to bottom: a bot buys with ${sol(m.front)}, you ${m.fixed ? `pay ${sol(m.buy)}, ${hurt} more than quoted` : `buy with ${sol(buy)} and get ${hurt} fewer coins`}, the bot sells what it bought for ${sol(m.out)} and keeps ${sol(m.take)}.`;
+  return out;
+}
+/**
+ * Everything about one checked buy: sayAttack()'s, and the advice and calm's side. ctx: { body, view, advice (adviceFor), drift (drifts, or []) }.
+ *   safe          { bps, all, none, text, button, fails, on }: the limit that leaves nothing to take
+ *   free          { raw, text, button }: the size that is not worth attacking at any limit
+ *   calm          { kind, side, head, why, you, rows }: both columns for a buy that spends a set amount,
+ *                 the only kind calm's program has; pump, pumpKind: PumpSwap's side of it
+ */
+export function sayCheck({ buy, limit, p, c, x, m }, { body, view, advice, drift, calmFree = 0n }) {
+  const out = sayAttack({ buy, limit, p, x, m }, { body, view }), dec = decimalsOf(body), coins = (raw) => coinText4(raw, dec);
+  const { fee, label: unit } = out, allow = sol(COST), hit = out.kind === 'hit', hurt = shareText(m.hurt);
 
   /* the setting that leaves nothing to take */
   const { safe, free } = advice, all = safe >= LIMIT_MAX, fails = (l) => (drift.length >= 20 ? stopped(drift, l) : null);
@@ -157,11 +181,27 @@ export function sayCheck({ buy, limit, p, c, x, m }, { body, view, advice, drift
     ['not worth attacking up to', limitFree(free), limitFree(calmFree)],
   ];
   out.calm = o;
-  out.stays = view.rates.read ? `and of this coin\u2019s ${fee} only ${feeText(view.rates.lp * 100)} stays in the pool, as its latest trades show` : 'and only a small part of it stays in the pool';
+  out.stays = view.rates.read ? `and of this coin\u2019s ${fee}, ${feeText(view.rates.lp * 100)} stays in the pool: ${shareText(view.rates.lp / view.bps)} of the fee. that part is read from the pool\u2019s reserves, one trade against the next` : 'and only part of it stays in the pool';
   const calmly = `under calm\u2019s rule a bot could take ${here}.`;
   out.aloud = !hit ? `a buy of ${unit} for ${sol(buy)} at ${limitText(limit)} slippage is not worth attacking. ${calmly}`
-    : `a bot could take at most ${sol(m.take)} from a buy of ${unit} for ${sol(buy)} at ${limitText(limit)} slippage. you would ${m.fixed ? `pay ${hurt} more` : `get ${hurt} less`}. ${calmly}`;
+    : `a bot could take at most ${sol(m.take)} from a buy of ${unit} for ${sol(buy)} at ${limitText(limit)} slippage. if your app ${m.fixed ? `fixes the coins, you would pay ${hurt} more` : `spends a set amount, you would get ${hurt} less`}. ${calmly}`;
   return out;
+}
+
+/** Who gets the fee, as the trades themselves show it (ratesOf): { share, big, fee, verdict, rest, picture, less }. share: the liquidity
+ *  providers' part of it, 0 to 1. null when the trades did not show it. How the rest is shared out is not in them, so it is not said.
+ *  view: readPool(). replay: coin-words.mjs sayReplay() of the same answer, or null. A share of one fee says nothing about a share of
+ *  another, so both are given as parts of a trade too, and less is set when calm's whole fee was the smaller of the two. */
+export function sayFee({ rates, bps, trades = [] }, replay = null) {
+  if (!rates.read || !bps) return null;
+  const share = rates.lp / bps, big = shareText(share), fee = feeText(bps * 100), part = feeText(rates.lp * 100), rest = feeText((bps - rates.lp) * 100);
+  const moved = trades.some((x) => !x.hop && x.bps > 0 && x.bps !== bps); // the rate goes by the coin's size, and the split with it
+  const less = replay ? replay.calmPpm < rates.lp * 100 : null, either = replay && !less && replay.calmLow < rates.lp * 100;
+  const median = replay && `a median of ${replay.calm}${replay.swings ? ', by the clock' : ''}`;
+  return { share, big, fee, less,
+    verdict: 'of the fee stays in the pool, for the people who supply it.',
+    rest: `${moved ? `at the ${fee} it charges now, ` : ''}that is ${part} of each trade${share >= 1 ? '.' : `, and ${rest} goes to the protocol and the coin\u2019s creator fee.`} calm\u2019s pool keeps its whole fee${!replay ? ', which can be smaller' : less ? `, but that is less on these trades: ${median}` : either ? `, less or more than that: ${median}` : `: ${median} on these trades`}.`,
+    picture: `pumpswap\u2019s ${fee} fee, cut to scale: ${big} of it stays in the pool. in calm\u2019s pool all of it does${replay ? `, and beside it is that fee at the same scale: ${median}` : ''}.` };
 }
 
 /** The pool the numbers stand on, and how old the reading is. now: ms. */

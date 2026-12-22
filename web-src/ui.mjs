@@ -131,6 +131,13 @@ export function setMark(heat) {
   if (m) m.setAttribute('d', markPath(heat));
 }
 
+/** Whether a paste that was not into a box is meant for this one: nothing else takes it, and the part of the page it belongs to is in view. */
+export function pasteFor(e, within) {
+  if (e.target.closest?.('input, textarea, dialog, [contenteditable]')) return false;
+  const r = within?.getBoundingClientRect();
+  return !r || (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4);
+}
+
 export function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;

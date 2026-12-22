@@ -4,8 +4,10 @@
 // A coin's name comes from the chain: it is drawn as text, isolated from the words around it, and cut to fit.
 
 export const CARD = { width: 1200, height: 675 };
+/** The left and right edges of what is written on a card. */
+export const X0 = 64, X1 = CARD.width - 64;
 const FONT = 'Inter, "Inter fallback", system-ui, sans-serif';
-const C = { text: '#eef0ee', mute: '#a5afb6', calm: '#a9cbe6', hot: '#ff8a8d', sand: '#f3e2be' };
+export const C = { text: '#eef0ee', mute: '#a5afb6', calm: '#a9cbe6', hot: '#ff8a8d', sand: '#f3e2be' };
 const LO = 450, TOP = 135_000; // the river's fee axis
 const FOOT = 612; // the last line of words: a site that trims the card to 2:1 keeps rows 38 to 637
 
@@ -21,11 +23,9 @@ export function fit(s, w, measure) {
 /** The day of the last trade (seconds), in words. */
 export const cardDate = (sec) => `${new Date(sec * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).toLowerCase()} utc`;
 
-/** say: coin-words.mjs sayReplay(); left out, a picture with no coin's numbers on it. L: shadow-river.mjs layout(). date: when the last trade landed, in words.
- *  title: two lines in place of the coin, for the page's own card. mint: the coin's address, so a look-alike's card
- *  cannot pass for the real one's. */
-export function drawCard(ctx, { say = null, L, date, title, mint = '' }) {
-  const { width: W, height: H } = CARD, X0 = 64, X1 = W - 64;
+/* ── what every card has: also a shared sandwich check's (sandwich-card.mjs) ── */
+/** Writing on a card: font() sets it, text() draws a string, cut to max px, and gives its width. */
+export function pen(ctx) {
   const font = (size, weight, spacing = 0) => { ctx.font = `${weight} ${size}px ${FONT}`; ctx.letterSpacing = `${spacing}px`; };
   const text = (s, x, y, size, color, weight = 500, { align = 'left', spacing = 0, max = 0 } = {}) => {
     font(size, weight, spacing); ctx.fillStyle = color; ctx.textAlign = align;
@@ -34,6 +34,28 @@ export function drawCard(ctx, { say = null, L, date, title, mint = '' }) {
     return w;
   };
   ctx.textBaseline = 'alphabetic'; ctx.direction = 'ltr';
+  return { font, text };
+}
+/** The mark, and the name of the page the card leads to. */
+export function masthead(ctx, text, page) {
+  ctx.fillStyle = '#f3f0e8'; ctx.beginPath(); ctx.arc(X0 + 20, 62, 20, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#050d14'; ctx.lineWidth = 2.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X0 + 4.3, 67.2); ctx.lineTo(X0 + 35.7, 67.2); ctx.stroke();
+  text('calm', X0 + 53, 72, 30, C.text, 650, { spacing: -1 });
+  text(page, X1, 71, 24, C.mute, 500, { align: 'right' });
+}
+/** Which coin it is: its label, its name, and its address on every card, up to x = right. */
+export function coinLine(ctx, { font, text }, { label, name }, mint, y, right) {
+  const id = mint && `${mint.slice(0, 4)}…${mint.slice(-4)}`, tail = id && id !== label ? (font(22, 450), ctx.measureText(id).width + 16) : 0;
+  let x = X0 + text(label, X0, y, 36, C.text, 640, { spacing: -1, max: name ? 330 : right - X0 - tail }) + 16;
+  if (name) x += text(name, x, y, 26, C.mute, 450, { max: right - tail - x }) + 16;
+  if (tail) text(id, x, y, 22, '#8b979f', 450);
+}
+
+/** say: coin-words.mjs sayReplay(); left out, a picture with no coin's numbers on it. L: shadow-river.mjs layout(). date: when the last trade landed, in words.
+ *  title: two lines in place of the coin, for the page's own card. mint: the coin's address, so a look-alike's card
+ *  cannot pass for the real one's. */
+export function drawCard(ctx, { say = null, L, date, title, mint = '' }) {
+  const { width: W, height: H } = CARD, { font, text } = pen(ctx);
   const bg = ctx.createRadialGradient(W * 0.36, -120, 0, W * 0.36, -120, 980);
   bg.addColorStop(0, say?.hot ? '#3a1a26' : '#14354f'); bg.addColorStop(0.5, '#081723'); bg.addColorStop(1, '#050d14');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -76,21 +98,14 @@ export function drawCard(ctx, { say = null, L, date, title, mint = '' }) {
     }
   }
 
-  // the mark and the page's name
-  ctx.fillStyle = '#f3f0e8'; ctx.beginPath(); ctx.arc(X0 + 20, 62, 20, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#050d14'; ctx.lineWidth = 2.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X0 + 4.3, 67.2); ctx.lineTo(X0 + 35.7, 67.2); ctx.stroke();
-  text('calm', X0 + 53, 72, 30, C.text, 650, { spacing: -1 });
-  text('fee replay', X1, 71, 24, C.mute, 500, { align: 'right' });
+  masthead(ctx, text, 'fee replay');
 
   const col = 750; // the right column starts here
   if (title) {
     title.forEach((s, i) => text(s, X0, 178 + i * 76, 68, C.text, 640, { spacing: -3 }));
     text('any pump.fun coin that trades on pumpswap.', X0, 326, 27, C.mute, 450, { max: col - X0 - 30 });
   } else {
-    const id = mint && `${mint.slice(0, 4)}…${mint.slice(-4)}`, tail = id && id !== say.label ? (font(22, 450), ctx.measureText(id).width + 16) : 0;
-    let x = X0 + text(say.label, X0, 134, 36, C.text, 640, { spacing: -1, max: say.name ? 330 : col - X0 - 40 - tail }) + 16;
-    if (say.name) x += text(say.name, x, 134, 26, C.mute, 450, { max: col - 40 - tail - x }) + 16;
-    if (tail) text(id, x, 134, 22, '#8b979f', 450);
+    coinLine(ctx, { font, text }, say, mint, 134, col - 40);
     const long = say.big.length > 6, room = col - X0 - 40;
     font(30, 500); const of = ctx.measureText(say.of).width;
     let size = long ? 82 : 116; // the largest that leaves the words after it whole

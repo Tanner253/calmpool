@@ -29,6 +29,7 @@ import { viewToggle, pointerFx, copyButtons, gauge, tour } from './fx.mjs';
 import { applySite, setLpPct } from './site.mjs';
 import { mainnetStrip } from './mainnet-strip.mjs';
 import { chrome, menus, holdHash, tips } from './chrome.mjs';
+import { checkupStart } from './checkup-start.mjs';
 import { interp, feeOf } from '../client/math.mjs';
 
 /* global __CALM_DEPLOYMENT__, __CALM_X__ */
@@ -92,6 +93,7 @@ Promise.race([srcReady, new Promise((r) => setTimeout(r, demo ? 0 : 3000))]).the
 onView($('proof'), () => mainnetStrip($('mn-strip')), '400px 0px');
 // the shadow fee: $calm's own PumpSwap trades through calm's rule (its own read; /trade#shadow has the whole replay)
 onView($('shadow-t'), () => import('./shadow-teaser.mjs').then((m) => m.shadowTeaser({ live: srcReady.then(() => (demo ? null : src)) })).catch(() => { $('st-state').textContent = 'the replay did not load.'; }), '400px 0px');
+checkupStart();
 const water = createSea($('water'), { fx: $('sea-fx'), reflect: () => $('fee-v'), horizonUnder: () => $('fee-v') });
 // the sky is bright from the first frame: dark ink at once, and the storm chip holds its place until the rule is read
 $('top').classList.add('wx');

@@ -45,7 +45,7 @@ All of them are read only and need no wallet. Each one works on any pump.fun coi
 | --- | --- | --- |
 | [Coin check](https://www.calmpool.fun/#check) | Three quick answers about one coin, side by side | [`checkup.mjs`](web-src/checkup.mjs) |
 | [Fee replay](https://www.calmpool.fun/replay) | What the coin's latest trades would have paid under calm's fee rule | [`coin-replay.mjs`](web-src/coin-replay.mjs) |
-| [Sandwich check](https://www.calmpool.fun/sandwich) | The most a sandwich bot could take from a buy, and the slippage limit that stops it | [`sandwich.mjs`](web-src/sandwich.mjs) |
+| [Sandwich check](https://www.calmpool.fun/sandwich) | The most a sandwich bot could take from a buy, and the slippage limit that leaves it almost nothing | [`sandwich.mjs`](web-src/sandwich.mjs) |
 | [Bag check](https://www.calmpool.fun/bag) | What the pool would really pay for a whole bag, next to what the screen says | [`bag.mjs`](web-src/bag.mjs) |
 
 The formulas are tested against real sells and buys, to the lamport: see [`tests/bag.mjs`](tests/bag.mjs) and [`tests/sandwich.mjs`](tests/sandwich.mjs).

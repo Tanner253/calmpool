@@ -15,8 +15,10 @@ import { createSim, PANIC_PPM } from './sim.mjs';
 import { createReplay, loadReplay } from './replay.mjs';
 import { caCopy } from './launch.mjs';
 import { paintNowFee } from './feenow.mjs';
+import { poolAge, poolState, whenText, tradesState, TRADES_SAY } from './health.mjs';
 import { createSea } from './gl-sea.mjs';
 import { trade } from './trade.mjs';
+import { fillCompare } from './fill-compare.mjs';
 import { renderVersions } from './versions.mjs';
 import { falls } from './fall.mjs';
 import { heroWeather } from './weather.mjs';
@@ -26,7 +28,7 @@ import { market, short } from './market.mjs';
 import { viewToggle, pointerFx, copyButtons, gauge, tour } from './fx.mjs';
 import { applySite, setLpPct } from './site.mjs';
 import { mainnetStrip } from './mainnet-strip.mjs';
-import { chrome, tips } from './chrome.mjs';
+import { chrome, menus, holdHash, tips } from './chrome.mjs';
 import { interp, feeOf } from '../client/math.mjs';
 
 /* global __CALM_DEPLOYMENT__, __CALM_X__ */
@@ -36,9 +38,12 @@ const DEVNET = DEP.cluster === 'devnet';
 const SUPPLY = Number(DEP.supplyA || '1000000000000000') / 10 ** Number(DEP.decimalsA ?? 6);
 const MOBILE = matchMedia('(max-width: 640px)').matches;
 
+menus();
+holdHash();
 applySite();
 viewToggle();
 const { demo, x: CFG_X } = await config();
+if (demo) $('mkt')?.querySelector('[data-cpx]')?.setAttribute('hidden', '');
 demoLabel(demo, `demo data: the trades, liquidity and versions on this page are a demo run through the pool\u2019s real fee math. nothing here is live except the proof checks, which read the ${DEP.cluster === 'mainnet' ? 'live' : 'devnet test'} program. the swap and deposit cards send nothing.`);
 
 let toastT = 0;
@@ -85,7 +90,12 @@ Promise.race([srcReady, new Promise((r) => setTimeout(r, demo ? 0 : 3000))]).the
 /* ── what works before the pool answers: the hero sea, the nav, the dock and the tour ── */
 // the mainnet strip reads mainnet on its own: a devnet outage never holds it up, nor it the devnet checks
 onView($('proof'), () => mainnetStrip($('mn-strip')), '400px 0px');
+// the shadow fee: $calm's own PumpSwap trades through calm's rule (its own read; /trade#shadow has the whole replay)
+onView($('shadow-t'), () => import('./shadow-teaser.mjs').then((m) => m.shadowTeaser({ live: srcReady.then(() => (demo ? null : src)) })).catch(() => { $('st-state').textContent = 'the replay did not load.'; }), '400px 0px');
 const water = createSea($('water'), { fx: $('sea-fx'), reflect: () => $('fee-v'), horizonUnder: () => $('fee-v') });
+// the sky is bright from the first frame: dark ink at once, and the storm chip holds its place until the rule is read
+$('top').classList.add('wx');
+$('wx-play').hidden = false; $('wx-play').disabled = true;
 new MutationObserver(() => water.text()).observe($('fee-v'), { childList: true, characterData: true, subtree: true });
 new MutationObserver(() => setTimeout(() => water.text(), 650)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mood'] });
 // "try to panic" goes straight to the game, its button focused
@@ -130,6 +140,7 @@ if (demo) {
   $('h-live').textContent = RP ? `replay · real ${COIN} trades` : 'demo market · simulated';
   $('tape-live').textContent = RP ? `replay of real ${COIN} trades` : 'demo market';
   $('v-on').textContent = RP ? `real ${COIN} trades` : 'replayed trades';
+  $('fee-k').textContent = 'in this demo, a small sell pays';
   if (RP) {
     demoLabel(true, `demo data: ${RP.label.toLowerCase()} the versions tree is a simulated search. nothing here is live except the proof checks, which read the ${DEP.cluster === 'mainnet' ? 'live' : 'devnet test'} program. the swap and deposit cards send nothing.`);
     for (const p of document.querySelectorAll('.stats-demo')) p.textContent = 'replay';
@@ -139,22 +150,21 @@ if (DEVNET) $('proof-where').textContent = 'against the devnet test program';
 $('proof-real').textContent = DEVNET ? 'real · devnet' : 'real · on chain';
 // the floor of the rule the pool runs today, everywhere the page quotes "a quiet chart"
 {
-  const f = `${(feeOf(src.rule, 0, 0, 'a2b') / 1e4).toFixed(2)}%`, v = src.version ?? '·';
+  const f = pct(feeOf(src.rule, 0, 0, 'a2b')), v = src.version ?? '·';
   $('try-floor').textContent = f;
-  // live, the hero's figures are replaced by this pool's own (feeCopy), floor span included
-  const hf = $('h-floor');
-  if (hf) { hf.textContent = f; hf.dataset.tip = `today's rule (v${v}): the lowest fee it charges, on a quiet chart.`; }
   $('try-quiet').lastChild.textContent = ` · today's rule (v${v})`;
 }
 
 /* ── hero: the surface ─────────────────────────────────────────────── */
 const hash01 = (s, k) => { let h = 2166136261; for (const c of `${s}:${k}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
 let lastPanic = null, feeNow = null, wxr = null, mk = null;
-// the first screen cycles storm → calm → storm; the big number shows the fee rule through it
+// the big number is the real fee; one labelled example storm plays beside it, once per visit
 wxr = heroWeather({ water, rule: src.rule, hero: $('top') });
+wxr.once();
 let lastHeat = '', lastCopy = '';
 // live, the fee figures come from this pool, not from a replay on a deep one: today's median once
-// there are 50 trades to read it from, and before that the rate a small sell pays right now
+// there are 50 trades to read it from, and before that the rate a small sell pays right now. the hero's
+// sentence never repeats that rate: the big number under it is the same reading
 function feeCopy(cents) {
   const since = Date.now() - 86_400_000, fs = [];
   for (let i = src.trades.length - 1; i >= 0 && src.trades[i].t >= since; i--) fs.push(src.trades[i].fee);
@@ -162,66 +172,77 @@ function feeCopy(cents) {
   if (fs.length >= 50) {
     fs.sort((a, b) => a - b);
     const m = pct(fs[fs.length >> 1]);
-    txt = { hero: `half of today's trades paid under ${m}.`, phone: `half of today's trades paid under ${m}`, step: `half of today's trades paid under ${m}` };
+    txt = { hero: `half of today's trades paid under ${m}.`, step: `half of today's trades paid under ${m}` };
   } else {
-    txt = { hero: `right now a small sell pays ${cents}. the pool is young and shallow, so bigger trades move it more and pay more.`, phone: `a small sell pays ${cents} right now (young, shallow pool: bigger trades pay more)`, step: `right now a small sell pays ${cents}; on this young, shallow pool, bigger trades pay more` };
+    const k = poolState(src.health) === 'live' ? `right now a small sell pays ${cents}` : `at the last read a small sell paid ${cents}`;
+    txt = { hero: 'the pool is young and shallow, so a bigger trade moves the price more and gets a worse price.', step: `${k}; on this young, shallow pool, a bigger trade also moves the price more` };
   }
   const key = JSON.stringify(txt);
   if (key === lastCopy) return;
   lastCopy = key;
   for (const e of document.querySelectorAll('[data-fee-live]')) e.textContent = txt[e.dataset.feeLive] ?? e.textContent;
 }
+// the game's label at rest: the live reading, or an old one that says so
+const REST = ['a sell right now pays', 'a sell at the last read paid'], restK = () => REST[poolState(src.health) === 'live' ? 0 : 1];
 function paintFee() {
   const f = src.feesNow();
   feeNow = f;
   // the right-now strip: what a small buy and a small sell pay this moment, live only
-  if (!demo) paintNowFee(f, src.rule);
+  if (!demo) paintNowFee(f, src.rule, document, src.health);
   const heat = heatOf(f.sell, src.rule.feeMin);
   const mood = f.sell >= PANIC_PPM ? 'panic' : f.sell > src.rule.feeMin + 3000 ? 'settling' : 'calm';
   const root = document.documentElement;
   root.dataset.mood = mood;
   // written only when the reading moves: a root variable change restyles the whole page
   if (heat.toFixed(2) !== lastHeat) { lastHeat = heat.toFixed(2); root.style.setProperty('--heat', lastHeat); }
-  // one reading feeds every "fee now" on the page: the hero chip, the dock and the market header
+  // one reading feeds every "fee now" on the page: the hero's big number, the dock and the market header
   $('dock-fee').textContent = pct(f.sell);
-  const cents = (() => { const c = f.sell / 100; return c >= 100 ? `$${(c / 100).toFixed(2)}` : `${Math.max(1, Math.round(c))}¢`; })();
-  // live, the chip quotes the rate: the pool starts shallower than a $100 trade, which would move it far more
-  if (demo) $('h-now').textContent = cents;
-  else { $('h-now-l').textContent = 'a small sell pays'; $('h-now').textContent = pct(f.sell); feeCopy(pct(f.sell)); }
+  if (!demo) {
+    const w = whenText(src.health), k = `${w}, a small sell ${w === 'right now' ? 'pays' : 'paid'}`;
+    if ($('fee-k').textContent !== k) $('fee-k').textContent = k;
+    feeCopy(pct(f.sell));
+  }
   // the game's resting number is this same reading, until you hold the button
   if ($('bs-fee')) $('bs-fee').textContent = pct(f.buy);
-  if (!$('try-panel').classList.contains('holding') && $('try-k').textContent === 'a sell right now pays' && $('kept').hidden) $('try-fee').textContent = pct(f.sell);
+  if (!$('try-panel').classList.contains('holding') && REST.includes($('try-k').textContent) && $('kept').hidden) { $('try-fee').textContent = pct(f.sell); if ($('try-k').textContent !== restK()) $('try-k').textContent = restK(); }
   $('h-state').textContent = mood === 'panic' ? 'panic' : f.sell <= src.rule.feeMin * 1.4 ? 'quiet' : f.sell < 5000 ? 'busy' : 'choppy';
   mk?.fee(f);
   setMark(heat);
   $('dock-line').setAttribute('d', markPath(heat));
   water.mood(heat);
-  // the hero's big number belongs to its weather cycle; the note under it shows the real fee,
-  // written here with the dock's, from the same reading
-  if (wxr) return f;
-  tween($('fee-v'), f.sell / 10000, (v) => `${v.toFixed(v >= 10 ? 0 : v >= 1 ? 1 : 2)}%`, 900);
-  $('fee-line').setAttribute('d', linePath(heat, 296, 34));
-  const note = $('fee-note');
-  if (mood === 'calm') note.textContent = 'calm. selling costs the least it can.';
-  else if (mood === 'settling') note.textContent = `settling. a sell pays ${pct(f.sell)} and falling.`;
-  else note.textContent = lastPanic && Date.now() - lastPanic.t < 600_000 && lastPanic.supplyPct >= 0.01 ? `someone sold ${lastPanic.supplyPct.toFixed(2)}% of supply. selling pays ${pct(f.sell)} until it settles.` : `someone panicked. selling pays ${pct(f.sell)} until it settles.`;
+  // the hero's big number: this reading and nothing else. the example storm has its own labelled chip
+  const big = $('fee-v');
+  big.classList.remove('wait');
+  tween(big, f.sell / 10000, (v) => pct(v * 10000), 900);
+  wxr?.now(f.sell);
+  // the note: an old reading says how old, a storm says what caused it; otherwise it stays out of the way
+  const old = src.health?.stale ? Math.max(1, Math.round(poolAge(src) / 60)) : 0;
+  const note = old ? `the pool can't be read right now. this is from ${old} min ago.`
+    : mood !== 'panic' ? ''
+      : lastPanic && Date.now() - lastPanic.t < 600_000 && lastPanic.supplyPct >= 0.01 ? `someone sold ${lastPanic.supplyPct.toFixed(2)}% of supply. the fee comes back down as it settles.` : 'the pool just moved hard. the fee comes back down as it settles.';
+  if ($('fee-note').textContent !== note) $('fee-note').textContent = note;
+  $('fee-note').hidden = !note;
   return f;
 }
+// a sum over trades: nothing until the trades have been read, so a feed that is down never reads as "no trades"
+let tradesWere = '';
+const sum = (e, v, fmt) => { if (tradesState(src) === 'ok') tween(e, v, fmt, 900); else e.textContent = '·'; };
 function paintStats() {
-  const s = src.stats();
+  const s = src.stats(), ts = tradesState(src);
+  if (ts !== tradesWere) { tradesWere = ts; paintBoard(true); }
   tween($('s-tvl'), s.tvl, (v) => sol(v), 900);
-  tween($('s-vol'), s.vol, (v) => sol(v), 900);
+  sum($('s-vol'), s.vol, (v) => sol(v));
   const least = s.complete === false ? 'at least ' : '';
-  tween($('s-fees'), s.fees, (v) => least + sol(v, 1), 900);
+  sum($('s-fees'), s.fees, (v) => least + sol(v, 1));
   { const t = $('s-fees-t'); if (t) { const base = RP ? `what calm's rule would have charged on the last 24 hours of real ${COIN} trades. the real pool charged a flat ${(RP.real.feePpm / 1e4).toFixed(2)}% on them: ${sol(s.realFees ?? 0, 1)}. a what-if: at calm's fees, many of these trades might not have happened.` : "fees paid in the last 24 hours, read from the pool's own trades. all of it stays in the pool for the people who provide its liquidity."; t.dataset.tip = least ? `${base} busy day: this counts the last 300 trades, so the real total is higher.` : base; } }
-  tween($('s-panic'), s.panicFees, (v) => sol(v, 1), 900);
-  tween($('s-panic-1'), s.panicFees, (v) => sol(v, 1), 900);
+  sum($('s-panic'), s.panicFees, (v) => sol(v, 1));
+  sum($('s-panic-1'), s.panicFees, (v) => sol(v, 1));
   if (!demo) setLpPct(src.lp?.()?.permanentSharePct);
   // how much can i earn: the last 24h of fees, and one sol's cut of them (the deposit quote's math)
   {
     const least = s.complete === false ? 'at least ' : '', rb = src.pool ? Number(src.pool.rb) / 1e9 : 0;
-    if ($('lp-fees24')) $('lp-fees24').textContent = `${least}${sol(s.fees, 2)}`;
-    if ($('lp-per1')) $('lp-per1').textContent = rb > 0 ? `${least}${sol(s.fees / (rb + 1), 4)}` : '·';
+    if ($('lp-fees24')) $('lp-fees24').textContent = ts === 'ok' ? `${least}${sol(s.fees, 2)}` : '·';
+    if ($('lp-per1')) $('lp-per1').textContent = rb > 0 && ts === 'ok' ? `${least}${sol(s.fees / (rb + 1), 4)}` : '·';
     calc?.refresh();
   }
   return s;
@@ -248,7 +269,7 @@ function splash(fx, fy, text, cls) {
   {
     // the label rises about two of its heights above the drop as it fades: test that whole path
     const hb2 = splashes.getBoundingClientRect(), x = hb2.left + fx * hb2.width, y = hb2.top + fy * hb2.height, half = text.length * 3.6 + 14;
-    for (const sel of ['.h-chips', '.ctas']) {
+    for (const sel of ['.h-chips', '.ctas', '.nf-in', '.wx-play']) {
       const r = document.querySelector(sel)?.getBoundingClientRect();
       if (r && r.width && x + half > r.left && x - half < r.right && y > r.top - 4 && y - 62 < r.bottom) return;
     }
@@ -330,6 +351,7 @@ hooks.add((t) => {
 
 /* ── the swap drawer, always one tap away ──────────────────────────── */
 cards = trade(src, DEP, { demo, toast });
+fillCompare(src, { demo, graduated: DEP.graduated === true });
 // in demo the sheet's step 2 says the coin isn't launched; the live paths show at launch
 if (demo) for (const e of document.querySelectorAll('.bs-live')) e.hidden = true;
 
@@ -439,7 +461,7 @@ function paintTry(k) {
   const top = k > 0.001 ? panic.at(-1).fee : src.feesNow().sell;
   const heat = heatOf(top, src.rule.feeMin);
   $('try-fee').textContent = pct(top);
-  $('try-k').textContent = k > 0.001 ? 'your last sell pays' : 'a sell right now pays';
+  $('try-k').textContent = k > 0.001 ? 'your last sell pays' : restK();
   $('try-quiet').classList.toggle('off', k > 0.001);
   $('try-keep').classList.toggle('on', $('try-panel').classList.contains('holding') && top < src.rule.feeMax * 0.98);
   const panel = $('try-panel');
@@ -699,7 +721,7 @@ function paintBoard(force = false) {
   if (key === boardKey && !force) return paintCounts(top);
   boardKey = key;
   ol.replaceChildren();
-  if (!top.length) { ol.append(el('li', 'empty', 'no trades today.')); }
+  if (!top.length) { ol.append(el('li', 'empty', TRADES_SAY[tradesState(src)] ?? 'no trades today.')); }
   const max = top[0]?.feeSol || 1;
   for (const t of top) {
     const li = el('li');
@@ -731,9 +753,9 @@ function paintBoard(force = false) {
 }
 function paintCounts(top) {
   const s = src.stats();
-  tween($('c-panics'), s.panics, (v) => String(Math.round(v)));
-  tween($('c-big'), top.length ? top[0].feeSol : 0, (v) => sol(v, 2));
-  tween($('c-paid'), s.panicFees, (v) => sol(v, 1));
+  sum($('c-panics'), s.panics, (v) => String(Math.round(v)));
+  sum($('c-big'), top.length ? top[0].feeSol : 0, (v) => sol(v, 2));
+  sum($('c-paid'), s.panicFees, (v) => sol(v, 1));
 }
 hooks.add((t) => { if (t.feeSol > 0) paintBoard(); });
 setInterval(() => { for (const tm of document.querySelectorAll('time[data-t]')) tm.textContent = ago(Number(tm.dataset.t)); }, 1000);
@@ -794,13 +816,13 @@ function paintEarn() {
   else {
     // the 7-day average when the API reaches a week, else the last 24h; the label says which
     const wk = st.apr7 != null;
-    tween($('l-apr'), wk ? st.apr7 : st.apr, (v) => `${v.toFixed(1)}%`, 900);
+    sum($('l-apr'), wk ? st.apr7 : st.apr, (v) => `${v.toFixed(1)}%`);
     $('l-apr-k').textContent = wk ? '7-day average' : 'last 24h';
   }
   tween($('l-tvl'), st.tvl, (v) => sol(v), 900);
-  tween($('l-vol'), st.vol, (v) => sol(v, 1), 900);
+  sum($('l-vol'), st.vol, (v) => sol(v, 1));
   $('l-avg').textContent = st.vol > 0 ? `${((st.fees / st.vol) * 100).toFixed(2)}%` : '·';
-  $('l-share').textContent = st.fees ? `${Math.round((st.panicFees / st.fees) * 100)}%` : '0%';
+  $('l-share').textContent = tradesState(src) !== 'ok' ? '·' : st.fees ? `${Math.round((st.panicFees / st.fees) * 100)}%` : '0%';
 }
 
 /* ── wiring ────────────────────────────────────────────────────────── */

@@ -17,6 +17,7 @@ import { seedOf, SEEDS } from '../client/v1.mjs';
 import { createHash } from 'node:crypto';
 import { readCommitment, commitmentProblems } from './commitment.mjs';
 import { PublicKey } from '@solana/web3.js';
+import { applyNav, footNav, headerNav, menuSheet, MENU_BUTTON, testNet } from '../web-src/nav-links.mjs';
 import { decode as decodeGenome, fromHex as ruleBytes } from '../client/math.mjs';
 const decodeRule = (hex) => decodeGenome(ruleBytes(hex));
 const DEPS = deployments();
@@ -31,6 +32,20 @@ const X_URL = process.env.CALM_X_URL || 'https://x.com/CalmPool';
 // The record carries it (tools/calm-record.mjs reads it from chain), so a plain rebuild keeps it.
 const GRADUATED = process.env.CALM_GRADUATED === '1' || DEP.graduated === true;
 
+// the served paths of the chunks a page script needs at once: its static imports, and those of the
+// dynamic imports named in `also`
+function preloads(meta, entry, also = []) {
+  const path = (p) => '/' + p.replace(/\\/g, '/').replace(/^.*?web\//, '');
+  const outs = Object.entries(meta.outputs);
+  const from = (o) => (o?.imports ?? []).filter((i) => i.kind === 'import-statement').map((i) => path(i.path));
+  const out = outs.find(([, o]) => o.entryPoint?.endsWith(`/${entry}`))?.[1];
+  const list = from(out);
+  for (const name of also) {
+    const hit = outs.find(([p, o]) => o.entryPoint?.endsWith(`/${name}`) && out?.imports.some((i) => i.kind === 'dynamic-import' && path(i.path) === path(p)));
+    if (hit) list.push(path(hit[0]), ...from(hit[1]));
+  }
+  return [...new Set(list)];
+}
 rmSync(join(WEB, 'assets', 'chunks'), { recursive: true, force: true });
 const built = await build({
   metafile: true,
@@ -57,15 +72,22 @@ const built = await build({
   logLevel: 'warning',
 });
 
-// preload every chunk home.js imports statically, so the browser fetches them alongside it, not after it
-{
-  const out = Object.entries(built.metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('home.mjs'));
-  const chunks = (out?.[1].imports ?? []).filter((i) => i.kind === 'import-statement').map((i) => '/' + i.path.replace(/\\/g, '/').replace(/^.*?web\//, ''));
-  const page = join(WEB, 'index.html');
+// preload every chunk home.js and trade.js import statically, so the browser fetches them alongside the
+// page script, not after it. On mainnet both pages always load the live reader next, so its chunk goes too.
+for (const [entry, file] of [['home.mjs', 'index.html'], ['trade-page.mjs', 'trade.html']]) {
+  const chunks = preloads(built.metafile, entry, NET === 'mainnet' ? ['live.mjs'] : []);
+  const page = join(WEB, file);
   const html = readFileSync(page, 'utf8');
+  if (!/<!-- chunks -->[\s\S]*?<!-- \/chunks -->/.test(html)) throw new Error(`web/${file} has no <!-- chunks --> block`);
   const tags = chunks.map((c) => `<link rel="modulepreload" href="${c}">`).join('\n');
   const next = html.replace(/<!-- chunks -->[\s\S]*?<!-- \/chunks -->/, `<!-- chunks -->${tags ? `\n${tags}\n` : ''}<!-- /chunks -->`);
   if (next !== html) writeFileSync(page, next);
+}
+// the header links, the phone menu and the footer links of every page, from the one list in web-src/nav-links.mjs
+const TESTNET = testNet(JSON.parse(readFileSync(join(WEB, 'data', 'stake.json'), 'utf8')));
+for (const file of readdirSync(WEB).filter((f) => f.endsWith('.html'))) {
+  const html = readFileSync(join(WEB, file), 'utf8'), next = applyNav(html, file, TESTNET);
+  if (next !== html) writeFileSync(join(WEB, file), next);
 }
 
 // the functions (config, rpc, faucet): tools/calm-api-build.mjs
@@ -102,11 +124,14 @@ const certs = readdirSync(join(WEB, 'source')).filter((f) => /^v\d+\.lean$/.test
 writeFileSync(join(WEB, 'source', 'lean', 'index.html'), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>calm: the proofs</title><meta name="robots" content="noindex"><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/calm.css"></head>
-<body><header class="top"><div class="top-in"><a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><path d="M24 50 L76 50"/></svg><span>calm</span></a><nav aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/proof">proof</a></nav></div></header>
+<body><header class="top"><div class="top-in"><a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><path d="M24 50 L76 50"/></svg><span>calm</span></a>${headerNav('proofs', TESTNET)}<div class="top-r">${MENU_BUTTON}</div></div></header>
+${menuSheet('proofs', TESTNET)}
 <main class="wrap page"><div class="prose"><h1>the proofs</h1>
 <p class="small">lean 4 (${readFileSync(join(ROOT, 'proofs', 'lean-toolchain'), 'utf8').trim()}). download every file below, keep the folders as shown, and run <code class="mono">lake build</code> in that folder. it checks the model and every certificate.</p>
 <ul class="facts">${leanFiles.map(([out]) => `<li class="glass"><a href="/source/lean/${out}">${out}</a></li>`).join('')}</ul>
-<p class="small">certificates: ${certs.map((f) => `<a href="/source/${f}">${f}</a>`).join(' ')}</p></div></main></body></html>
+<p class="small">certificates: ${certs.map((f) => `<a href="/source/${f}">${f}</a>`).join(' ')}</p></div></main>
+<footer class="foot"><div class="wrap foot-in">${footNav('proofs', TESTNET)}</div></footer>
+<script type="module" src="/assets/page.js"></script></body></html>
 `);
 // the launch commitment (web/data/launch-rule.json): the rule and certificate mainnet's pool opens on, and the
 // program build the console deploys. The pool stores the certificate's sha256 at init_pool; anyone can hash the

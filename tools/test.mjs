@@ -27,6 +27,9 @@ const steps = [
   ['publishing across a site switch', 'node', ['tests/publish-switch.mjs']],
   ['market API stats: pool age, 7-day sums, shares', 'node', ['tests/gt-stats.mjs']],
   ['market API pump.fun price series (real mainnet trades)', 'node', ['tests/gt-pump.mjs']],
+  ['best fill and price gap: exact PumpSwap quotes (real mainnet trades), sizes', 'node', ['tests/best-fill.mjs']],
+  ['swap card: the order it hands over, the comparison beside it, the price gap fill-in', 'node', ['tests/swap-card.mjs']],
+  ['shadow fee: calm\'s rule over real PumpSwap trades', 'node', ['tests/shadow.mjs']],
   ['tree API proof trail per shipped version (real mainnet history)', 'node', ['tests/proof-trail.mjs']],
   ['tree API gate record per cycle (the mainnet tree store)', 'node', ['tests/tree-gates.mjs']],
   ['beat the AI: challenge API (loop parity, hostile input, board)', 'node', ['tests/challenge.mjs']],
@@ -42,6 +45,11 @@ const steps = [
   ['quantum check: size model, pasted input and lookups', 'node', ['tests/quantum.mjs']],
   ['beat the AI: local history and claim recovery', 'node', ['tests/arena-records.mjs']],
   ['beat the AI: remix links and editor undo', 'node', ['tests/arena-remix.mjs']],
+  ['beat the AI: dated rounds, plain results and wallet links', 'node', ['tests/arena-words.mjs']],
+  ['live data light: age, feeds and its words', 'node', ['tests/health.mjs']],
+  ['fee formatter: the shipped versions', 'node', ['tests/fee-format.mjs']],
+  ['versions chart: each search against the live rule', 'node', ['tests/score-pairs.mjs']],
+  ['panels: failed checks, focus and lost graphics', 'node', ['tests/panels.mjs']],
   ['staking preview: lock weights and reward rounding', 'node', ['tests/lock-preview.mjs']],
   ['loop generation 0 seed rule from the chain', 'node', ['tests/genesis.mjs']],
   ['certificate commits verified on chain', 'node', ['tests/cert-commit.mjs']],
@@ -56,6 +64,7 @@ const steps = [
   ['After graduation: PumpSwap route, math and allowlist', 'node', ['tests/pumpswap.mjs']],
   ['calm site: build', 'node', ['tools/calm-web-build.mjs']],
   ['calm site: checks', 'node', ['tests/calm-web.mjs']],
+  ['calm site: navigation, menu and first screen', 'node', ['tests/nav.mjs']],
 ];
 if (has('--rust') || has('--full')) {
   steps.push(['core tests', 'node', ['tools/cargo-host.mjs', 'test', '--release', '-p', 'calm-core', '-q']]);

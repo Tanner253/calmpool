@@ -17,18 +17,24 @@
 </head>
 <body>
 <a class="skip" href="#main">skip to content</a>
-<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade#swap">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof" aria-current="page">proof</a></nav>
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof" aria-current="page">proof</a></nav><!-- /nav -->
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
-      <a class="btn sm primary" href="/trade">buy $calm</a>
+      <a class="btn sm primary" href="/trade#swap">buy $calm</a>
+      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog" aria-label="menu"><i aria-hidden="true"></i>menu</button>
     </div>
   </div>
 </header>
+<!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
+  <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><button type="button" class="x" id="menu-x" aria-label="close the menu">×</button></div>
+  <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof" aria-current="page">proof</a></li></ul></nav>
+</div></dialog><!-- /menu -->
 
 <main id="main" class="wrap page">
   <div class="prose">
@@ -41,7 +47,7 @@
       <p class="pf-toc-h">on this page</p>
       <ol>
         <li><a href="#program">the program on mainnet</a></li>
-        <li><a href="#upgrade-key">the upgrade key</a></li>
+        <li><a href="#upgrade-key">the program lock</a></li>
         <li><a href="#fee-rule">the fee rule and its certificate</a></li>
         <li><a href="#exact">what's proven, exactly</a></li>
         <li><a href="#difftest">tested against the proofs</a></li>
@@ -60,10 +66,10 @@
         </div>
       </section>
       <section class="pf-sec" id="upgrade-key" aria-labelledby="upgrade-key-h">
-        <h2 id="upgrade-key-h">the upgrade key</h2>
+        <h2 id="upgrade-key-h">the program lock</h2>
         <div class="glass pf-card"><span class="k">who can replace the program</span><div id="f-upgrade">checking…</div>
-          <p>until the program is locked, its upgrade key can replace the program's code at any time, with no waiting period and no second signature, and new code could change anything, withdraw rules included. solana checks only an <code>Ed25519</code> signature for upgrades. once the program is locked, nobody can change it again. on mainnet, the policy is <b data-fact="upgrade">posted at launch</b>.</p>
-          <div class="pf-v"><b>verify it yourself</b><span>the "authority" line shows the key, or "none" once the program is locked:</span><code class="cmd">solana program show CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw -u mainnet-beta</code></div>
+          <p>the program is <a href="https://solscan.io/tx/2xxfvxJKs6KFaMQgwwuAe5TXrZzfLXSQwBaTYCobyRndGF5KnSgzxRt4vtq9KYdfzyQXbSTHMqtUQk2YSLJjX2b3" target="_blank" rel="noopener">locked since 2026-12-20</a>. that transaction set its upgrade key to none. nobody can change the code now, withdraw rules included, and nobody can bring a key back. fee rules can still change, inside the program's own limits and after the public wait.</p>
+          <div class="pf-v"><b>verify it yourself</b><span>the "authority" line says "none":</span><code class="cmd">solana program show CaLMqgZqCf94ceNuf9zY41qzvwiV37W3gj9Ejc5agMfw -u mainnet-beta</code></div>
         </div>
       </section>
       <section class="pf-sec" id="fee-rule" aria-labelledby="fee-rule-h">
@@ -75,9 +81,9 @@
           <li class="glass"><span class="k">the waiting period</span><div id="f-wait">checking…</div></li>
           <li class="glass"><span class="k">every version so far</span><div id="f-history">checking…</div></li>
           <li class="glass"><span class="k">what the proof covers</span><div>the proof covers the program's lean 4 model; the published build is checked against it by differential tests. the program stores the certificate's hash and does not check the proof on chain.</div></li>
-          <li class="glass"><span class="k">source</span><div id="f-source">the proofs, in lean 4: <a href="/source/lean/">browse</a>. the certificate for each version: <a href="/source/v1.lean">v1</a>.</div></li>
+          <li class="glass"><span class="k">source</span><div id="f-source">the proofs, in lean 4: <a href="/source/lean/">browse</a>. the certificate for each version: <span id="f-certs"><a href="/source/v1.lean">v1</a></span>.</div></li>
         </ul>
-        <div class="pf-v"><b>verify it yourself</b><span>the mainnet launch rule's certificate should hash to the value the pool stores (<code>7f63ea2b…a980</code>):</span><code class="cmd">curl -s https://calmpool.fun/source/lean/Certs/Mainnet/Gen0000.lean | sha256sum</code><span>to re-check every proof, download <a href="/source/lean/">the lean 4 files</a> and run <code>lake build</code> (lean 4.37.1).</span></div>
+        <div class="pf-v"><b>verify it yourself</b><span>the launch rule's certificate (version 1) should hash to the value the pool stored at launch (<code>7f63ea2b…a980</code>). the rule live now is checked above:</span><code class="cmd">curl -s https://www.calmpool.fun/source/lean/Certs/Mainnet/Gen0000.lean | sha256sum</code><span>to re-check every proof, download <a href="/source/lean/">the lean 4 files</a> and run <code>lake build</code> (lean 4.37.1).</span></div>
       </section>
       <section class="exact pf-sec" id="exact" aria-labelledby="exact-h">
         <h2 id="exact-h">what's proven, exactly</h2>
@@ -102,7 +108,7 @@
         <h2 id="pq-h">post-quantum signatures, for fee-rule proposals only</h2>
         <div class="glass pf-card">
           <p><b>new fee rules need a one-time signature.</b> once a pool's one-time key chain is set up, proposing a new fee rule needs a hash-based one-time signature (<code>WOTS+</code>, over <code>SHA-256</code>) on top of the fee key's normal signature, checked on chain. each one-time key can approve at most one proposal, and the chain can be set up only once: both proven in lean 4 and enforced by the program. hash-based signatures are thought to hold up against quantum computers, so a future quantum forgery of the fee key's <code>Ed25519</code> signature alone could not post a rule.</p>
-          <p><b>what it doesn't cover.</b> this covers fee-rule proposals only: swaps, wallets and the upgrade key use solana's usual ed25519 signatures, and until the program is locked its upgrade key can replace the whole program. the one-time keys are kept on the same machine as the fee key, so they are not a second, independent approver. on mainnet it starts once the pool's key chain is set up.</p>
+          <p><b>what it doesn't cover.</b> this covers fee-rule proposals only: swaps and wallets use solana's usual ed25519 signatures. the one-time keys are kept on the same machine as the fee key, so they are not a second, independent approver. on mainnet it starts once the pool's key chain is set up.</p>
           <div class="pf-v"><b>verify it yourself</b><span>the rules are <code>pqInit_once</code>, <code>pqUses_mono</code> and <code>propose_pq</code> in <a href="/source/lean/Calm/Gov.lean"><code>Calm/Gov.lean</code></a>. to watch it work on a live cluster, see a real one-time-signed proposal and two forged ones being refused <a href="#edgenet">on edgenet, below</a>.</span></div>
         </div>
       </section>
@@ -147,11 +153,11 @@
         <h2 id="keys-h">every key, and what it can do</h2>
         <dl class="pf-keys">
           <div class="glass pf-card"><dt>the fee key</dt><dd><span id="f-feekey">checking…</span> it can propose a fee rule, switch it on after the full waiting period, and cancel one still waiting. it can't move the pool's coins, mint or burn pool shares, change the program, the waiting period or itself, or switch a rule on early. <span class="pf-thm">see <a href="/source/lean/Calm/Gov.lean"><code>Calm/Gov.lean</code></a></span></dd></div>
-          <div class="glass pf-card"><dt>the upgrade key</dt><dd>can replace the program until it is locked. it is also the only key that can open a pool. it can't cancel a waiting fee rule. <a href="#upgrade-key">read it live →</a></dd></div>
+          <div class="glass pf-card"><dt>the upgrade key</dt><dd>there is none. it was removed for good on 2026-12-20, so nobody can replace the program. <a href="#upgrade-key">read it live →</a></dd></div>
           <div class="glass pf-card"><dt>the one-time key chain</dt><dd>one <code>WOTS+</code> key per fee-rule proposal, each naming the next. kept with the fee key, so not an independent approver. <a href="#pq">more →</a></dd></div>
           <div class="glass pf-card"><dt>pool shares</dt><dd>the program has no lock, limit or delay on shares: whoever holds them can withdraw their part at any time, fees included. locking the program doesn't lock shares. <a href="/#liquidity">earn with the pool →</a></dd></div>
         </dl>
-        <div class="pf-v"><b>verify it yourself</b><span>the fee key is stored in the pool account; open <a class="ext" id="f-pool-link" href="#fee-rule" rel="noopener">the pool on the explorer ↗</a> or read it with <code>client/state.mjs</code>. the upgrade key: <code>solana program show</code>, <a href="#upgrade-key">above</a>.</span></div>
+        <div class="pf-v"><b>verify it yourself</b><span>the fee key is stored in the pool account; open <a class="ext" id="f-pool-link" href="#fee-rule" rel="noopener">the pool on the explorer ↗</a> or read it with <code>client/state.mjs</code>. the program lock: <code>solana program show</code>, <a href="#upgrade-key">above</a>.</span></div>
       </section>
       <section class="credits glass pf-sec" id="credits" aria-labelledby="cr-h">
     <h2 id="cr-h">built with</h2>
@@ -171,7 +177,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof" aria-current="page">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>

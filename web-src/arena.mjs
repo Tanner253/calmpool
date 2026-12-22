@@ -6,6 +6,8 @@ import { $, el, svgEl, tween, reduced } from './ui.mjs';
 import { curveBook, formatGap } from './arena-records.mjs';
 import { historyPanel, winnerList, miniature } from './arena-history.mjs';
 import { validPoints, parseCurve, linkFor, pointsFromRule, exactFee, createTimeline } from './arena-remix.mjs';
+import { STARTS, roundText, resultText, perThousand, walletAppLinks } from './arena-words.mjs';
+import { feePct } from './fee-format.mjs';
 import { decode, fromHex, feeOf, encode, toHex, MIN_FEE, MAX_FEE } from '../client/math.mjs';
 
 // the four points: the fee when the pool is quiet, and after recent trades moved it about 1%, 5% and
@@ -23,7 +25,7 @@ const HEX = {
 };
 const MOCK = new URLSearchParams(location.search).has('mock');
 
-const fee = (ppm) => `${Number((ppm / 1e4).toFixed(ppm < 10_000 ? 2 : 1))}%`;
+const fee = (ppm) => feePct(ppm);
 const bps = (v) => `${v >= 0 ? '+' : '\u2212'}${Math.abs(v).toFixed(1)}`;
 const clamp = (p) => Math.max(MIN, Math.min(MAX, p));
 const snap = (p) => clamp(p < 1000 ? Math.round(p / 10) * 10 : p < 10_000 ? Math.round(p / 50) * 50 : Math.round(p / 500) * 500);
@@ -46,6 +48,7 @@ let pts = sample(live.g);
 let preset = `v${live.version}`;
 let mine = null; // the id of this visitor's latest score, marked on the board
 let roundId = null, original = null, boardCurves = [];
+let appLinks = []; // on a phone with no wallet: the links that open this curve in a wallet app
 const timeline = createTimeline();
 const samePoints = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const tools = { undo: $('ar-undo'), redo: $('ar-redo'), reset: $('ar-reset'), finish: $('ar-finish'), copy: $('ar-copy') };
@@ -193,13 +196,22 @@ svg.addEventListener('keydown', (e) => {
 });
 
 // presets: where to start, and the flat fees to lose with
-const preEl = $('ar-pre');
+const preEl = $('ar-pre'), startsEl = $('ar-starts');
+startsEl.append(...STARTS.map((s) => {
+  const b = el('button', 'ar-start');
+  b.type = 'button';
+  b.dataset.start = s.id;
+  b.append(miniature(s.points), el('b', '', s.id), el('span', '', s.say));
+  b.addEventListener('click', () => change(s.points, true, s.id));
+  return b;
+}));
 function paintPresets() {
+  for (const b of startsEl.children) b.setAttribute('aria-pressed', String(preset === b.dataset.start));
   preEl.replaceChildren(...presets().map(([name, p]) => {
     const b = el('button', 'chip', name);
     b.type = 'button';
     b.setAttribute('aria-pressed', String(preset === name));
-    b.addEventListener('click', () => change(p, true, name));
+    b.addEventListener('click', () => { change(p, true, name); preEl.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); });
     return b;
   }));
 }
@@ -213,6 +225,7 @@ function paintTools() {
   tools.undo.disabled = !timeline.canUndo || drag !== null;
   tools.redo.disabled = !timeline.canRedo || drag !== null;
   tools.copy.disabled = !validPoints(pts);
+  keepCurve();
   $('ar-source').hidden = $('ar-key-source').hidden = !original;
   const layer = layers.original;
   layer.replaceChildren();
@@ -442,10 +455,11 @@ function result(r) {
   res.classList.remove('stale', 'pass', 'fail');
   res.classList.add(r.pass ? 'pass' : 'fail');
   const gap = r.lead ?? r.heldOut.you - r.heldOut.live;
+  const words = resultText({ gap, margin: r.margin, version: r.version, pass: r.pass });
   const head = el('div', 'ar-v');
-  head.append(el('span', `ar-pill ${r.pass ? 'pass' : 'fail'}`, r.pass ? 'you beat it' : `v${r.version} holds`));
-  const big = el('b', 'ar-gap', bps(0));
-  head.append(big, el('span', 'ar-gap-k', `bps a day vs. v${r.version} on held-out days · needs ${bps(r.margin)}`));
+  const big = el('b', 'ar-gap', perThousand(0));
+  head.append(el('b', 'ar-head', words.head), big, el('span', 'ar-than', words.than),
+    el('span', 'ar-gap-k', `${formatGap(gap)} bps a day on held-out days, the ones the ai never trained on. ${words.bar} (${bps(r.margin)} bps).`));
   const rows = el('div', 'ar-rows');
   for (const [k, sub, s] of [['training days', 'what the ai tunes on', r.train], ['held-out days', 'the days that decide it', r.heldOut]]) {
     // each row on its own scale: training scores run far larger than held-out ones
@@ -515,7 +529,7 @@ function result(r) {
     head.after(comparison);
   }
   res.prepend(el('p', 'rm-stale', 'previous result · score your edits to update'));
-  tween(big, gap, formatGap, reduced() ? 0 : 1100);
+  tween(big, gap, perThousand, reduced() ? 0 : 1100);
   if (matchMedia('(max-width: 900px)').matches) res.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
 }
 
@@ -587,7 +601,7 @@ async function board(fresh = false) {
     if (row.eligible) who.append(el('span', 'ar-elig', 'eligible'));
     li.append(el('span', 'ar-i', String(row.rank ?? i + 1)), who,
       el('b', 'ar-ho', Number.isFinite(h) ? bps(h) : '\u00b7'), el('span', `ar-g${g !== null && g > 0 ? ' up' : ''}`, g === null ? '' : bps(g)),
-      el('span', `ar-pill ${shipped ? 'ship' : pass ? 'pass' : 'fail'}`, pass || shipped ? 'beat it' : 'short'));
+      el('span', `ar-pill ${shipped ? 'ship' : pass ? 'pass' : 'fail'}`, pass || shipped ? 'beat it' : 'below the bar'));
     const actions = el('div', 'rm-board');
     const points = shapes[i];
     if (points) {
@@ -638,13 +652,13 @@ async function mock(path, opt) {
 }
 
 // ---- start --------------------------------------------------------------------------------------------
-let hours = null;
+let round = null;
 function liveLine() {
   const t = [];
-  if (Number.isFinite(live.heldOut)) t.push(`live v${live.version}${live.author ? ` (written by ${W8short(live.author)})` : ''} scores ${bps(live.heldOut)} bps a day on held-out days. beat it by 1.`);
-  if (hours && !MOCK) t.push(`scored on the last ${hours} hours of real trading.`);
+  if (Number.isFinite(live.heldOut)) t.push(`to beat: v${live.version}${live.author ? ` (written by ${W8short(live.author)})` : ''}, at ${bps(live.heldOut)} bps a day on days the ai never trained on. you need ${bps(live.heldOut + 1)}.`);
   if (MOCK) t.unshift('test mode. all scores, wallets and prizes are simulated.');
   $('ar-live').textContent = t.join(' ');
+  $('ar-round').textContent = round && !MOCK ? roundText(round) : '';
 }
 paintPresets();
 frame();
@@ -660,6 +674,9 @@ async function loadRound(fresh = false) {
   catch {}
   if (!j?.dataset?.id || !j.champion?.rule) {
     msg.textContent = 'the round is unavailable. try again in a minute.';
+    round = null;
+    $('ar-live').textContent = 'the round is not answering. you can still draw a curve and copy its link.';
+    $('ar-round').textContent = '';
     btn.textContent = 'retry round';
     boardEl.replaceChildren(el('p', 'ar-empty', 'waiting for the next round.'));
     refreshRecords();
@@ -678,7 +695,7 @@ async function loadRound(fresh = false) {
   live.author = typeof c.author === 'string' && c.author !== 'ai' ? c.author : null;
   roundId = j?.dataset?.id ?? null;
   const d = j?.dataset ?? {}, hh = (num(d.trainHours) ?? 0) + (num(d.heldOutHours) ?? 0);
-  hours = hh > 0 ? Math.round(hh) : null;
+  round = { cycle: num(d.cycle), at: d.at, hours: hh > 0 ? Math.round(hh) : null };
   liveLine();
   refreshRecords();
   if (fresh) boardEl.replaceChildren(el('p', 'ar-empty', 'reading the new board…'));
@@ -765,7 +782,8 @@ wBtn.addEventListener('click', async () => {
   // No real wallet or real signature is involved in a practice round.
   const ws = MOCK ? [{ name: 'practice wallet' }] : m.signers();
   wList.hidden = false;
-  if (!ws.length) { wList.replaceChildren(el('p', 'ar-wnone', 'no solana wallet found in this browser. install phantom or solflare, then reload this page.')); return; }
+  if (!ws.length) { noWallet(); return; }
+  appLinks = [];
   wList.replaceChildren(...ws.map((w) => {
     const b = el('button', 'chip ar-wpick');
     b.type = 'button';
@@ -780,6 +798,17 @@ wBtn.addEventListener('click', async () => {
     return b;
   }));
 });
+// a phone's browser has no wallet: the wallet app opens this page itself, with the curve on screen
+function keepCurve() {
+  if (!appLinks.length || !validPoints(pts)) return;
+  walletAppLinks(location.origin, pts).forEach((l, i) => { appLinks[i].href = l.href; });
+}
+function noWallet() {
+  wList.hidden = false;
+  if (!matchMedia('(pointer: coarse)').matches) { wList.replaceChildren(el('p', 'ar-wnone', 'no solana wallet found in this browser. install phantom or solflare, copy your curve link, then reload this page.')); return; }
+  appLinks = walletAppLinks(location.origin, pts).map(({ name, href }) => { const a = el('a', 'chip ar-wapp', `open in ${name}`); a.href = href; a.rel = 'noopener noreferrer'; return a; });
+  wList.replaceChildren(el('p', 'ar-wnone', 'no wallet in this browser. open this page in your wallet app: your curve comes with you.'), ...appLinks);
+}
 function paintMe() {
   wBtn.hidden = Boolean(me);
   wMe.hidden = !me;
@@ -816,5 +845,6 @@ if (MOCK) {
   $('ah-h').textContent = 'my curves · test mode';
   $('aw-h').textContent = 'community wins · test mode';
 }
-walletMod().catch(() => {});
+// on a phone the way into the wallet app is offered without a tap, once wallets have had time to appear
+walletMod().then((m) => setTimeout(() => { if (!MOCK && !me && wList.hidden && matchMedia('(pointer: coarse)').matches && !m.signers().length) noWallet(); }, 1500)).catch(() => {});
 loadBounty();

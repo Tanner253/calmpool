@@ -2,7 +2,9 @@
 import { config, demoLabel, reveals } from './ui.mjs';
 import { applySite } from './site.mjs';
 import { caCopy } from './launch.mjs';
+import { menus } from './chrome.mjs';
 
+menus();
 applySite();
 caCopy();
 if (document.getElementById('lock-calculator')) import('./lock-calculator.mjs');

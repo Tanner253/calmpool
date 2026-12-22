@@ -83,7 +83,7 @@ check(/waiting period/.test(how), 'how: new rules wait in public');
   check(/<details class="glass e-risk reveal" id="lp-risk">\s*<summary><span class="e-sum">what can go wrong<\/span>/.test(liq), '#liquidity: one "what can go wrong", closed by default');
   check(/id="il-in"/.test(liq) && /id="il-chart"/.test(liq) && /id="il-lp">−29%/.test(liq) && /id="il-hold">−25%/.test(liq), '#liquidity: the impermanent-loss chart starts at −50% (−29% vs −25%)');
   const v = visible(liq);
-  for (const c of ['not a forecast', 'upgrade key', 'paid in $calm', '0.01% to 10%', 'posted at launch', 'worth less than you put in', 'nothing to claim', 'no withdraw fee', 'impermanent']) {
+  for (const c of ['not a forecast', 'locked since 2026-12-20', 'paid in $calm', '0.01% to 10%', 'posted at launch', 'worth less than you put in', 'nothing to claim', 'no withdraw fee', 'impermanent']) {
     const n = v.split(c).length - 1;
     check(n <= 1 && (n === 1 || c === 'impermanent'), `#liquidity: "${c}" said once (${n})`);
   }
@@ -116,7 +116,7 @@ check(/waiting period/.test(how), 'how: new rules wait in public');
   // that swaps on mainnet stay ed25519; never a blanket "quantum-safe calm", never a "first"
   const sec = (id) => pf.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0] || '';
   const pq = visible(sec('pq')), eg = visible(sec('edgenet'));
-  check(/post-quantum signatures, for fee-rule proposals only/.test(pq) && /fee-rule proposals only/.test(pq) && /swaps, wallets and the upgrade key use solana's usual ed25519/.test(pq), 'proof #pq: post-quantum scoped to fee-rule proposals; swaps stay ed25519');
+  check(/post-quantum signatures, for fee-rule proposals only/.test(pq) && /fee-rule proposals only/.test(pq) && /swaps and wallets use solana's usual ed25519/.test(pq), 'proof #pq: post-quantum scoped to fee-rule proposals; swaps stay ed25519');
   check(/edgenet test cluster, not mainnet/.test(eg) && /temporary/.test(eg) && /raw outputs/.test(eg) && /no mainnet key/.test(eg), 'proof #edgenet: labelled a test cluster, temporary, raw outputs kept');
   check(!retired.filter((re) => re.source !== 'post-quantum').some((re) => re.test(pq + eg)), 'proof #pq, #edgenet: no other retired words');
   check(/placeholder/.test(eg), 'proof #edgenet: the test rule\'s placeholder certificate is disclosed');
@@ -194,7 +194,7 @@ for (const page of ['index.html', 'how.html', 'arena.html', 'proof.html']) check
     check(bar.includes(`<code class="lb-v" data-ca-full>${CA}</code>`) && /data-copy-ca/.test(bar) && html.indexOf('launch-bar') < html.indexOf('<header class="top"'), `${page}: the ca and a copy button above the header`);
     check(foot.includes(`<code data-ca-full>${CA}</code>`) && /data-copy-ca/.test(foot), `${page}: the ca and a copy button in the footer`);
     const top = html.match(/<header class="top"[\s\S]*?<\/header>/)?.[0] || '';
-    const here = page === 'index.html' ? 'href="#swap" data-open-swap' : page === 'trade.html' ? 'href="#swap"' : 'href="/trade"';
+    const here = page === 'index.html' ? 'href="#swap" data-open-swap' : page === 'trade.html' ? 'href="#swap"' : 'href="/trade#swap"';
     check(top.includes(`<a class="btn sm primary${page === 'index.html' ? ' mag' : ''}" ${here}>buy $calm</a>`), `${page}: "buy $calm" in the header opens the swap here`);
     const buys = [...html.matchAll(/<(a|button)\b[^>]*>(?:(?!<\/\1>)[\s\S])*?buy (?:\$calm|here)/g)].map((m) => m[0]);
     check(buys.length > 1 && buys.every((b) => b.includes(here) && !b.includes('pump.fun')), `${page}: all ${buys.length} buy links open the in-house swap`);
@@ -250,12 +250,16 @@ for (const page of ['index.html', 'how.html', 'arena.html', 'proof.html']) check
   const { verdict, FLAT_PPM } = await import('../web-src/feenow.mjs');
   check(FLAT_PPM === 2500, 'right now: compared with a 0.25% pool');
   const v = (p, s) => verdict(p, s, 900);
-  check(v(900, 'buy').word === 'cheapest it gets' && v(900, 'buy').vs === '~2.8x cheaper than a 0.25% pool' && v(900, 'buy').tone === 'calm', 'right now: the floor reads cheapest it gets, ~2.8x cheaper');
+  check(v(900, 'buy').word === 'about the lowest it charges' && v(900, 'buy').vs === "a 0.25% pool's fee is ~2.8x this" && v(900, 'buy').tone === 'calm', 'right now: the floor reads about the lowest it charges, with the multiple');
   check(v(2500, 'sell').tone === 'even' && v(4200, 'sell').tone === 'warm' && v(4200, 'sell').vs === "~1.7x a 0.25% pool's fee", 'right now: dearer than a normal dex says so, with the multiple');
   check(v(42000, 'sell').word === 'panic pricing' && v(42000, 'sell').tone === 'hot' && v(12000, 'buy').word === 'chase pricing', 'right now: 1% and up is panic (sell) or chase (buy) pricing');
   for (const page of ['index.html', 'trade.html']) {
     const html = readFileSync(join(WEB, page), 'utf8');
-    check(/data-nowfee[^>]*hidden/.test(html) && !/data-nowfee[^>]*>[^<]+</.test(html), `${page}: the right-now strip starts empty and hidden: live numbers only`);
+    // on /trade the strip holds its place from the first paint, so the page does not jump; it must hold it without a figure
+    if (page === 'trade.html') {
+      const strip = html.match(/<div class="nowfee nf-wide" data-nowfee[^>]*>.*/)?.[0] ?? '', words = strip.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+      check(/^reading the fee…\s+buying\s+·\s+selling\s+·$/.test(words), `${page}: before the pool is read the right-now strip holds its place with no number in it`);
+    } else check(/data-nowfee[^>]*hidden/.test(html) && !/data-nowfee[^>]*>[^<]+</.test(html), `${page}: the right-now strip starts empty and hidden: live numbers only`);
     check(/>fee on this trade<\/dt><dd id="q-fee">/.test(html), `${page}: the swap says the fee on this trade before signing`);
   }
 }

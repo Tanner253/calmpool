@@ -37,6 +37,34 @@
   .ah-row .chip { padding: .45rem .6rem; font-size: .8rem; }
 }
 
+/* three steps: pick a start, nudge a point, press score */
+.ar-live { margin-bottom: .3rem; }
+.ar-round { margin: 0 0 1.5rem; color: var(--mute); }
+.ar-no { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-right: .5rem; border-radius: 50%; font-size: .78rem; font-weight: 700; font-style: normal; color: #06121c; background: var(--calm-hi); }
+.ar-ed .ar-two { margin: .2rem 0 .5rem; font-size: .9rem; font-weight: 650; color: var(--text); }
+.ar-two span { margin-left: .35rem; font-weight: 450; color: var(--mute); }
+.ar-starts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .85rem; }
+.ar-start { display: grid; justify-items: start; gap: .12rem; min-width: 0; padding: .7rem .8rem .75rem; border-radius: 16px; font: inherit; text-align: left; color: var(--text); background: rgba(255, 255, 255, .035); border: 1px solid var(--stroke-2); cursor: pointer; transition: border-color .2s, background .2s, transform .2s var(--ease); }
+.ar-start:hover { border-color: var(--calm-hi); transform: translateY(-2px); }
+.ar-start:active { transform: none; }
+.ar-start[aria-pressed="true"] { background: rgba(110, 155, 192, .2); border-color: var(--calm-hi); }
+.ar-start .ah-spark { max-width: 104px; margin-bottom: .2rem; }
+.ar-start b { font-size: .95rem; font-weight: 650; }
+.ar-start span { font-size: .78rem; line-height: 1.35; color: var(--mute); }
+.ar-start[data-start="harsh"] .ah-spark { color: var(--panic-hi); }
+.ar-head { font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
+.ar-than { font-size: .92rem; line-height: 1.4; }
+.ar-gap-k { margin-top: .4rem; line-height: 1.45; }
+.ar-wapp { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem 1rem; }
+#ar-bounty { margin-top: 1.6rem; }
+.bo-hold { grid-column: 1 / -1; font-size: .84rem; color: var(--calm-hi); }
+@media (max-width: 510px) {
+  .ar-starts { gap: .4rem; }
+  .ar-start { padding: .6rem .55rem .65rem; }
+  .ar-start span { font-size: .72rem; }
+  .ar-two span { display: block; margin: .15rem 0 0 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ar-start, .ar-start:hover { transition: none; transform: none; } }
 /* Editable links and comparison. Keep the live rule visible under the original. */
 .ar-ed { --rm-mint: #86e0c4; }
 .rm-tools, .rm-starters, .rm-board, .rm-base { display: flex; align-items: center; gap: .5rem; }

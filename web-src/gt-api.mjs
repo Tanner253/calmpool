@@ -14,7 +14,10 @@
 //   GET /api/gt/pump                              { source, points, trades, from, to, complete }   the coin's price
 //                                                 on pump.fun (its curve; its canonical PumpSwap pool once
 //                                                 graduated): one point a minute, [time, SOL per coin], the
-//                                                 last trade's price that minute, over the last 300 trades
+//                                                 last trade's price that minute, over the last 300 trades;
+//                                                 pool: PumpSwap's reserves as its newest trade left them, with
+//                                                 that trade's sig, slot and time (null when not known)
+//                                                 ?tape=1 adds tape: those PumpSwap trades themselves (TAPE_FIELDS below)
 //
 // Load: every route is cached at Vercel's edge (s-maxage) and served stale while one request refreshes it
 // (stale-while-revalidate), so the upstream sees about one read per route per region per s-maxage however
@@ -30,7 +33,7 @@
 // returned or logged. Read-only (GET), any origin, a per-IP budget.
 /* global __CALM_DEPLOYMENTS__, __CALM_DEFAULT_CLUSTER__ */
 import { eventsFromTx, dec, ratio } from '../site-src/pool-events.mjs';
-import { curveTick, ammTick } from '../site-src/venue-legs.mjs';
+import { curveTick, ammTick, ammTrades } from '../site-src/venue-legs.mjs';
 import { base58 } from '../client/state.mjs';
 
 export { eventsFromTx, dec, ratio };
@@ -388,6 +391,16 @@ async function gtCloses(pool, since) {
   gtCandleCache.pts = out;
   return out;
 }
+// whether a transaction that is not a trade moved the coin in PumpSwap's vault (liquidity added or taken out)
+const vaultMoved = (tx, pool) => {
+  const of = (l) => (l || []).find((b) => b.owner === pool && b.mint === DEP.mintA)?.uiTokenAmount?.amount;
+  return of(tx.meta?.preTokenBalances) !== of(tx.meta?.postTokenBalances);
+};
+// tape: every PumpSwap trade of the same read, oldest first in chain order, one array a trade (web-src/shadow.mjs
+// replays it). t unix s; i the transaction's place in its slot (null if not given); sell 0 or 1; sol lamports (what a buy paid in all,
+// what a sell drew before fees); coin units; base and quote the reserves it was priced on, before it (quote with
+// the pool's virtual reserve); fee lamports charged; bps the rates charged, summed. null while on the curve.
+const TAPE_FIELDS = ['t', 'slot', 'i', 'sig', 'sell', 'sol', 'coin', 'base', 'quote', 'fee', 'bps'];
 async function pumpSeries() {
   if (pumpCache.body && Date.now() - pumpCache.at < 30_000) return pumpCache.body;
   if (!PUMP) throw Object.assign(new Error('this coin has no pump.fun curve'), { status: 404 });
@@ -404,18 +417,22 @@ async function pumpSeries() {
   const byMin = new Map();
   if (hist) for (const [t, p] of hist.points) if (t <= gradMin) byMin.set(t, p);
   if (closes) for (const [t, p] of closes) byMin.set(t, p);
-  let trades = 0;
+  let trades = 0, pool = null;
+  const tape = [];
   for (const tx of [...(txs || [])].reverse()) { // oldest first, so each minute keeps its last trade
     if (tx.meta?.err) continue;
+    if (amm) for (const l of ammTrades(tx, address)) tape.push([tx.blockTime || l.t, tx.slot, tx.transactionIndex ?? null, tx.transaction.signatures[0], l.buy ? 0 : 1, ...[l.sol, l.coin, l.base, l.quote, l.fee].map(Number), l.bps]);
     const k = amm ? ammTick(tx, address) : curveTick(tx, DEP.mintA);
-    if (!k || !Number.isFinite(k.price)) continue;
+    if (!k || !Number.isFinite(k.price)) { if (pool && vaultMoved(tx, address)) pool = null; continue; }
     trades++;
+    if (amm) pool = k.virtualQuote == null ? null : { sig: tx.transaction?.signatures?.[0] ?? null, slot: tx.slot ?? null, t: tx.blockTime || k.t, base: String(k.base), quote: String(k.quote), virtualQuote: String(k.virtualQuote), supply: String(k.supply), fees: k.fees };
     byMin.set(Math.floor((tx.blockTime || k.t) / 60) * 60, k.price);
   }
   const points = [...byMin].sort((a, b) => a[0] - b[0]);
   const now = Math.floor(Date.now() / 1000);
   const body = {
-    cluster: CLUSTER, source: amm ? 'pumpswap' : 'curve', points, trades, from: points[0]?.[0] ?? now, to: now,
+    cluster: CLUSTER, source: amm ? 'pumpswap' : 'curve', points, trades, pool, from: points[0]?.[0] ?? now, to: now,
+    tape: amm && txs ? { fields: TAPE_FIELDS, rows: tape } : null,
     complete: amm ? Boolean(hist && closes) : (txs?.length ?? 0) < 300,
     graduated: hist ? { t: hist.graduated.t, tx: hist.graduated.tx } : null,
     sources: amm ? { curve: hist ? 'chain, saved at graduation' : null, pumpswap: closes ? 'geckoterminal minute closes, then chain (latest 300 trades)' : 'chain (latest 300 trades)' } : { curve: 'chain' },
@@ -438,9 +455,11 @@ export default async function handler(req, res) {
     res.setHeader('cache-control', maxAge ? `public, max-age=${Math.min(maxAge, 60)}, s-maxage=${maxAge}${swr ? `, stale-while-revalidate=${swr}, stale-if-error=${swr}` : ''}` : 'no-store');
     return res.status(code).json(body);
   };
-  const ok = (route, body) => send(200, body, ...EDGE[route]);
+  // the trades themselves only when asked for (?tape=1): every open page polls this route, one panel draws them
+  const trim = (body) => { if (route !== 'pump' || u.searchParams.get('tape') === '1') return body; const { tape: _, ...rest } = body; return rest; };
+  const ok = (route, body) => send(200, trim(body), ...EDGE[route]);
   // the upstream failed: this instance's last good answer, marked, cached briefly so the next try comes soon
-  const stale = (route) => { const c = LAST[route]; return c?.body ? send(200, { ...c.body, stale: true, staleSec: Math.round((Date.now() - c.at) / 1000) }, 5, 30) : null; };
+  const stale = (route) => { const c = LAST[route]; return c?.body ? send(200, trim({ ...c.body, stale: true, staleSec: Math.round((Date.now() - c.at) / 1000) }), 5, 30) : null; };
   if (req.method !== 'GET') return send(405, { error: 'GET only' });
   const u = new URL(req.url, 'http://x');
   const route = u.pathname.split('/').filter(Boolean).at(-1);

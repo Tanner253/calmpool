@@ -10,6 +10,7 @@
 // pan, pinch or ctrl+scroll to zoom. The trunk runs across wide screens and up tall ones. Live data
 // comes from /api/gt/tree (schema 1); the demo grows to the same shape.
 import { $, el, svgEl, reduced, exUrl } from './ui.mjs';
+import { feePct } from './fee-format.mjs';
 import { decode, feeOf } from '../client/math.mjs';
 
 // who wrote a version: the ai, or a wallet (author: { kind: 'wallet', address }, from /arena's bounty)
@@ -22,7 +23,7 @@ const ago = (ms) => {
   const s = Math.max(1, (Date.now() - ms) / 1000);
   return s < 90 ? `${Math.round(s)}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${(s / 3600).toFixed(s < 36000 ? 1 : 0)}h ago` : `${Math.round(s / 86400)}d ago`;
 };
-const fee = (x) => (x == null || !Number.isFinite(x) ? '·' : `${x < 1 ? x.toFixed(2) : x.toFixed(x < 10 ? 1 : 0)}%`);
+const fee = (x) => (x == null ? '·' : feePct(x * 1e4)); // x in percent, as the tree API gives it
 const OPS = { mutation: 'a tweak of one parent', crossover: 'a cross of two parents', random: 'a fresh random rule', claude: 'a suggested rule', seed: 'the live rule' };
 const STATUS = { live: 'live', retired: 'retired', proposed: 'proposed, in its waiting period', finalist: 'a finalist', rejected: 'a finalist, not enough better', tested: 'tested, never shipped' };
 const hashU = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -211,6 +212,25 @@ export function gateOf(c, trunk = []) {
     cycle: c.cycle, at: Date.parse(c.finished || c.started) || null, scored: G.scored ?? c.evaluated ?? null,
     trainGain: tb != null && tl ? (tb / tl - 1) * 100 : null, liveV: trunk.find((n) => n.id === c.live)?.version ?? null, heldBest, heldLive, margin, verdict, shippedV, tx,
   };
+}
+// the searches with both sides measured on the same unseen trades, oldest first
+export const scorePairs = (cycles = [], trunk = [], max = 24) => [...cycles]
+  .filter((c) => c?.cycle != null).sort((x, y) => x.cycle - y.cycle).map((c) => gateOf(c, trunk))
+  .filter((r) => Number.isFinite(r.heldBest) && Number.isFinite(r.heldLive))
+  .map((r) => ({ cycle: r.cycle, best: r.heldBest, live: r.heldLive, margin: r.margin ?? 0, liveV: r.liveV, shippedV: r.shippedV, verdict: r.verdict }))
+  .slice(-max);
+// the searches that shipped a version but have no saved pair, so the chart can't draw them: said beside it
+export const scoreGaps = (cycles = [], trunk = []) => [...cycles]
+  .filter((c) => c?.cycle != null).sort((x, y) => x.cycle - y.cycle).map((c) => gateOf(c, trunk))
+  .filter((r) => r.shippedV != null && !(Number.isFinite(r.heldBest) && Number.isFinite(r.heldLive)))
+  .map((r) => ({ cycle: r.cycle, shippedV: r.shippedV }));
+export const gapsText = (gaps, max = 24) => `up to ${max} searches are drawn, the latest ones.${gaps.length ? ` not drawn, because no such pair was saved: ${gaps.map((g) => `search ${g.cycle}, which shipped v${g.shippedV}`).join('; ')}.` : ''}`;
+const signed = (v) => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(2)}`;
+export const pairGap = (p) => signed(p.best - p.live);
+export function pairText(p) {
+  const v = p.liveV != null ? `v${p.liveV}` : 'the live rule';
+  const end = p.verdict === 'shipped' ? `it shipped as v${p.shippedV}.` : p.verdict === 'proposed' ? 'it is proposed.' : `${v} stayed.`;
+  return `search ${p.cycle}: its best scored ${p.best.toFixed(2)}, ${v} scored ${p.live.toFixed(2)}. that is ${pairGap(p)} bps a day; it needed +${p.margin}. ${end}`;
 }
 // "version 2 has held off 4,970 challengers in 3 searches": the searches run while it was live, none of them through the gate
 export function gateRecord(cycles = [], trunk = [], now = Date.now(), next = null, rollup = null) {
@@ -831,10 +851,10 @@ export function renderVersions(src, { demo }) {
     const day = T.all.filter((n) => n.t <= at && n.t > at - win && n.version == null && n.status !== 'live');
     const shipped = T.trunk.filter((n) => n.version != null && shipAt(n) <= at && shipAt(n) > at - win);
     for (const e of document.querySelectorAll('#versions [data-span]')) e.textContent = spanText().replace(' hours', 'h').replace(/^(hour|day)$/, 'last $1');
-    const best = day.reduce((m, n) => Math.max(m, n.score ?? 0), 0);
+    const lastPair = scorePairs(data?.cycles || [], T.trunk).at(-1);
     $('tg-tested').textContent = nfmt(triedIn(at - win, at));
     $('tg-shipped').textContent = String(shipped.length);
-    $('tg-best').textContent = best ? best.toFixed(1) : '·';
+    $('tg-best').textContent = lastPair ? pairGap(lastPair) : '·';
     const vers = T.trunk.filter((n) => n.version != null);
     // versions are numbered from 0 or 1, all of them shipped
     const vn = vers.map((n) => n.version);
@@ -850,24 +870,63 @@ export function renderVersions(src, { demo }) {
   const span = () => { const t0 = T.all.find((n) => n !== T.root && n.version == null)?.t ?? Date.now() - 3600_000; return Math.max(3600_000, Date.now() - t0); };
   const spanText = () => { const h = span() / 3600_000; return h < 1.5 ? 'hour' : h < 23.5 ? `${Math.round(h)} hours` : 'day'; };
   const replayLabel = () => `replay the last ${spanText().replace(' hours', 'h')}`;
+  /* each search's best rule against the live rule, on the same unseen trades. the trades change from
+     search to search, so a pair can be compared and two pairs cannot: no line joins them */
+  let scoreAt = null, scoreW = 0;
   function paintScore() {
-    const box2 = $('score');
+    const box2 = $('score'), wrap = $('score-wrap');
     if (!box2 || !T) return;
-    const pts = [];
-    let best = -1;
-    for (const n of T.all) if (n.score != null && n !== T.root && n.t <= Date.now() && n.score > best) { best = n.score; pts.push([n.t, best]); }
-    if (pts.length < 2) { $('score-wrap').hidden = true; return; }
-    $('score-wrap').hidden = false;
-    const t0 = pts[0][0], t1 = Date.now(), lo = Math.floor(pts[0][1] - 4), hi = Math.ceil(best + 2);
-    const w = 600, h = 150, X = (t) => ((t - t0) / Math.max(1, t1 - t0)) * w, Y = (v) => h - ((v - lo) / (hi - lo)) * h;
-    let d = `M0 ${Y(pts[0][1]).toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) d += ` H${X(pts[i][0]).toFixed(1)} V${Y(pts[i][1]).toFixed(1)}`;
-    d += ` H${w}`;
-    const s = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': `the best score found rose from ${pts[0][1].toFixed(1)} to ${best.toFixed(1)}` });
-    s.append(svgEl('path', { d: `${d} V${h} H0 Z`, class: 'sarea' }), svgEl('path', { d, class: 'sline', 'vector-effect': 'non-scaling-stroke' }));
-    box2.replaceChildren(s);
-    $('score-lo').textContent = ago(t0); $('score-hi').textContent = `now · best ${best.toFixed(1)}`;
+    const ps = scorePairs(data?.cycles || [], T.trunk);
+    if (ps.length < 2) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    if ($('score-gaps')) $('score-gaps').textContent = gapsText(scoreGaps(data?.cycles || [], T.trunk));
+    const w = scoreW = Math.round(box2.clientWidth);
+    if (!w) return; // the simple view hides it: the resize observer draws it once it shows
+    const h = 210, L = 34, Rr = 14, tp = 14, bt = 26;
+    // drawn as the lead over the live rule: 0 is the live rule on that search's own trades
+    const all = ps.flatMap((p) => [p.best - p.live, 0, p.margin]);
+    const pad = Math.max(0.3, (Math.max(...all) - Math.min(...all)) * 0.1), lo = Math.min(...all) - pad, hi = Math.max(...all) + pad;
+    const X = (i2) => L + ((w - L - Rr) * (i2 + 0.5)) / ps.length, Y = (v) => tp + (1 - (v - lo) / (hi - lo)) * (h - tp - bt);
+    const had = document.activeElement?.closest?.('#score');
+    const g = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, tabindex: 0, role: 'group', 'aria-label': 'each search: its best rule against the live rule on the same unseen trades. use the left and right arrow keys', 'aria-describedby': 'score-say' });
+    const stepV = [1, 2, 5, 10, 20, 50].find((q) => (hi - lo) / q <= 5) || 100;
+    for (let v = Math.ceil(lo / stepV) * stepV; v <= hi; v += stepV) {
+      const t = svgEl('text', { class: 'sax', x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' });
+      t.textContent = v > 0 ? `+${v}` : v < 0 ? `\u2212${-v}` : '0';
+      g.append(svgEl('line', { class: v === 0 ? 'szero' : 'sgrid', x1: L, x2: w - Rr, y1: Y(v), y2: Y(v) }), t);
+    }
+    const every = Math.ceil(ps.length / Math.max(2, Math.floor((w - L) / 46)));
+    const marks = ps.map((p, i2) => {
+      const x = X(i2), m = svgEl('g', { class: `spair${p.best > p.live ? ' up' : ''}${p.shippedV != null ? ' ship' : ''}` });
+      const half = (w - L - Rr) / ps.length / 2;
+      m.append(svgEl('line', { class: 'sbar', x1: x - half * 0.7, x2: x + half * 0.7, y1: Y(p.margin), y2: Y(p.margin) }),
+        svgEl('line', { class: 'sstem', x1: x, x2: x, y1: Y(0), y2: Y(p.best - p.live) }),
+        svgEl('circle', { class: 'slive', cx: x, cy: Y(0), r: 3.5 }), svgEl('circle', { class: 'sbest', cx: x, cy: Y(p.best - p.live), r: 5 }));
+      if ((ps.length - 1 - i2) % every === 0) { const t = svgEl('text', { class: 'sax', x, y: h - 6, 'text-anchor': 'middle' }); t.textContent = `#${p.cycle}`; m.append(t); }
+      g.append(m);
+      return m;
+    });
+    let at = ps.findIndex((p) => p.cycle === scoreAt);
+    const show = (i2, keep = true) => {
+      at = Math.max(0, Math.min(ps.length - 1, i2));
+      if (keep) scoreAt = at === ps.length - 1 ? null : ps[at].cycle; // null: follow the latest search
+      marks.forEach((m, k) => m.classList.toggle('on', k === at));
+      const words = pairText(ps[at]);
+      if ($('score-say').textContent !== words) $('score-say').textContent = words;
+    };
+    const near = (e) => { const r = g.getBoundingClientRect(); show(Math.round(((e.clientX - r.left - L) / (w - L - Rr)) * ps.length - 0.5)); };
+    g.addEventListener('pointermove', near);
+    g.addEventListener('pointerdown', near);
+    g.addEventListener('keydown', (e) => {
+      const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: ps.length - 1 }[e.key];
+      if (to == null) return;
+      e.preventDefault(); show(to);
+    });
+    show(at < 0 ? ps.length - 1 : at, at >= 0);
+    box2.replaceChildren(g);
+    if (had) g.focus({ preventScroll: true });
   }
+  if ($('score') && window.ResizeObserver) new ResizeObserver(() => { if (Math.abs($('score').clientWidth - scoreW) > 1) paintScore(); }).observe($('score'));
 
   /* the fee curve: the rule itself when the search published it, else a sketch from its two fees */
   const hexBytes = (h) => (typeof h === 'string' && /^[0-9a-f]+$/i.test(h) && h.length % 2 === 0 ? Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16)) : []);
@@ -936,7 +995,7 @@ export function renderVersions(src, { demo }) {
     const rows = $('vd-rows');
     rows.replaceChildren();
     const row = (k, v, pro) => { const r = el('div', pro ? 'pro-only' : ''); r.append(el('dt', '', k), el('dd', '', v)); rows.append(r); };
-    if (n.score != null) row('score', `${n.score.toFixed(1)} bps a day`, true);
+    if (n.score != null) row('training score', `${n.score.toFixed(1)} bps a day`, true);
     if (n.heldOut != null) row('on unseen data', `${n.heldOut.toFixed(1)} bps a day`, true);
     row('made by', OPS[n.op] || n.op, true);
     {
@@ -991,7 +1050,7 @@ export function renderVersions(src, { demo }) {
     if (!n) { tip.hidden = true; return; }
     tip.replaceChildren(
       el('b', '', n.version != null ? `version ${n.version}` : STATUS[n.status] || n.status),
-      el('span', '', `${fee(n.feeCalm)} when calm${n.score != null ? ` · score ${n.score.toFixed(1)}` : ''}`),
+      el('span', '', `${fee(n.feeCalm)} when calm${n.score != null ? ` · training score ${n.score.toFixed(1)}` : ''}`),
       el('span', 'm', `${OPS[n.op] || n.op}${n.ps.length ? `, from ${n.ps.map((p) => who(p, n)).join(' + ')}` : ''}`),
     );
     tip.hidden = false;

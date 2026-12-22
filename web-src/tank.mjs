@@ -3,6 +3,7 @@
 // fees fall in as drops while you watch, and a deposit typed into the card raises the water and
 // lights "your slice". The apr is etched on the glass.
 import { reduced, tinySol } from './ui.mjs';
+import { tradesState, TRADES_SAY } from './health.mjs';
 
 const BLUE = [110, 155, 192], HI = [169, 203, 230], RED = [229, 72, 77];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -164,11 +165,12 @@ export function tank(canvas, { src, share, demo = false, young = () => false }) 
     // live, a pool younger than 7 days of trading shows no yearly rate: its fees over a small depth read absurdly high
     const early = pro && young();
     const least = st.complete === false ? 'at least ' : '';
-    const solTxt = `${least}${tinySol(fees, (f) => `${f >= 100 ? Math.round(f) : f.toFixed(f >= 1 ? 1 : 3)} sol`)}`;
-    const big = early ? 'too early' : pro ? `${apr.toFixed(1)}%` : solTxt;
+    const ts = tradesState(src), unread = ts !== 'ok'; // no figure off trades that were never read
+    const solTxt = unread ? '·' : `${least}${tinySol(fees, (f) => `${f >= 100 ? Math.round(f) : f.toFixed(f >= 1 ? 1 : 3)} sol`)}`;
+    const big = early ? 'too early' : pro && !unread ? `${apr.toFixed(1)}%` : solTxt;
     // every figure drawn from the simulation says so, in both views
     const cap1 = early ? 'yearly rate shows after 7 days of trading' : pro ? `yearly rate · ${wk ? '7-day average' : 'last 24h'} of fees, before price moves${demo ? ' (demo)' : ''}` : `earned by liquidity providers, last 24h${demo ? ' (demo)' : ''}`;
-    const cap2 = early ? `until then: ${solTxt} of fees in the last 24h` : pro ? (slice > 1e-7 ? 'with your deposit in the pool' : demo ? 'from replayed trades' : "from the pool's own trades") : `${Math.round(pShare * 100)}% of it came from panics`;
+    const cap2 = unread ? TRADES_SAY[ts] : early ? `until then: ${solTxt} of fees in the last 24h` : pro ? (slice > 1e-7 ? 'with your deposit in the pool' : demo ? 'from replayed trades' : "from the pool's own trades") : `${Math.round(pShare * 100)}% of it came from panics`;
     const ax = x1 - 18, ay = Math.min(sedTop - 46, Math.max(level + sliceH + af + 8, y0 + h * 0.5 + af * 0.3));
     ctx.save();
     ctx.textAlign = 'right';
@@ -188,7 +190,7 @@ export function tank(canvas, { src, share, demo = false, young = () => false }) 
     // the readouts: solid chips outside the glass, each on a leader line to what it measures
     const tvl = st.tvl >= 100 ? Math.round(st.tvl).toLocaleString('en') : st.tvl.toFixed(1);
     const chips = [{ y: level, t: `the pool: ${tvl} sol`, s: demo ? 'of liquidity (demo)' : 'of liquidity' }];
-    if (slice > 1e-7) chips.push({ y: level + sliceH / 2, t: `your slice: ${slice * 100 >= 0.001 ? (slice * 100).toFixed(slice >= 0.01 ? 2 : 3) + '%' : 'under 0.001%'}`, s: `${tinySol(fees * slice, (f) => `${f.toFixed(f >= 1 ? 1 : 3)} sol`)} of 24h fees${demo ? ' (demo)' : ''}`, lit: true });
+    if (slice > 1e-7) chips.push({ y: level + sliceH / 2, t: `your slice: ${slice * 100 >= 0.001 ? (slice * 100).toFixed(slice >= 0.01 ? 2 : 3) + '%' : 'under 0.001%'}`, s: unread ? 'of the pool' : `${tinySol(fees * slice, (f) => `${f.toFixed(f >= 1 ? 1 : 3)} sol`)} of 24h fees${demo ? ' (demo)' : ''}`, lit: true });
     ctx.save();
     chips.forEach((c, i) => {
       ctx.font = '650 13px Inter, system-ui, sans-serif';

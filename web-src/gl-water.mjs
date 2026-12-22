@@ -75,26 +75,28 @@ export function createGLWater(canvas, opts = {}) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   if (!gl) return createWater(canvas, opts);
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  let prog;
-  try {
-    prog = gl.createProgram();
+  // everything the GPU holds: built again when a lost context comes back
+  let U, lost = false;
+  const setup = () => {
+    const prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
-  } catch { return createWater(canvas, opts); }
   gl.useProgram(prog);
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['uH', 'uTexel', 'uT', 'uHeat', 'uChop', 'uAspect', 'uDepth'].map((k) => [k, gl.getUniformLocation(prog, k)]));
+  U = Object.fromEntries(['uH', 'uTexel', 'uT', 'uHeat', 'uChop', 'uAspect', 'uDepth'].map((k) => [k, gl.getUniformLocation(prog, k)]));
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  };
+  try { setup(); } catch { const c2 = canvas.cloneNode(); canvas.replaceWith(c2); return createWater(c2, opts); }
 
   const still = reduced();
   const scale = opts.scale ?? (matchMedia('(max-width: 640px)').matches ? 0.6 : 0.8);
@@ -149,6 +151,7 @@ export function createGLWater(canvas, opts = {}) {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cols, rows, gl.RGBA, gl.UNSIGNED_BYTE, px);
   }
   function draw(now) {
+    if (lost) return;
     upload();
     gl.uniform1i(U.uH, 0);
     gl.uniform2f(U.uTexel, 1 / cols, 1 / rows);
@@ -172,7 +175,7 @@ export function createGLWater(canvas, opts = {}) {
     raf = requestAnimationFrame(frame);
   }
   function play() {
-    running = visible && !document.hidden && !still;
+    running = visible && !lost && !document.hidden && !still;
     if (running && !raf) raf = requestAnimationFrame(frame);
   }
   function drop(fx, fy, strength = 6, radius = 2.2) {
@@ -187,7 +190,13 @@ export function createGLWater(canvas, opts = {}) {
       a[Y * cols + X] += strength * (Math.cos((d / radius) * Math.PI) + 1) * 0.5;
     }
   }
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; running = false; canvas.parentElement?.classList.add('sea-lost'); });
+  canvas.addEventListener('webglcontextrestored', () => {
+    try { setup(); } catch { return; } // the css water stays
+    lost = false; cols = rows = 0; // a new texture: size() fills it again
+    canvas.parentElement?.classList.remove('sea-lost');
+    size(); play();
+  });
   size();
   new ResizeObserver(() => size()).observe(canvas);
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; play(); }).observe(canvas);

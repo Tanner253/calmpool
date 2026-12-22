@@ -191,21 +191,22 @@ export function createSea(canvas, opts = {}) {
   const maxU = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64;
   const N = Math.max(8, Math.min(32, maxU - 16));
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  let prog;
-  try {
-    prog = gl.createProgram();
+  // everything the GPU holds. A lost context (a phone that slept, a driver reset) takes all of it, so
+  // this runs again when the browser hands the context back
+  let U, tex, lost = false;
+  const setup = () => {
+    const prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS(N)));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
-  } catch (e) { console.warn('sea: falling back', e?.message); return fallback(canvas, fx); }
   gl.useProgram(prog);
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['uT', 'uHeat', 'uChop', 'uAspect', 'uHor', 'uSunX', 'uResY', 'uStorm', 'uDay', 'uRays', 'uIsle', 'uR', 'uTx'].map((k) => [k, gl.getUniformLocation(prog, k)]));
-  const tex = gl.createTexture();
+  U = Object.fromEntries(['uT', 'uHeat', 'uChop', 'uAspect', 'uHor', 'uSunX', 'uResY', 'uStorm', 'uDay', 'uRays', 'uIsle', 'uR', 'uTx'].map((k) => [k, gl.getUniformLocation(prog, k)]));
+  tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -213,6 +214,9 @@ export function createSea(canvas, opts = {}) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  };
+  // a canvas that has held a gl context can't give a 2d one: the fallback gets a fresh copy of it
+  try { setup(); } catch (e) { console.warn('sea: falling back', e?.message); const c2 = canvas.cloneNode(); canvas.replaceWith(c2); return fallback(c2, fx); }
 
   const still = reduced();
   const mobile = matchMedia('(max-width: 640px)').matches;
@@ -448,6 +452,7 @@ export function createSea(canvas, opts = {}) {
     }
   }
   function draw() {
+    if (lost) return;
     if (textDirty) paintText();
     gl.uniform1f(U.uT, now());
     gl.uniform1f(U.uHeat, Math.max(heat, wx.tint * 0.7));
@@ -477,10 +482,21 @@ export function createSea(canvas, opts = {}) {
     raf = requestAnimationFrame(frame);
   }
   function play() {
-    running = visible && !held && !document.hidden && !still;
+    running = visible && !held && !lost && !document.hidden && !still;
     if (running && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; });
+  // while the context is gone the section wears a still sea drawn in css, with light ink (.sea-lost)
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); lost = true; running = false;
+    ctx?.setTransform(1, 0, 0, 1, 0, 0); ctx?.clearRect(0, 0, fx.width, fx.height);
+    canvas.parentElement?.classList.add('sea-lost');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    try { setup(); } catch { return; } // the css sea stays
+    lost = false;
+    canvas.parentElement?.classList.remove('sea-lost');
+    size(); play();
+  });
   size();
   new ResizeObserver(() => size()).observe(canvas);
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; play(); }).observe(canvas);

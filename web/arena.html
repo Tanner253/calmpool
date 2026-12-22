@@ -18,34 +18,36 @@
 </head>
 <body>
 <a class="skip" href="#main">skip to content</a>
-<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
+<div class="launch-bar" id="launch-bar"><div class="lb-in"><span class="lb-live"><i aria-hidden="true"></i>$calm is live</span><span class="lb-ca"><span class="k">ca</span><code class="lb-v" data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code><button type="button" class="chip lb-copy" data-copy-ca aria-label="copy the contract address">copy</button></span><a class="lb-buy" href="/trade#swap">buy here →</a><a class="lb-view" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></div><p class="lb-demo" data-demo-label hidden>the market on this site is a replay of real $pnut trades, not calm's. calm's pool opens shortly; the live market replaces this replay.</p></div>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="pages"><a href="/">home</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/stake">staking</a><a href="/arena" aria-current="page">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena" aria-current="page">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a></nav><!-- /nav -->
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
-      <a class="btn sm primary" href="/trade">buy $calm</a>
+      <a class="btn sm primary" href="/trade#swap">buy $calm</a>
+      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog" aria-label="menu"><i aria-hidden="true"></i>menu</button>
     </div>
   </div>
 </header>
+<!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
+  <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><button type="button" class="x" id="menu-x" aria-label="close the menu">×</button></div>
+  <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena" aria-current="page">beat the ai</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+</div></dialog><!-- /menu -->
 
 <main id="main" class="wrap page arena">
   <section id="arena" class="ar" aria-labelledby="ar-h">
     <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>beat the ai</p>
     <h1 id="ar-h">the ai sets calm's fee.<br><em>think you can do better?</em></h1>
-    <p class="lead ar-lead">draw your own fee curve or <a href="#ab-h">remix one from the board</a>. beat the live rule by at least one basis point a day on trades the ai never trained on to clear the bar. <a href="/holders">check your $calm balance →</a></p>
-    <section class="glass ar-bounty" id="ar-bounty" aria-labelledby="bo-k" hidden>
-      <div class="bo-l"><p class="bo-k" id="bo-k"><svg class="ar-cr" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11h14L13.6 3.2 10.2 6.6 8 1 5.8 6.6 2.4 3.2z"/></svg>the bounty</p><b class="bo-v" id="bo-v" aria-live="polite">opens soon</b><span class="bo-v-k" id="bo-v-k"></span></div>
-      <p class="bo-rule" id="bo-rule"></p>
-      <p class="bo-w" id="bo-w"></p>
-    </section>
-    <p class="ar-live" id="ar-live" aria-live="polite"></p>
+    <p class="lead ar-lead">pick four fees and press score. you see at once whether liquidity providers would have done better with your rule than with the ai's. free, no wallet needed.</p>
+    <p class="ar-live" id="ar-live" aria-live="polite">reading the round…</p>
+    <p class="small ar-round" id="ar-round"></p>
     <div class="ar-grid">
       <div class="glass ar-ed">
         <div class="ar-top">
-          <p class="k">your fee curve</p>
+          <p class="k"><i class="ar-no" aria-hidden="true">1</i>pick a start</p>
           <div class="rm-tools" role="group" aria-label="curve tools">
             <button type="button" class="chip" id="ar-undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4-4 4 4 4M3 8h9a4 4 0 1 1 0 8H9"/></svg>undo</button>
             <button type="button" class="chip" id="ar-redo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4 4 4-4 4m4-4H8a4 4 0 1 0 0 8h3"/></svg>redo</button>
@@ -53,8 +55,9 @@
           </div>
         </div>
         <div id="ar-share-status" class="rm-feedback" role="status"></div>
+        <div class="ar-starts" id="ar-starts" role="group" aria-label="start from a gentle, balanced or harsh curve"></div>
         <div class="rm-starters">
-          <div class="ar-pre" id="ar-pre" role="group" aria-label="start from"></div>
+          <div class="ar-pre" id="ar-pre" role="group" aria-label="or start from a live pool's fee or one of the ai's versions"></div>
           <a href="#ab-h">remix from the board ↓</a>
         </div>
         <div class="rm-base" id="ar-source" hidden>
@@ -62,6 +65,7 @@
           <button type="button" id="ar-reset" class="chip" aria-label="reset to the original curve">reset</button>
           <button type="button" id="ar-finish" class="chip" aria-label="stop comparing and keep your edits">done</button>
         </div>
+        <p class="k ar-two"><i class="ar-no" aria-hidden="true">2</i>nudge a point <span>drag it, or use the buttons</span></p>
         <p class="ar-key" aria-hidden="true"><span class="you">your curve</span><span class="rm-key" id="ar-key-source" hidden>original</span><span class="lv" id="ar-key-live">live v4</span><span class="cap">10% cap</span></p>
         <div class="ar-chart" id="ar-chart"></div>
         <div class="ar-pts" id="ar-pts"></div>
@@ -73,8 +77,8 @@
         </details>
       </div>
       <div class="glass ar-go">
-        <p class="k">score it</p>
-        <p class="small ar-what">the score: what liquidity providers earn a day over a flat 0.3% pool, in basis points (0.01% each), replayed on recent trading.</p>
+        <p class="k"><i class="ar-no" aria-hidden="true">3</i>press score</p>
+        <p class="small ar-what">the score replays real prices and compares a deposit in the pool with just holding the same coins. it is in basis points a day: +1 is $0.10 a day on $1,000.</p>
         <label class="ar-lab" for="ar-name">name on the board <span>(optional)</span></label>
         <input class="ar-in" id="ar-name" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="anon">
         <div class="ar-wal" id="ar-wal" hidden>
@@ -88,6 +92,12 @@
         <div class="ar-res" id="ar-res" aria-live="polite" hidden></div>
       </div>
     </div>
+    <section class="glass ar-bounty" id="ar-bounty" aria-labelledby="bo-k" hidden>
+      <div class="bo-l"><p class="bo-k" id="bo-k"><svg class="ar-cr" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11h14L13.6 3.2 10.2 6.6 8 1 5.8 6.6 2.4 3.2z"/></svg>the bounty</p><b class="bo-v" id="bo-v" aria-live="polite">opens soon</b><span class="bo-v-k" id="bo-v-k"></span></div>
+      <p class="bo-rule" id="bo-rule"></p>
+      <p class="bo-w" id="bo-w"></p>
+      <a class="bo-hold" href="/holders">check your $calm balance →</a>
+    </section>
     <section class="ar-board" id="ar-history" aria-labelledby="ah-h" hidden>
       <h2 id="ah-h">my curves</h2>
       <p class="small">your last 50 entries on this device. restore an unsigned curve to sign it before the round ends. clearing site data removes your saved entries and unsigned claims.</p>
@@ -110,7 +120,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
-    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena" aria-current="page">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>

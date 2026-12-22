@@ -18,16 +18,20 @@
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/shadow.css">
 <link rel="modulepreload" href="/assets/home.js">
 <!-- chunks -->
 <link rel="modulepreload" href="/assets/chunks/chunk-ER7UPNMM.js">
-<link rel="modulepreload" href="/assets/chunks/chunk-CMRV5ET2.js">
-<link rel="modulepreload" href="/assets/chunks/chunk-6MXRMSBF.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-VTHSFR5T.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-I7IO7IHG.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-RYZ2D4SC.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-Z7DZPEQL.js">
 <link rel="modulepreload" href="/assets/chunks/chunk-I6JHYGVZ.js">
-<link rel="modulepreload" href="/assets/chunks/chunk-KJXXDHZB.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-LRVTUVVP.js">
 <link rel="modulepreload" href="/assets/chunks/chunk-GHNZTYDG.js">
-<link rel="modulepreload" href="/assets/chunks/chunk-LWLXMNJT.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-EYMQ4IH7.js">
 <link rel="modulepreload" href="/assets/chunks/chunk-6FMC54YT.js">
+<link rel="modulepreload" href="/assets/chunks/live-H3AGIBUA.js">
 <!-- /chunks -->
 </head>
 <body class="home">
@@ -39,18 +43,23 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path id="mark-line" d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="sections" id="nav-main"><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="/trade">trade</a><a href="#liquidity">earn</a><a href="/stake">staking</a><a href="#versions">versions</a><a href="/arena">beat the ai</a><a href="/proof">proof</a></nav>
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/" aria-current="page">home</a><a href="/how">how</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a></nav><!-- /nav -->
     <div class="top-r">
-      <span class="socials" data-socials hidden><a data-soc="tg" hidden aria-label="calm on telegram" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 4l-3.2 16-5.6-4.4-3 2.9.4-4.6L18 7.5 7.6 13.4z"/></svg></a><a data-soc="dex" hidden aria-label="calm on dex screener" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg></a></span>
+      <span class="socials" data-socials hidden><a data-soc="dex" hidden aria-label="calm on dex screener" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg></a></span>
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <div class="view-t" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
       <a class="btn sm primary mag" href="#swap" data-open-swap>buy $calm</a>
-      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-label="menu"><i aria-hidden="true"></i>menu</button>
+      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog" aria-label="menu"><i aria-hidden="true"></i>menu</button>
     </div>
   </div>
-  <nav class="menu glass" id="menu" aria-label="sections" hidden><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="/trade">trade</a><a href="#liquidity">earn</a><a href="/stake">staking</a><a href="#versions">versions</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><div class="view-t menu-view" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div></nav>
 </header>
+<!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
+  <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><div class="view-t menu-view" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div><button type="button" class="x" id="menu-x" aria-label="close the menu">×</button></div>
+  <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
+  <nav class="mn-here" aria-label="on this page"><p class="mn-k">on this page</p><a href="#try">try to panic</a><a href="#why">why</a><a href="#market">chart</a><a href="#versions">versions</a></nav>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/" aria-current="page">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+</div></dialog><!-- /menu -->
 
 <nav class="gauge" id="gauge" aria-label="depth" hidden>
   <span class="g-m" id="g-m">0 m</span><span class="g-now" id="g-now"></span>
@@ -67,15 +76,14 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span id="h-live">live on solana</span></p>
       <h1 id="hero-h"><span class="h-calm">calm is cheap.</span><br><em>panic is expensive.</em></h1>
-      <p class="h-sub"><span class="sub-d">$calm is a solana memecoin. <span data-fee-live="hero">a trade costs <span id="h-floor" data-tip="today's rule: the lowest fee it charges, on a quiet chart.">0.11%</span> on a quiet chart and about 0.16% on a typical one.</span> every trade that moves the pool raises the fee for the next one, up to a 10% cap: the sellers who pile in behind a dump pay the most. it stays in the <span class="tipword" role="button" data-tip="a pool is a shared pot of two coins anyone can trade against. the people who put coins in the pot earn the fees.">pool</span>.</span><span class="sub-m">$calm is a solana memecoin with a fee that reads the room: <span data-fee-live="phone">about 0.1% when the chart is quiet</span>, up to 10% in the wildest minute. the fee stays in the <span class="tipword" role="button" data-tip="a pool is a shared pot of two coins anyone can trade against. the people who put coins in the pot earn the fees. every trade that moves the pool raises the fee for the next one, up to the 10% cap: the sellers who pile in behind a dump pay the most.">pool</span>.</span></p>
+      <p class="h-sub"><span class="sub-d">$calm is a solana memecoin. <span data-fee-live="hero">a bigger trade moves the price more and gets a worse price.</span> every trade that moves the pool raises the fee for the next one, up to 10%. the sellers who pile in behind a dump pay the most, and it stays in the <span class="tipword" role="button" data-tip="a pool is a shared pot of two coins anyone can trade against. the people who put coins in the pot earn the fees.">pool</span>.</span><span class="sub-m">$calm is a solana memecoin with a fee that reads the room: low on a quiet chart, up to 10% in the wildest minute. it stays in the <span class="tipword" role="button" data-tip="a pool is a shared pot of two coins anyone can trade against. the people who put coins in the pot earn the fees. every trade that moves the pool raises the fee for the next one, up to the 10% cap: the sellers who pile in behind a dump pay the most.">pool</span>, for the people who fund it.</span></p>
       <div class="feebox">
-        <span class="k" id="fee-k" data-tip="what a sell pays the pool. it rises when the market panics, and falls back as it calms. the big number plays the fee rule through a passing storm; the chip below is the fee right now.">on a quiet chart, a sell pays</span>
-        <div class="big" id="fee-v" aria-hidden="true">0.11%</div>
-        <svg class="feeline" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path id="fee-line" d="M2 17 L298 17"/></svg>
-        <p class="note" id="fee-note" hidden>reading the pool…</p>
-        <ul class="h-chips"><li>no tax on the coin itself</li><li><a class="h-chip-a" href="/proof#exact">10% is the proven cap</a></li><li class="now">right now: <span id="h-state">quiet</span> · <span id="h-now-l">a $100 sell pays</span> <b id="h-now">·</b></li></ul>
-        <div class="nowfee nf-in" data-nowfee aria-live="polite" hidden></div>
-        <div class="wx-tog" id="wx-tog" role="group" aria-label="weather" hidden><button type="button" data-wx="calm" aria-pressed="true">calm</button><button type="button" data-wx="storm" aria-pressed="false">storm</button></div>
+        <p class="fee-l"><span class="k" id="fee-k" data-tip="what a small sell pays the pool at this moment, read from the chain. it rises when the market panics and falls back as it calms.">right now, a small sell pays</span> <span class="h-state" id="h-state"></span></p>
+        <div class="big wait" id="fee-v">·</div>
+        <p class="note" id="fee-note">reading the pool…</p>
+        <div class="nowfee nf-in" data-nowfee="verdict" aria-live="polite" hidden></div>
+        <button type="button" class="wx-play" id="wx-play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15.5a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17.2 9 3.3 3.3 0 0 1 17 15.5"/><path class="wx-r" d="M9 14.5 7.6 19M13 14.5 11.6 19M17 14.5 15.6 19"/></svg><span id="wx-l">play an example storm</span><b id="wx-fee" hidden></b></button>
+        <ul class="h-chips"><li>no tax on the coin itself</li><li><a class="h-chip-a" href="/proof#exact">10% is the proven cap</a></li></ul>
       </div>
       <div class="ctas">
         <a class="btn primary mag" href="#swap" data-open-swap>buy $calm</a>
@@ -85,7 +93,6 @@
         <div class="ca-chip" data-ca><span class="k">ca</span><code data-ca-v>posted at launch</code><button type="button" class="chip" data-ca-copy hidden>copy</button></div>
       </div>
     </div>
-    <aside class="nowfee nf-side-box" data-nowfee aria-label="what a trade pays right now" hidden></aside>
   </div>
   <div class="wrap hero-stats">
     <dl class="stats glass" id="stats">
@@ -112,7 +119,7 @@
       </div>
       <p class="fb fb-mid" data-k="1">we wanted to change the math.</p>
       <p class="fb fb-body fb-room" data-k="2">calm is a pool where the fee reads the room. <span class="kl" data-d="0">trade normally and you pay almost nothing.</span> <span class="kl" data-d="1">panic sell into a falling chart and you pay up to 10%.</span> <span class="kl" data-d="2">buy the dip and you pay less.</span> that fee never leaves. it stays in the pool and pays the people providing its liquidity.<span data-holder-rewards> and with holder rewards on, the coin's creator fees flow back to the people who hold.</span><span data-no-holder-rewards> the pool starts small. the team adds its pump.fun creator fees to it as they come in, and anyone can add liquidity and earn the fees too.</span></p>
-      <div class="fb fb-pay" data-k="3" data-beat="panic"><p class="fb-big"><span class="r">panic</span> funds the patient.</p><p class="fb-who">who gets paid: liquidity providers, the people who put sol and $calm in the pool. through the calm pool, calm trades are cheap and panic is expensive. the team seeds the pool at launch; its shares: <b data-fact="lp">posted at launch</b>. holding $calm alone doesn't earn it. <a href="#liquidity">how to earn it →</a></p></div>
+      <div class="fb fb-pay" data-k="3" data-beat="panic"><p class="fb-big"><span class="r">panic</span> funds the patient.</p><p class="fb-who">who gets paid: liquidity providers, the people who put sol and $calm in the pool. through the calm pool, calm trades are cheap and panic is expensive. the team seeded the pool; its shares: <b data-fact="lp">posted at launch</b>. holding $calm alone doesn't earn it. <a href="#liquidity">how to earn it →</a></p></div>
       <p class="fb fb-body fb-type" data-k="4">we built calm to make holding make sense again: patience cheap, panic expensive, conviction the winning trade.</p>
       <div class="fb fb-hold" data-k="5" data-beat="hold"><p class="fb-big fb-end">stay calm. hold the line.</p><div class="fb-cta"><a class="btn glass mag" href="#try">try to panic</a><a class="btn primary mag" href="#swap" data-open-swap>buy $calm</a></div></div>
     </div>
@@ -134,8 +141,8 @@
       <p class="vh" role="status" id="try-sr"></p>
       <div class="try-read">
         <span class="k" id="try-k">a sell right now pays</span>
-        <b class="try-fee" id="try-fee">0.11%</b>
-        <p class="try-quiet" id="try-quiet">on a quiet chart: <b id="try-floor">0.11%</b> · today's rule</p>
+        <b class="try-fee" id="try-fee">0.1%</b>
+        <p class="try-quiet" id="try-quiet">on a quiet chart: <b id="try-floor">about 0.1%</b> · today's rule</p>
       </div>
       <p class="try-keep" id="try-keep" aria-hidden="true">keep holding</p>
       <div class="try-center">
@@ -191,19 +198,20 @@
     <div class="mk-id"><span class="mk-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg></span><b>$calm</b><span class="muted">/ sol</span><span class="pill demo sm" data-demo-label hidden>demo data</span><span class="ca-chip sm" data-ca><span class="k">ca</span><code data-ca-v>posted at launch</code><button type="button" class="chip" data-ca-copy hidden>copy</button></span></div>
     <dl class="mk-stats">
       <div tabindex="0" data-tip="what one calm costs right now."><dt>price</dt><dd data-k="price">·</dd></div>
-      <div tabindex="0" data-tip="price times the full supply of one billion."><dt>market cap</dt><dd data-k="mc">·</dd></div>
-      <div class="pro-only" tabindex="0" data-tip="everything in the pool, in sol."><dt>liquidity</dt><dd data-k="liq">·</dd></div>
-      <div class="pro-only" tabindex="0" data-tip="traded in the last 24 hours."><dt>24h volume</dt><dd data-k="vol">·</dd></div>
-      <div class="pro-only" tabindex="0" data-tip="price now against 24 hours ago."><dt>24h</dt><dd data-k="chg">·</dd></div>
+      <div tabindex="0" class="mk-cpx" data-cpx data-tip="what one calm costs in calm's own pool, and how far that is from pumpswap."><dt>calm pool price</dt><dd><span data-k="cpx">·</span> <small data-k="cgap"></small></dd></div>
+      <div tabindex="0" data-tip="price times the supply."><dt>market cap</dt><dd data-k="mc">·</dd></div>
+      <div class="pro-only" tabindex="0" data-tip="everything in calm's pool, both sides."><dt>pool liquidity</dt><dd data-k="liq">·</dd></div>
+      <div class="pro-only" tabindex="0" data-tip="traded through calm's pool in the last 24 hours."><dt>pool volume, 24h</dt><dd data-k="vol">·</dd></div>
+      <div class="pro-only" tabindex="0" data-tip="price now against 24 hours ago."><dt>24h change</dt><dd data-k="chg">·</dd></div>
       <div class="pro-only" tabindex="0" data-tip="wallets holding calm."><dt>holders</dt><dd data-k="holders">·</dd></div>
       <div tabindex="0" class="mk-fee" data-tip="what a buy and a sell pay the pool right now. the same reading as the fee on the buy button."><dt>fee now</dt><dd data-k="fee">·</dd></div>
       <div tabindex="0" data-tip="half of the last 24 hours' trades paid less than this, half paid more."><dt>median fee paid, 24h</dt><dd data-k="med">·</dd></div>
     </dl>
     <dl class="mk-pro pro-only">
-      <div><dt>5m</dt><dd data-k="c5m">·</dd></div>
-      <div><dt>1h</dt><dd data-k="c1h">·</dd></div>
-      <div><dt>6h</dt><dd data-k="c6h">·</dd></div>
-      <div><dt>24h</dt><dd data-k="c24h">·</dd></div>
+      <div><dt>pool, 5m</dt><dd data-k="c5m">·</dd></div>
+      <div><dt>pool, 1h</dt><dd data-k="c1h">·</dd></div>
+      <div><dt>pool, 6h</dt><dd data-k="c6h">·</dd></div>
+      <div><dt>pool, 24h</dt><dd data-k="c24h">·</dd></div>
       <div><dt>buys / sells, 24h</dt><dd data-k="bs">·</dd></div>
       <div><dt>makers, 24h</dt><dd data-k="makers">·</dd></div>
       <div><dt>pair age</dt><dd data-k="age">·</dd></div>
@@ -219,7 +227,7 @@
     </ul>
     <p class="mk-where"><span class="k">where $calm trades</span> calm pool · other venues: <b data-fact="venues">posted at launch</b></p>
     </details>
-    <p class="mk-links"><a class="ext" data-prog-link href="#" rel="noopener">the program, on the explorer ↗</a><span data-soc-slot="x">x · <b>at launch</b></span><span data-soc-slot="tg">telegram · <b>at launch</b></span><span data-soc-slot="dex">chart sites · <b>at launch</b></span></p>
+    <p class="mk-links"><a class="ext" data-prog-link href="#" rel="noopener">the program, on the explorer ↗</a><span data-soc-slot="x">x · <b>at launch</b></span><span data-soc-slot="dex">chart sites · <b>at launch</b></span></p>
     <p class="mk-q pro-only"><b>can't i just sell on another pool?</b> yes, if another pool exists you can sell there and pay its fee. the calm fee applies only to trades through the calm pool, and only its liquidity providers earn it.</p>
   </div>
       <div class="glass mk-chart">
@@ -230,7 +238,6 @@
         </div>
         <div class="chart-box" data-chart role="img" aria-label="calm's price as candles, with volume, and the pool's fee as a band underneath"></div>
         <div class="mk-legend"><span class="rib-key" aria-hidden="true"><i></i><span><b>0.1%</b><b>1%</b><b>10%</b></span></span><p><b>the fee ribbon</b>, under the candles: what the pool charged, candle by candle. a low blue surface while calm, a red surge where the panic is. log scale: 0.1%, 1%, 10%.</p></div>
-        <p class="mk-proof">replayed on a $500k memecoin pool: <b>9 in 10</b> trades paid under 0.5% · <b>0.11%</b> on a quiet chart · <b>10%</b> only in the wildest minute.</p>
       </div>
       <div class="mk-low">
       <div class="glass feed">
@@ -253,6 +260,16 @@
         </div>
       </div>
     </div>
+    <article class="glass shadow-t" id="shadow-t" aria-labelledby="st-h">
+      <div class="sht-copy">
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>the shadow fee</p>
+        <h3 id="st-h">real pumpswap trades, through calm's fee rule.</h3>
+        <p id="st-say">every recent $calm trade on pumpswap, replayed to see what calm's rule would have asked for. watch it climb in a storm and settle after.</p>
+        <p class="sht-fine">a what-if: with another fee traders would act differently, and calm's pool has a different depth.</p>
+        <a class="btn glass" href="/trade#shadow">watch the replay →</a>
+      </div>
+      <div class="sh-stage sht-stage"><canvas id="st-river" role="img" aria-label="reading the tape"></canvas><p class="sh-state" id="st-state"><i class="sh-wait" aria-hidden="true"></i></p></div>
+    </article>
   </div>
 </section>
 
@@ -367,8 +384,9 @@
           </div>
           <ul>
             <li>you hold half sol, half $calm. when sellers dump, the pool takes in their $calm and pays out sol, so your slice ends up more $calm and less sol, and can be worth less than you put in. fees can make up some of that gap, all of it, or none.</li>
+            <li>this pool's price can differ from pumpswap's, where most $calm trades. adding while they are apart costs you part of the difference when it closes. <a href="/trade#gap">the gap right now →</a></li>
             <li>panic fees are paid in $calm, the coin being sold. they're counted in sol at the trade's price, so they lose value if the price keeps falling.</li>
-            <li>the fee rule can change, only within 0.01% to 10% and only after a public wait of 2,250 slots on mainnet. until the program is locked, its <a href="/proof#upgrade-key">upgrade key</a> could replace it, withdraw rules included. <a class="pf-to" href="/proof#fee-rule">proof →</a></li>
+            <li>the fee rule can change, only within 0.01% to 10% and only after a <a href="/proof#fee-rule">public wait of 2,250 slots</a> on mainnet. the program is <a href="https://solscan.io/tx/2xxfvxJKs6KFaMQgwwuAe5TXrZzfLXSQwBaTYCobyRndGF5KnSgzxRt4vtq9KYdfzyQXbSTHMqtUQk2YSLJjX2b3" target="_blank" rel="noopener">locked since 2026-12-20</a>: nobody can change it, withdraw rules included. <a class="pf-to" href="/proof#upgrade-key">proof →</a></li>
           </ul>
         </details>
         <details class="glass e-faq reveal" id="lp-faq">
@@ -419,7 +437,7 @@
           <dl class="tg-stats">
             <div><dt>tested, <span data-span>5h</span></dt><dd id="tg-tested">·</dd></div>
             <div><dt>shipped, <span data-span>5h</span></dt><dd id="tg-shipped">·</dd></div>
-            <div class="pro-only"><dt>best finalist, still testing</dt><dd id="tg-best">·</dd></div>
+            <div class="pro-only"><dt>last search vs live, bps a day</dt><dd id="tg-best">·</dd></div>
           </dl>
           <button class="tg-replay" id="tree-replay" type="button">replay the last day</button>
         </div>
@@ -447,9 +465,11 @@
         <div id="gate-body" aria-live="polite"></div>
       </section>
       <figure class="glass scorecard pro-only" id="score-wrap">
-        <figcaption><span class="k">best score found</span><span class="small">what liquidity providers earn a day vs. a flat 0.3% pool, in basis points (0.01% each), replayed on recent trading</span></figcaption>
+        <figcaption><span class="k">each search against the live rule</span><span class="small">each search's best rule and the live rule are scored on the same trades, ones the ai never trained on. 0 is the live rule, in basis points a day (0.01% each). the trades change every search, so this is not a trend.</span></figcaption>
+        <p class="score-key" aria-hidden="true"><span class="b">best rule, ahead</span><span class="r">best rule, behind</span><span class="l">the live rule</span><span class="n">the bar to ship</span></p>
         <div id="score" class="chart"></div>
-        <div class="score-ax"><span id="score-lo"></span><span id="score-hi"></span></div>
+        <p class="score-say" id="score-say" aria-live="polite"></p>
+        <p class="small" id="score-gaps"></p>
       </figure>
     </div>
   </div>
@@ -467,7 +487,7 @@
         <canvas id="sonar" role="img" aria-label="a sonar sweep; each blip locks when its check, run in your browser, finishes"></canvas>
         <figcaption>each blip is a real check, run in your browser <span id="proof-where">against the chain</span>.</figcaption>
       </figure>
-      <p class="lead proof-lead">an ai search writes the fee rules. the program enforces: fees between 0.01% and 10%; every new fee rule waits in public before it starts, about 8 to 15 minutes on mainnet (2,250 slots); the fee key can't touch funds. each version ships with a machine-checked lean 4 proof of the cap. until the program is locked, its upgrade key can change all of this: <span data-net="devnet">on devnet, the key read live below; </span>on mainnet, the policy is <b data-fact="upgrade">posted at launch</b>. <a class="pf-to" href="/proof#upgrade-key">proof →</a> <a id="proof-cert" href="/proof">certificate for the program's current rule →</a></p>
+      <p class="lead proof-lead">an ai search writes the fee rules. the program enforces: fees between 0.01% and 10%; every new fee rule waits in public before it starts, about 8 to 15 minutes on mainnet (2,250 slots); the fee key can't touch funds. the mainnet program is <a href="https://solscan.io/tx/2xxfvxJKs6KFaMQgwwuAe5TXrZzfLXSQwBaTYCobyRndGF5KnSgzxRt4vtq9KYdfzyQXbSTHMqtUQk2YSLJjX2b3" target="_blank" rel="noopener">locked since 2026-12-20</a>: nobody can change those limits. <a class="pf-to" href="/proof#upgrade-key">proof →</a> each version ships with a machine-checked lean 4 proof of the cap. <a id="proof-cert" href="/proof">certificate for the program's current rule →</a></p>
 
       <ul class="proofs sonar-list" id="proof-tiles">
         <li class="pt" data-check="cap"><div class="pt-h"><span class="pt-s" aria-hidden="true"></span><b>cap</b><code class="pt-m">…</code></div><span class="pt-t">no fee rule can charge more than 10%, and the program refuses any that tries.</span><p class="pt-r" aria-live="polite">checking the chain…</p><a class="pt-v" href="/proof#f-cap">verify yourself →</a></li>
@@ -490,7 +510,7 @@
         <li><b>the cap.</b> the program refuses any rule that could charge outside 0.01% to 10%, and the lean 4 proof covers every rule it accepts. <a class="pf-to" href="/proof#exact">proof →</a></li>
         <li><b>the wait.</b> every version sits on chain in public before it applies: <span data-net="devnet">about 5 minutes on devnet, </span>about 8 to 15 minutes on mainnet (2,250 slots). none can skip it. <a class="pf-to" href="/proof#f-wait">proof →</a></li>
         <li><b>the worst case.</b> the program checks the bounds, not the shape: a version could charge up to 10% on every trade. it would sit on chain in public for the whole wait before it applied. <a class="pf-to" href="/proof#keys">proof →</a></li>
-        <li><b>your coins.</b> the fee key has no instruction that moves money out of the pool. coins leave only through a swap or when you withdraw your own share. a program upgrade could change this, which is why the upgrade key above matters. <a class="pf-to" href="/proof#upgrade-key">proof →</a></li>
+        <li><b>your coins.</b> the fee key has no instruction that moves money out of the pool. coins leave only through a swap or when you withdraw your own share. the mainnet program is locked, so no upgrade can change this. <a class="pf-to" href="/proof#upgrade-key">proof →</a></li>
       </ul></div>
     </div>
   </div>
@@ -515,15 +535,15 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b></div></div>
-    <span class="socials" data-socials data-foot hidden><a data-soc="tg" hidden aria-label="calm on telegram" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 4l-3.2 16-5.6-4.4-3 2.9.4-4.6L18 7.5 7.6 13.4z"/></svg></a><a data-soc="dex" hidden aria-label="calm on dex screener" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg></a></span>
+    <span class="socials" data-socials data-foot hidden><a data-soc="dex" hidden aria-label="calm on dex screener" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg></a></span>
     <dl class="dev pro-only">
       <div><dt>program</dt><dd><code id="dev-prog">·</code><button type="button" class="chip" data-copy="dev-prog">copy</button></dd></div>
       <div><dt>pool</dt><dd><code id="dev-pool">·</code><button type="button" class="chip" data-copy="dev-pool">copy</button></dd></div>
       <div><dt>api</dt><dd><a href="/api/config"><code>/api/config</code></a></dd></div>
       <div><dt>proofs</dt><dd><a href="/source/lean/"><code>/source/lean/</code></a></dd></div>
     </dl>
-    <p class="mk-links foot-links"><a class="ext" data-prog-link href="#" rel="noopener">the program, on the explorer ↗</a><span data-soc-slot="x">x · <b>at launch</b></span><span data-soc-slot="tg">telegram · <b>at launch</b></span><span data-soc-slot="dex">chart sites · <b>at launch</b></span></p>
-    <nav class="foot-nav" aria-label="pages"><a href="/trade">trade</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/how">how it works</a><a href="/proof">proof</a></nav>
+    <p class="mk-links foot-links"><a class="ext" data-prog-link href="#" rel="noopener">the program, on the explorer ↗</a><span data-soc-slot="x">x · <b>at launch</b></span><span data-soc-slot="dex">chart sites · <b>at launch</b></span></p>
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/" aria-current="page">home</a><a href="/how">how it works</a><a href="/trade">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
@@ -532,7 +552,7 @@
   </div>
 </footer>
 
-<a class="dock glass mag" id="dock" href="#swap" data-open-swap aria-label="buy $calm here: open the swap"><span class="d-l"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path id="dock-line" d="M10 62 L90 62"/></svg>buy $calm</span><span class="d-m" id="dock-m" aria-hidden="true"></span><span class="d-f">sell fee <b id="dock-fee">0.11%</b></span></a>
+<a class="dock glass mag" id="dock" href="#swap" data-open-swap aria-label="buy $calm here: open the swap"><span class="d-l"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path id="dock-line" d="M10 62 L90 62"/></svg>buy $calm</span><span class="d-m" id="dock-m" aria-hidden="true"></span><span class="d-f">sell fee <b id="dock-fee">0.1%</b></span></a>
 
 <a class="dock-ver" id="dock-ver" href="#proof" hidden></a>
 
@@ -561,20 +581,20 @@
   <div class="field out"><span class="fl">you get about</span><output id="q-out">0</output><span class="unit" id="unit-out">calm</span></div>
   <dl class="qrows">
     <div><dt data-tip="set by how hard recent trades moved this pool, buys and sells alike: the floor on a quiet chart, more right after big moves. buying a vertical candle can pay up to 10%. buying a dip gets about a tenth off.">fee on this trade</dt><dd id="q-fee">·</dd></div>
-    <div><dt>rate</dt><dd id="q-rate">·</dd></div>
+    <div><dt>rate before impact</dt><dd id="q-rate">·</dd></div>
     <div class="pro-only"><dt data-tip="how far this trade moves the price, before the fee.">price impact</dt><dd id="q-impact">·</dd></div>
     <div class="pro-only"><dt data-tip="the trade fails rather than give you less than this.">minimum received</dt><dd id="q-min">·</dd></div>
     <div class="pro-only"><dt>slippage</dt><dd class="slip" role="group" aria-label="slippage"><button type="button" data-slip="50" aria-pressed="false">0.5%</button><button type="button" data-slip="100" aria-pressed="true">1%</button><button type="button" data-slip="300" aria-pressed="false">3%</button></dd></div>
     <div><dt>the fee goes to</dt><dd>the pool's liquidity providers</dd></div>
   </dl>
-  <div class="vs2">
-    <p class="vs-h">this trade: here vs pump</p>
-    <div class="vs-row calm"><span>calm</span><i><b id="vs-calm-bar"></b></i><em id="vs-calm">·</em></div>
-    <div class="vs-row ps"><span>pumpswap</span><i><b id="vs-ps-bar"></b></i><em id="vs-ps">·</em></div>
-    <div class="vs-row pc"><span>pump curve</span><i><b id="vs-pc-bar"></b></i><em id="vs-pc">·</em></div>
-    <div class="vs-row pn" id="vs-pn-row" hidden><span>calm, mid-panic</span><i><b id="vs-pn-bar"></b></i><em id="vs-pn">·</em></div>
-    <p class="vs-say" id="vs-say"></p>
-    <p class="vs-src" id="vs-src"></p>
+  <div class="bf" id="bf" data-state="loading">
+    <p class="bf-h">what you receive for this size</p>
+    <div class="bf-row calm" id="bf-calm"><span class="bf-v">calm pool</span><span class="bf-n"><em id="bf-calm-t"></em><b id="bf-calm-n">·</b></span><i aria-hidden="true"><s id="bf-calm-bar"></s></i></div>
+    <div class="bf-row ps" id="bf-ps"><span class="bf-v">pumpswap</span><span class="bf-n"><em id="bf-ps-t"></em><b id="bf-ps-n">·</b></span><i aria-hidden="true"><s id="bf-ps-bar"></s></i></div>
+    <p class="bf-say" id="bf-say" role="status">reading both pools…</p>
+    <a class="bf-go" id="bf-link" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener" hidden>view on pump.fun ↗</a>
+    <p class="bf-fees" id="bf-fees"></p>
+    <p class="bf-src" id="bf-src"></p>
   </div>
   <button class="btn primary wide" id="go" type="button">buy calm</button>
   <div class="chips" id="wallets" hidden></div>

@@ -5,14 +5,17 @@
 //   its certificate     SHA-256 of /source/v<N>.lean against the hash the pool stores beside the rule
 //   the cap, the waiting period, every version so far: read from the pool account
 import { decodePool, base58 as bs58 } from '../client/state.mjs';
-import { decode, MAX_FEE } from '../client/math.mjs';
+import { decode, feeOf, MAX_FEE } from '../client/math.mjs';
 import { config, demoLabel, slotSec } from './ui.mjs';
+import { feePct } from './fee-format.mjs';
 import { mainnetStrip } from './mainnet-strip.mjs';
 import { proofNav } from './proof-nav.mjs';
 import { caCopy } from './launch.mjs';
+import { menus } from './chrome.mjs';
 import { applySite } from './site.mjs';
 
 // the owner's recorded launch facts (upgrade policy, team shares) fill their slots here too
+menus();
 applySite();
 proofNav();
 caCopy();
@@ -29,7 +32,7 @@ const RPC = `${location.origin}/api/rpc`;
 const DEVNET = DEP.cluster === 'devnet';
 const $ = (id) => document.getElementById(id);
 const ex = (kind, a) => `https://explorer.solana.com/${kind}/${a}${DEVNET ? '?cluster=devnet' : ''}`;
-const pct = (ppm) => `${(ppm / 10000).toFixed(2)}%`;
+const pct = (ppm) => feePct(ppm, 2);
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
 const sha = async (bytes) => hex(await crypto.subtle.digest('SHA-256', bytes));
@@ -95,11 +98,13 @@ async function pool() {
   line($('f-feekey'), ['read live from the pool: ', { href: ex('address', fk), text: `${fk.slice(0, 4)}…${fk.slice(-4)}` }, '.']);
   const pl = $('f-pool-link'); pl.href = ex('address', DEP.pool); pl.target = '_blank';
   line($('f-rule'), [
-    `version ${v}: ${pct(g.feeMin)} when calm, up to ${pct(g.feeMax)} in a panic.`, br(),
+    `version ${v}: ${pct(feeOf(g, 0, 0, 'a2b'))} when calm, up to ${pct(g.feeMax)} in a panic.`, br(),
     'pool ', { href: ex('address', DEP.pool), text: DEP.pool }, br(),
     'rule ', mono(ruleHex),
   ]);
   // the certificate: the file served here must hash to what the pool stores
+  const all = $('f-certs');
+  if (all && v > 1) line(all, Array.from({ length: v }, (_, i) => [{ href: `/source/v${i + 1}.lean`, text: `v${i + 1}` }, i + 1 < v ? ' · ' : '']).flat());
   const certEl = $('f-cert');
   try {
     const r = await fetch(`/source/v${v}.lean`, { cache: 'no-store' });

@@ -49,6 +49,13 @@ export function schedule(data, address) {
     asOf: positions.length ? Date.parse(data.chainTime) : null };
 }
 
+/** The wait before the next try, in ms, after `failures` failed checks in a row: 5 s, doubling to a minute. */
+export const retryDelay = (failures) => Math.min(60_000, 5000 * 2 ** Math.max(0, failures - 1));
+
+/** A valid answer can still be an older one, from a node that is behind: the newer board stays. */
+export const isOlder = (next, current) => Boolean(current) && next.address === current.address &&
+  (next.slot < current.slot || Boolean(next.asOf && current.asOf && next.asOf < current.asOf));
+
 export function countdown(ms) {
   if (ms <= 0) return 'checking devnet…';
   let seconds = Math.ceil(ms / 1000);

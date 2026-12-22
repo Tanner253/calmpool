@@ -53,10 +53,7 @@ export function demoLabel(on, note) {
 }
 
 /* ── numbers ───────────────────────────────────────────────────────── */
-export const pct = (ppm, d) => {
-  const v = ppm / 10000;
-  return `${v.toFixed(d ?? (v >= 10 ? 0 : v >= 1 ? 1 : 2))}%`;
-};
+export { feePct as pct } from './fee-format.mjs';
 export function num(v, max = 2) {
   const a = Math.abs(v);
   if (a >= 1e9) return `${(v / 1e9).toFixed(a >= 1e10 ? 1 : 2)}b`;

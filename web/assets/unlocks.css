@@ -21,6 +21,10 @@
 .ut-identity { font-size: .94rem; }
 #ut-key { color: var(--calm-hi); }
 .ut-meta { color: var(--mute); font-size: .82rem; }
+/* a board kept from an earlier check: its stamp says so, and the clock goes quiet */
+.ut-stale #ut-stamp { color: #f8d593; }
+.ut-stale #ut-time { color: var(--calm-hi); }
+.ut-stale #ut-dial { filter: none; opacity: .55; }
 .ut-overview { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, .84fr) minmax(0, 1fr); padding: 2rem 1.5rem; align-items: center; background: radial-gradient(ellipse 55% 170% at 0 45%, #26666e48, transparent), radial-gradient(ellipse 70% 185% at 80% -85%, #87caff2e, transparent), #0c1d2bc9; border-color: #9ad8e635; }
 .ut-focus { gap: 1.2rem; }
 #ut-dial { width: clamp(84px, 9vw, 114px); flex: none; overflow: visible; fill: none; filter: drop-shadow(0 0 10px #8cf8dc29); }

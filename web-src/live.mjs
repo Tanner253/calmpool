@@ -7,6 +7,7 @@ import { decode, feeOf, decay, swap } from '../client/math.mjs';
 import { eventsFromTx } from '../site-src/pool-events.mjs';
 import { PANIC_PPM, SLOT_MS } from './sim.mjs';
 import { slotSec } from './ui.mjs';
+import { LATE_S, WAIT_S } from './health.mjs';
 
 const RPC = `${location.origin}/api/rpc`;
 const DAY = 86_400_000;
@@ -19,6 +20,7 @@ async function rpc(calls) {
   const list = Array.isArray(out) ? out : [out];
   const byId = new Map(list.map((x) => [x.id, x]));
   const res = body.map((b) => { const x = byId.get(b.id); if (!x || x.error) throw new Error(x?.error?.message || 'rpc error'); return x.result; });
+  if (!one) res.keptSec = Number(r.headers?.get?.('x-kept-sec')) || 0; // the relay stood in with an answer this old
   return one ? res[0] : res;
 }
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -37,32 +39,76 @@ export async function createLive(DEP, { onTrade } = {}) {
   // everyone), else straight from the relay. `stale` says the last read is old: the API served its last
   // good answer, or neither source answered and the page keeps the state it has.
   const health = { stale: false, staleSec: 0, at: 0 };
-  async function refresh() {
+  // every feed on the page: when its data was true (edge and stale time taken off), whether the last
+  // try failed, and the age at which it is old for that feed's own pace (health.mjs lists them)
+  const feeds = [['pool', 'pool and fee', 30], ['trades', 'trades', 180], ['price', 'sol price', 900], ['holders', 'holders', 3600]]
+    .map(([id, name, late]) => ({ id, name, late, asOf: 0, failed: false }));
+  const feed = Object.fromEntries(feeds.map((f) => [f.id, f]));
+  const got = (f, r, j) => Object.assign(f, { failed: false, asOf: Date.now() - ((Number(r?.headers.get('age')) || 0) + (Number(j?.staleSec) || 0)) * 1000 });
+  let again = false;
+  // `held` is the slot of the reading on the page, `floor` the newest slot this page knows a trade of yours
+  // landed in: a reading from before either is refused, so a cached answer can never undo what you just did.
+  // `anew` lets go of `held`, never of `floor`: one answer with a slot too far ahead can't hold the page for good.
+  let held = 0n, floor = 0n, why = null;
+  function accept(data, slot, anew = false) {
+    const at = BigInt(slot);
+    if ((at < held && !anew) || at < floor) return false;
+    const next = decodePool(b64(data));
+    rule = decode(next.genome);
+    st = next; held = at;
+    return true;
+  }
+  async function fromApi() {
     try {
       const r = await fetch('/api/gt/pool');
       if (!r.ok) throw new Error(`pool ${r.status}`);
       const j = await r.json();
       const age = Number(r.headers.get('age')) || 0; // seconds the edge has held this answer
-      st = decodePool(b64(j.data));
-      rule = decode(st.genome);
+      // a quiet edge hands out its old copy while it fetches a new one: come back for that one
+      if (age + (j.staleSec || 0) > 10 && !again) { again = true; setTimeout(() => refresh().catch(() => {}).finally(() => { again = false; }), 1500); }
+      // another edge can hold an older copy: the newer state on screen stays while it is fresh.
+      // once it is late, or from before a trade of yours, the chain is asked
+      if (st && held >= floor && BigInt(j.slot) < held && Date.now() - slotAt.t < LATE_S * 1000) return true;
+      if (!accept(j.data, j.slot)) return false;
       if (j.slotMs > 0) slotMs = j.slotMs;
       else if (!slotAsked) { slotAsked = true; slotSec().then((x) => (slotMs = x * 1000)); }
       slotAt = { slot: BigInt(j.slot), t: Date.now() - (age + (j.staleSec || 0)) * 1000 };
+      got(feed.pool, r, j);
       Object.assign(health, { stale: Boolean(j.stale), staleSec: (j.staleSec || 0) + age, at: Date.now() });
-      return;
-    } catch { /* the relay instead */ }
+      return true;
+    } catch { return false; } // the relay instead
+  }
+  async function fromRelay() {
     try {
-      const [acc, slot] = await rpc([['getAccountInfo', [DEP.pool, { encoding: 'base64', commitment: 'confirmed' }]], ['getSlot', [{ commitment: 'confirmed' }]]]);
+      const answer = await rpc([['getAccountInfo', [DEP.pool, { encoding: 'base64', commitment: 'confirmed', ...(floor > held ? { minContextSlot: Number(floor) } : {}) }]], ['getSlot', [{ commitment: 'confirmed' }]]]);
+      const [acc, slot] = answer, age = answer.keptSec, t = Date.now() - age * 1000;
       if (!acc.value) throw new Error('pool not found');
-      st = decodePool(b64(acc.value.data[0]));
-      rule = decode(st.genome);
-      slotAt = { slot: BigInt(slot), t: Date.now() };
-      Object.assign(health, { stale: false, staleSec: 0, at: Date.now() });
+      const at = acc.context?.slot ?? slot;
+      if (age && st && t < slotAt.t && held >= floor) return true; // what is on screen is newer than the relay's kept copy
+      // a fresh chain read stands in for a reading the page has held for more than a minute, whatever its slot says
+      if (!accept(acc.value.data[0], at, !age && Date.now() - slotAt.t > WAIT_S * 1000)) return false;
+      slotAt = { slot: BigInt(Math.max(slot, at)), t };
+      got(feed.pool, null, { staleSec: age });
+      Object.assign(health, { stale: age > 10, staleSec: age, at: Date.now() });
       if (!slotAsked) { slotAsked = true; slotSec().then((x) => (slotMs = x * 1000)); }
-    } catch (e) {
-      if (!st) throw e;
-      Object.assign(health, { stale: true, staleSec: Math.round((Date.now() - health.at) / 1000) });
+      return true;
+    } catch (e) { why = e; return false; }
+  }
+  /** Read the pool again; true once the page holds a reading at least as new as minSlot (after your own
+   *  trade: the slot it confirmed in, read from the chain and not from the shared cache). */
+  async function refresh({ minSlot = 0 } = {}) {
+    if (BigInt(minSlot) > floor) floor = BigInt(minSlot);
+    const behind = floor > held;
+    if (!behind && await fromApi()) return true;
+    for (let i = 0; i < (behind && minSlot ? 6 : 1); i++) {
+      if (i) await new Promise((r) => setTimeout(r, 600));
+      if (await fromRelay()) return true;
     }
+    if (behind && await fromApi()) return true;
+    feed.pool.failed = true;
+    if (!st) throw why ?? new Error('the pool could not be read');
+    Object.assign(health, { stale: true, staleSec: Math.round((Date.now() - slotAt.t) / 1000) });
+    return held >= floor;
   }
 
   async function poll() {
@@ -100,6 +146,7 @@ export async function createLive(DEP, { onTrade } = {}) {
     const r = await fetch('/api/gt/chart'); // the browser may not bypass the edge cache: one upstream read serves everyone
     if (!r.ok) throw new Error(`chart ${r.status}`);
     const j = await r.json();
+    got(feed.trades, r, j);
     // the API's own read of the pool: whether 24h was reached, pool age, the 7-day sums (null when out of reach)
     if (j.stats) apiStats = j.stats;
     if (j.lp) apiLp = j.lp;
@@ -118,18 +165,21 @@ export async function createLive(DEP, { onTrade } = {}) {
     trades.sort((p, q) => p.t - q.t);
     return fresh;
   }
-  const getPrice = () => fetch('/api/gt/price').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.solUsd > 0) solUsd = j.solUsd; }).catch(() => {});
-  const getHolders = () => fetch('/api/gt/holders').then((r) => (r.ok ? r.json() : null)).then((j) => { if (Number.isFinite(j?.holders)) holders = j.holders; }).catch(() => {});
+  const read = async (f, take) => { try { const r = await fetch(`/api/gt/${f.id}`), j = r.ok ? await r.json() : null; if (!take(j)) throw new Error(f.id); got(f, r, j); } catch { f.failed = true; } };
+  const getPrice = () => read(feed.price, (j) => j?.solUsd > 0 && (solUsd = j.solUsd));
+  const getHolders = () => read(feed.holders, (j) => Number.isFinite(j?.holders) && ((holders = j.holders), true));
   // every browser reading the chain itself is the last resort: only after the market API has failed
   // twice in a row, then backing off (20s, 40s, 80s… up to 5 min), 20 transactions at a time
   let apiFails = 0, rpcNext = 0;
   // null: nothing was read this time (the api failed and the chain read is backing off)
   const pull = async () => {
     try { const f = await pollApi(); apiFails = 0; return f; } catch {
-      apiFails++;
+      apiFails++; feed.trades.failed = true;
       if (apiFails < 2 || Date.now() < rpcNext) return null;
       rpcNext = Date.now() + Math.min(300_000, 20_000 * 2 ** (apiFails - 2));
-      return poll();
+      const f = await poll();
+      got(feed.trades);
+      return f;
     }
   };
 
@@ -163,8 +213,9 @@ export async function createLive(DEP, { onTrade } = {}) {
     holders: () => holders,
     lp: () => apiLp,
     get feed() { return apiOk ? 'api' : 'rpc'; },
-    // { stale, staleSec, at }: true while the pool state shown is an old read (the upstream is down or busy)
-    get health() { return { ...health }; },
+    // { stale, staleSec, at }: true while the pool state shown is an old read (the upstream is down or busy);
+    // asOf, slot: when the pool state shown was true; feeds: every feed's last read (health.mjs draws them)
+    get health() { return { ...health, asOf: slotAt.t, slot: Number(slotAt.slot), updating: again, feeds: feeds.map((f) => ({ ...f })) }; },
     get rule() { return rule; },
     get version() { return st.generation + 1; },
     get versions() { return versions(); },
@@ -206,6 +257,8 @@ export async function createLive(DEP, { onTrade } = {}) {
     backfilled,
   };
   setInterval(() => { if (document.hidden) return; refresh().catch(() => {}); }, 15_000);
+  // back from a hidden tab: the state is as old as the absence, so read at once
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - slotAt.t > 10_000) refresh().catch(() => {}); });
   setInterval(async () => { if (document.hidden) return; try { take(await pull()); } catch {} }, 20_000);
   setInterval(getPrice, 120_000);
   setInterval(getHolders, 180_000);

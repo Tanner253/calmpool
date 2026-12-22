@@ -84,6 +84,7 @@ export async function mintFacts(root = document) {
   const set0 = (b, txt, href) => { if (!b) return; if (href) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = txt; b.replaceChildren(a); } else b.textContent = txt; };
   if (DEP.teamWallet) set('team', `${DEP.teamWallet.slice(0, 4)}…${DEP.teamWallet.slice(-4)}`, ex('address', DEP.teamWallet));
   set0(root.querySelector('b[data-fact="venues"]'), DEP.graduated ? 'pumpswap ↗' : 'the pump.fun curve ↗', PUMP_URL);
+  for (const k of ['mint', 'freeze', 'top10']) set(k, 'reading the chain…');
   try {
     const d = b64((await acct(DEP.mintA)).data[0]);
     const key = (o) => (d[o] === 1 ? bs58(d.slice(o + 4, o + 36)) : null);
@@ -111,7 +112,12 @@ export async function mintFacts(root = document) {
     const supply = Number(DEP.supplyA) / 10 ** Number(DEP.decimalsA ?? 6);
     const top = big.reduce((s, x) => s + Number(x.uiAmount || 0), 0) / supply;
     set('top10', `${(top * 100).toFixed(1)}% of supply (${DEP.graduated ? 'pools' : 'pools and the pump.fun curve'} left out)`, `https://explorer.solana.com/address/${DEP.mintA}/largest`);
-  } catch {}
+  } catch {
+    // whatever wasn't read says so, with the place to look
+    for (const k of ['mint', 'freeze', 'top10']) if (/^reading/.test(root.querySelector(`[data-fact="${k}"] b`)?.textContent || '')) set(k, 'not read just now. see the explorer ↗', ex('address', DEP.mintA));
+    const s = root.querySelector('b[data-fact="safe"]');
+    if (s?.textContent === 'posted at launch') s.textContent = 'not read just now';
+  }
 }
 
 // the governance box's addresses, read from the chain

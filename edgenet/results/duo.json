@@ -1,0 +1,84 @@
+{
+ "label": "Edgenet test cluster, not mainnet",
+ "at": "2026-12-22T00:56:45.580Z",
+ "rows": [
+  {
+   "run": 1,
+   "id": "faf8b6ccfd856958e7571cc18ac3cf28c90cf2c71ed12d842313628c82e0003c",
+   "landed": true,
+   "err": null,
+   "size": 7983,
+   "cap": 8192,
+   "cu": 37377,
+   "fee": 10000,
+   "confirmMs": 371,
+   "schemes": [
+    {
+     "who": "sponsor",
+     "scheme": "ML-DSA-44",
+     "bytes": 3734
+    },
+    {
+     "who": "user",
+     "scheme": "ML-DSA-44",
+     "bytes": 3734
+    }
+   ],
+   "userSolBefore": 0,
+   "userSolAfter": 54620329,
+   "swapLog": "Program log: calm:swap dir=a2b in=500000000000 out=52546249 fee_ppm=2200 vol=102 drift=-102"
+  },
+  {
+   "run": 2,
+   "id": "a572f6ad8ab4407596bac752dd8d324c02127f75ba4c2676cad5ec9962e839f7",
+   "landed": true,
+   "err": null,
+   "size": 7983,
+   "cap": 8192,
+   "cu": 37458,
+   "fee": 10000,
+   "confirmMs": 350,
+   "schemes": [
+    {
+     "who": "sponsor",
+     "scheme": "ML-DSA-44",
+     "bytes": 3734
+    },
+    {
+     "who": "user",
+     "scheme": "ML-DSA-44",
+     "bytes": 3734
+    }
+   ],
+   "userSolBefore": 0,
+   "userSolAfter": 54071245,
+   "swapLog": "Program log: calm:swap dir=a2b in=500000000000 out=51997165 fee_ppm=2500 vol=204 drift=-204"
+  },
+  {
+   "run": 3,
+   "id": "6859f83efb597c2c92edd04f9d04820d822c878943727d68534933ee1c1beebf",
+   "landed": true,
+   "err": null,
+   "size": 7983,
+   "cap": 8192,
+   "cu": 37457,
+   "fee": 10000,
+   "confirmMs": 355,
+   "schemes": [
+    {
+     "who": "sponsor",
+     "scheme": "ML-DSA-44",
+     "bytes": 3734
+    },
+    {
+     "who": "user",
+     "scheme": "ML-DSA-44",
+     "bytes": 3734
+    }
+   ],
+   "userSolBefore": 0,
+   "userSolAfter": 53425338,
+   "swapLog": "Program log: calm:swap dir=a2b in=500000000000 out=51351258 fee_ppm=4851 vol=305 drift=-305"
+  }
+ ]
+}

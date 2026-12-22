@@ -7,6 +7,7 @@
 // Reduced motion: no pinning, one still frame of the waterfall, every line shown.
 import { reduced } from './ui.mjs';
 import { waveLine } from './line.mjs';
+import { feePct } from './fee-format.mjs';
 import { feeOf } from '../client/math.mjs';
 
 const RED = [229, 72, 77], BLUE = [110, 155, 192], MUTE = [128, 156, 180];
@@ -58,7 +59,7 @@ function dialsOf(rule) {
     { v: p(buy), sell: p(sell), buy: p(buy), t: 'in a storm, a dip buy pays less' },
   ];
 }
-const fmtFee = (x) => `${x < 1 ? x.toFixed(2) : x.toFixed(x < 10 ? 1 : 0)}%`;
+const fmtFee = (x) => feePct(x * 1e4);
 // 0.1% to 10% on a log scale, as 0..1
 const feeK = (x) => Math.max(0, Math.min(1, Math.log10(Math.max(0.1, x) / 0.1) / 2));
 
@@ -387,8 +388,9 @@ export function falls(section, { rule } = {}) {
         ctx.shadowBlur = 0;
         ctx.textAlign = 'center';
         ctx.fillStyle = rgb(mix(col, [255, 255, 255], 0.35));
-        ctx.font = `650 ${Math.round(R * 0.46)}px Inter, system-ui, sans-serif`;
-        ctx.fillText(fmtFee(d.v), cx, cy + R * 0.16);
+        const ft = fmtFee(d.v); // "0.0653%" is two characters longer than the dial was drawn for
+        ctx.font = `650 ${Math.round(R * 0.46 * Math.min(1, 5.4 / ft.length))}px Inter, system-ui, sans-serif`;
+        ctx.fillText(ft, cx, cy + R * 0.16);
       }
       // the words: under the dial when wide, beside it when narrow
       ctx.fillStyle = 'rgba(244,247,249,.96)'; ctx.shadowColor = 'rgba(0,8,16,.85)'; ctx.shadowBlur = 6;

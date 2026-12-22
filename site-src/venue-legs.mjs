@@ -83,24 +83,42 @@ export function curveTick(tx, coin) {
   return last;
 }
 /**
- * PumpSwap's canonical pool after graduation: its reserves after the trade. The event carries them
- * before it (pool_base / pool_quote); a buy moves base_amount_out out and quote_amount_in_with_lp_fee in, a
- * sell base_amount_in in and quote_amount_out less the lp fee (which stays) out. Protocol and creator
- * fees leave the pool, so they do not count.
+ * Every trade a transaction made on PumpSwap's canonical pool, in order, from its Buy/Sell events:
+ *   t      unix seconds        buy    true: SOL in, coin out
+ *   sol    lamports the wallet paid in all (a buy), or the pool's output before fees (a sell)
+ *   coin   coin units out (a buy) or in (a sell)
+ *   fee    lamports taken: lp + protocol + creator, as charged       bps  the three rates charged, summed
+ *   base, quote    the reserves the trade was priced on, before it   base2, quote2   the same, after it
+ * quote is the vault plus the pool's virtual quote reserve (client/pumpswapmath.mjs ammQuoteReserve): the
+ * event carries both, and only their sum prices the trade. The event has the reserves before the trade; a buy
+ * moves base_amount_out out and quote_amount_in_with_lp_fee in, a sell base_amount_in in and quote_amount_out
+ * less the lp fee (which stays) out. Protocol and creator fees leave the pool, so they do not count.
  */
-export function ammTick(tx, pool) {
-  if (!pool) return null;
-  let last = null;
-  for (const b of [...cpiEvents(tx, AMM_PROGRAM), ...programData(tx, AMM_PROGRAM)]) {
+export function ammTrades(tx, pool) {
+  if (!pool) return [];
+  const cpi = cpiEvents(tx, AMM_PROGRAM), out = [];
+  for (const b of cpi.length ? cpi : programData(tx, AMM_PROGRAM)) {
     const buy = starts(b, BUY_EVENT), sell = starts(b, SELL_EVENT);
     if ((!buy && !sell) || b.length < 8 + 176) continue;
-    const e = b.subarray(8), dv = new DataView(e.buffer, e.byteOffset, e.byteLength), u = (o) => dv.getBigUint64(o, true);
+    const e = b.subarray(8), dv = new DataView(e.buffer, e.byteOffset, e.byteLength), u = (o) => (o + 8 <= e.length ? dv.getBigUint64(o, true) : 0n);
     if (b58(e.subarray(112, 144)) !== pool) continue;
-    const t = Number(dv.getBigInt64(0, true)), base = u(40), quote = u(48), tok = u(8);
-    const b2 = buy ? base - tok : base + tok, q2 = buy ? quote + u(96) : quote - u(56) + u(72);
-    if (b2 > 0n && q2 > 0n) last = { t, price: Number(q2) / Number(b2) / 1000 };
+    // after the creator fee (344) a buy has its volume tracking and the instruction's name (a string); then both
+    // have cashback and buyback (four u64), the virtual quote reserve (an i128) and the coin's supply
+    const at = buy ? 429 + (e.length >= 397 ? dv.getUint32(393, true) : 0) : 384, whole = e.length >= at + 25;
+    const virtualQuote = whole ? (dv.getBigInt64(at + 8, true) << 64n) | u(at) : null, virtual = virtualQuote ?? 0n;
+    const coin = u(8), base = u(40), quote = u(48) + virtual, fees = u(72) + u(88) + u(344);
+    const base2 = buy ? base - coin : base + coin, quote2 = buy ? quote + u(96) : quote - u(56) + u(72);
+    if (base <= 0n || quote <= 0n || base2 <= 0n || quote2 <= 0n) continue;
+    const rates = { lp: Number(u(64)), protocol: Number(u(80)), creator: Number(u(336)) };
+    out.push({ t: Number(dv.getBigInt64(0, true)), buy, sol: buy ? u(96) + u(88) + u(344) : u(56), coin, fee: fees, bps: rates.lp + rates.protocol + rates.creator, base, quote, base2, quote2,
+      vault: quote2 - virtual, virtualQuote, supply: whole ? u(at + 17) : null, rates });
   }
-  return last;
+  return out;
+}
+/** What the transaction's last trade left in PumpSwap's canonical pool: its price, and the reserves behind it. */
+export function ammTick(tx, pool) {
+  const k = ammTrades(tx, pool).at(-1);
+  return k ? { t: k.t, price: Number(k.quote2) / Number(k.base2) / 1000, base: k.base2, quote: k.vault, virtualQuote: k.virtualQuote, supply: k.supply, fees: k.virtualQuote == null ? null : k.rates } : null;
 }
 
 /** The PumpSwap leg on this coin's canonical pool: what went into and came out of it. */

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>trade calm: the chart, the fee and the swap</title>
-<meta name="description" content="calm's live chart with the pool's fee underneath, the activity feed and the swap, with the fee here against pump.fun's for the same trade.">
+<meta name="description" content="calm's live chart with the pool's fee underneath, the activity feed and the swap, with what you receive here against pumpswap for the same trade.">
 <meta property="og:title" content="trade calm">
 <meta property="og:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
 <meta name="twitter:description" content="panic sellers pay up to 10%. holders pay almost nothing. the fee stays in the pool. stay calm.">
@@ -14,9 +14,20 @@
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/calm.css">
+<link rel="stylesheet" href="/assets/shadow.css">
 <link rel="modulepreload" href="/assets/trade.js">
+<!-- chunks -->
+<link rel="modulepreload" href="/assets/chunks/chunk-VTHSFR5T.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-I7IO7IHG.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-RYZ2D4SC.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-LRVTUVVP.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-GHNZTYDG.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-EYMQ4IH7.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-6FMC54YT.js">
+<link rel="modulepreload" href="/assets/chunks/live-H3AGIBUA.js">
+<link rel="modulepreload" href="/assets/chunks/chunk-I6JHYGVZ.js">
+<!-- /chunks -->
 </head>
-<body>
 <body class="trade">
 <a class="skip" href="#main">skip to content</a>
 <div class="sky" aria-hidden="true"></div>
@@ -24,15 +35,21 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/" aria-label="calm home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><span>calm</span></a>
-    <nav aria-label="pages"><a href="/">home</a><a href="/trade" aria-current="page">trade</a><a href="/#liquidity">earn</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/how">how</a><a href="/proof">proof</a></nav>
+    <!-- nav --><nav class="nav-main" id="nav-main" aria-label="pages"><a href="/">home</a><a href="/how">how</a><a href="/trade" aria-current="page">trade</a><a href="/#liquidity">earn</a><span class="nav-g" data-nav-group data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-sub" aria-label="more staking pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span class="nav-sub glass" id="nav-sub" hidden><a href="/holders"><b>holder desk</b><span>check a balance, plan a split</span></a><a href="/unlocks"><b>unlocks<i class="net-tag">devnet</i></b><span>track test locks</span></a><a href="/lock-calculator"><b>lock calculator</b><span>a simulation, no wallet</span></a></span></span><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a></nav><!-- /nav -->
     <div class="top-r">
       <span class="demo-wrap" data-demo-label hidden><button type="button" class="pill demo" id="demo-pill" aria-expanded="false" aria-controls="demo-tip"><i aria-hidden="true"></i>demo data</button><span class="tip glass" id="demo-tip" role="note" hidden></span></span>
       <div class="view-t" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div>
       <a class="x-top" href="https://x.com/CalmPool" target="_blank" rel="noopener" aria-label="calm on x, @CalmPool" title="@calmpool on x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg></a>
       <a class="btn sm primary" href="#swap">buy $calm</a>
+      <button type="button" class="menu-b" id="menu-b" aria-expanded="false" aria-controls="menu" aria-haspopup="dialog" aria-label="menu"><i aria-hidden="true"></i>menu</button>
     </div>
   </div>
 </header>
+<!-- menu --><dialog class="menu" id="menu" aria-labelledby="menu-h"><div class="mn-in">
+  <div class="mn-top"><p class="mn-h" id="menu-h">where do you want to go?</p><div class="view-t menu-view" role="group" aria-label="how much detail"><button type="button" data-view="simple" aria-pressed="true">simple</button><button type="button" data-view="pro" aria-pressed="false">pro</button></div><button type="button" class="x" id="menu-x" aria-label="close the menu">×</button></div>
+  <ul class="mn-choices"><li><a class="mn-go" href="/how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c1.5-3.4 3-3.4 4.5 0s3 3.4 4.5 0 3-3.4 4.5 0 3 3.4 4.5 0"/></svg><span class="mn-t">see how it works</span><span class="mn-d">what the fee does, in plain words.</span></a></li><li><a class="mn-go" href="/trade#swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-3.5-3.5M19 15H5l3.5 3.5"/></svg><span class="mn-t">trade</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">swap sol and $calm in the calm pool.</span></a></li><li><a class="mn-go" href="/#liquidity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8c3.7 4.3 5.6 7.2 5.6 9.9a5.6 5.6 0 0 1-11.2 0C6.4 11 8.3 8.1 12 3.8z"/></svg><span class="mn-t">earn fees from the pool</span><i class="mn-tag" data-net="mainnet" hidden>real sol</i><span class="mn-d">add sol and $calm. share the fees, and the price risk.</span></a></li><li><a class="mn-go" href="/arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5V19.5H20.5M7 15.5c5.5 0 5.5-9 12.5-9.5"/></svg><span class="mn-t">beat the ai</span><i class="mn-tag free">free</i><span class="mn-d">draw a fee curve and get a score. no wallet needed.</span></a></li></ul>
+  <nav class="mn-all" aria-label="all pages"><p class="mn-k">all pages</p><ul><li><a href="/">home</a></li><li><a href="/how">how it works</a></li><li><a href="/trade" aria-current="page">trade</a></li><li><a href="/#liquidity">earn</a></li><li class="mn-g" data-stake-preview><a href="/stake">staking</a><i class="net-tag">devnet</i><ul><li><a href="/holders">holder desk</a></li><li><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></li><li><a href="/lock-calculator">lock calculator</a></li></ul></li><li><a href="/arena">beat the ai</a></li><li><a href="/quantum">quantum check</a></li><li><a href="/proof">proof</a></li></ul></nav>
+</div></dialog><!-- /menu -->
 <main id="main" class="trade-pg">
   <div class="wrap">
     <div class="mkt" id="mkt">
@@ -40,15 +57,22 @@
     <div class="mk-id"><span class="mk-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg></span><b>$calm</b><span class="muted">/ sol</span><span class="pill demo sm" data-demo-label hidden>demo data</span></div>
     <dl class="mk-stats">
       <div tabindex="0" data-tip="what one calm costs right now."><dt>price</dt><dd data-k="price">·</dd></div>
-      <div tabindex="0" data-tip="price times the full supply of one billion."><dt>market cap</dt><dd data-k="mc">·</dd></div>
-      <div tabindex="0" data-tip="everything in the pool, in sol."><dt>liquidity</dt><dd data-k="liq">·</dd></div>
-      <div tabindex="0" data-tip="traded in the last 24 hours."><dt>24h volume</dt><dd data-k="vol">·</dd></div>
-      <div tabindex="0" data-tip="price now against 24 hours ago."><dt>24h</dt><dd data-k="chg">·</dd></div>
+      <div tabindex="0" class="mk-cpx" data-cpx data-tip="what one calm costs in calm's own pool, and how far that is from pumpswap."><dt>calm pool price</dt><dd><span data-k="cpx">·</span> <small data-k="cgap"></small></dd></div>
+      <div tabindex="0" data-tip="price times the supply."><dt>market cap</dt><dd data-k="mc">·</dd></div>
+      <div tabindex="0" data-tip="everything in calm's pool, both sides."><dt>pool liquidity</dt><dd data-k="liq">·</dd></div>
+      <div tabindex="0" data-tip="traded through calm's pool in the last 24 hours."><dt>pool volume, 24h</dt><dd data-k="vol">·</dd></div>
+      <div tabindex="0" data-tip="price now against 24 hours ago."><dt>24h change</dt><dd data-k="chg">·</dd></div>
       <div tabindex="0" data-tip="wallets holding calm."><dt>holders</dt><dd data-k="holders">·</dd></div>
       <div tabindex="0" data-tip="what a sell pays the pool right now."><dt>fee now</dt><dd data-k="fee">·</dd></div>
     </dl>
   </div>
-      <div class="nowfee nf-wide" data-nowfee aria-live="polite" hidden></div>
+      <div class="nowfee nf-wide" data-nowfee aria-live="polite"><div class="nf-h"><span class="nf-say">reading the fee…</span></div><div class="nf-row"><div class="nf-side"><p class="nf-top"><span class="nf-k">buying</span><b class="nf-v">·</b></p><p class="nf-w">&nbsp;</p><p class="nf-vs">&nbsp;</p></div><div class="nf-side"><p class="nf-top"><span class="nf-k">selling</span><b class="nf-v">·</b></p><p class="nf-w">&nbsp;</p><p class="nf-vs">&nbsp;</p></div></div></div>
+      <section class="glass gap" id="gap" data-state="loading" aria-labelledby="gap-h">
+        <div class="gap-now"><h2 id="gap-h">price gap</h2><p class="gap-n" id="gap-n">·</p><p class="gap-w" id="gap-w">reading both pools…</p></div>
+        <figure class="gap-fig"><div class="gap-plot" id="gap-plot" role="img" aria-label="calm's pool price against pumpswap's over time"></div><figcaption><span id="gap-from"></span><span id="gap-read"></span><span id="gap-to"></span></figcaption></figure>
+        <div class="gap-act"><p class="gap-k" id="gap-k">who pays you more</p><dl><div id="gap-buy"><dt>if you buy</dt><dd>·</dd></div><div id="gap-sell"><dt>if you sell</dt><dd>·</dd></div></dl><button class="btn glass sm" id="gap-go" type="button" hidden></button></div>
+        <p class="gap-note" id="gap-note"></p>
+      </section>
       <div class="tr-grid">
       <div class="glass mk-chart">
         <div class="mk-bar">
@@ -70,26 +94,63 @@
         <div class="field out"><span class="fl">you get about</span><output id="q-out">0</output><span class="unit" id="unit-out">calm</span></div>
         <dl class="qrows">
           <div><dt data-tip="set by how hard recent trades moved this pool, buys and sells alike: the floor on a quiet chart, more right after big moves. buying a vertical candle can pay up to 10%. buying a dip gets about a tenth off.">fee on this trade</dt><dd id="q-fee">·</dd></div>
-          <div><dt>rate</dt><dd id="q-rate">·</dd></div>
+          <div><dt>rate before impact</dt><dd id="q-rate">·</dd></div>
           <div><dt data-tip="how far this trade moves the price, before the fee.">price impact</dt><dd id="q-impact">·</dd></div>
           <div><dt data-tip="the trade fails rather than give you less than this.">minimum received</dt><dd id="q-min">·</dd></div>
           <div><dt>slippage</dt><dd class="slip" role="group" aria-label="slippage"><button type="button" data-slip="50" aria-pressed="false">0.5%</button><button type="button" data-slip="100" aria-pressed="true">1%</button><button type="button" data-slip="300" aria-pressed="false">3%</button></dd></div>
         </dl>
-  <div class="vs2" aria-live="polite">
-    <p class="vs-h">this trade: here vs pump</p>
-    <div class="vs-row calm"><span>calm</span><i><b id="vs-calm-bar"></b></i><em id="vs-calm">·</em></div>
-    <div class="vs-row ps"><span>pumpswap</span><i><b id="vs-ps-bar"></b></i><em id="vs-ps">·</em></div>
-    <div class="vs-row pc"><span>pump curve</span><i><b id="vs-pc-bar"></b></i><em id="vs-pc">·</em></div>
-    <div class="vs-row pn" id="vs-pn-row" hidden><span>calm, mid-panic</span><i><b id="vs-pn-bar"></b></i><em id="vs-pn">·</em></div>
-    <p class="vs-say" id="vs-say"></p>
-    <p class="vs-src" id="vs-src"></p>
-  </div>
+        <div class="bf" id="bf" data-state="loading">
+          <p class="bf-h">what you receive for this size</p>
+          <div class="bf-row calm" id="bf-calm"><span class="bf-v">calm pool</span><span class="bf-n"><em id="bf-calm-t"></em><b id="bf-calm-n">·</b></span><i aria-hidden="true"><s id="bf-calm-bar"></s></i></div>
+          <div class="bf-row ps" id="bf-ps"><span class="bf-v">pumpswap</span><span class="bf-n"><em id="bf-ps-t"></em><b id="bf-ps-n">·</b></span><i aria-hidden="true"><s id="bf-ps-bar"></s></i></div>
+          <p class="bf-say" id="bf-say" role="status">reading both pools…</p>
+          <a class="bf-go" id="bf-link" href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener" hidden>view on pump.fun ↗</a>
+          <p class="bf-fees" id="bf-fees"></p>
+          <p class="bf-src" id="bf-src"></p>
+        </div>
         <button class="btn primary wide" id="go" type="button">buy calm</button>
         <div class="chips" id="wallets" hidden></div>
         <div class="who" id="who"></div>
         <div class="status" id="st" role="status"></div>
       </div>
       </div>
+      <section class="glass shadow" id="shadow" aria-labelledby="sh-h" aria-busy="true">
+        <div class="sh-head">
+          <div>
+            <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>the shadow fee</p>
+            <h2 id="sh-h">calm's fee rule, on pumpswap's trades.</h2>
+            <p class="sh-lead" id="sh-lead">the latest $calm trades on pumpswap, replayed through calm's fee rule. the water rises when trades pile in, and settles when they stop.</p>
+          </div>
+          <div class="sh-rule"><span class="k" id="sh-rule-k">fee rule</span><div class="tf" role="group" aria-labelledby="sh-rule-k" id="sh-ver"></div></div>
+        </div>
+        <dl class="sh-tiles" id="sh-tiles">
+          <div><dt>trades with a lower fee under calm's rule</dt><dd id="sh-lower">·</dd><dd class="sh-sub" id="sh-lower-s">&nbsp;</dd></div>
+          <div><dt>calm's median fee</dt><dd id="sh-med">·</dd><dd class="sh-sub" id="sh-med-s">&nbsp;</dd></div>
+          <div><dt>highest fee the rule reached</dt><dd id="sh-top">·</dd><dd class="sh-sub" id="sh-top-s">&nbsp;</dd></div>
+        </dl>
+        <div class="sh-body">
+          <div class="sh-stage">
+            <canvas id="sh-river" role="img" aria-label="reading the tape"></canvas>
+            <div class="sh-state" id="sh-state" role="status"><i class="sh-wait" aria-hidden="true"></i><span>reading the tape…</span></div>
+          </div>
+          <div class="sh-scrub"><canvas id="sh-strip" aria-hidden="true"></canvas><input type="range" id="sh-range" min="0" max="1" value="0" step="1" aria-label="trade on the tape" disabled></div>
+          <div class="sh-bar">
+            <button type="button" class="btn sm primary" id="sh-play" disabled>play the tape</button>
+            <button type="button" class="chip" id="sh-storm" disabled>the storm</button>
+            <button type="button" class="chip" id="sh-last" disabled>latest trade</button>
+            <button type="button" class="chip" id="sh-new" hidden></button>
+            <ul class="sh-key" aria-label="how to read it"><li><i class="kb" aria-hidden="true"></i>buy</li><li><i class="ks" aria-hidden="true"></i>sell</li><li><i class="kc" aria-hidden="true"></i>calm's rule</li><li><i class="kp" aria-hidden="true"></i>pumpswap</li></ul>
+          </div>
+          <aside class="sh-card" id="sh-card" aria-label="the trade in hand"></aside>
+        </div>
+        <p class="sh-honest"><b>this is a what-if.</b> with another fee, traders would act differently, and calm's pool has a different depth, so the same trade there would not get the same amount. nobody paid these fees to calm.</p>
+        <p class="sh-foot" id="sh-foot"></p>
+        <details class="sh-more" id="sh-how"><summary>how the replay works</summary><div>
+          <p>every trade is quoted on the reserves pumpswap priced it on, read from the trade's own event, with the amount it really put in. calm's rule adds a memory: each trade adds its share of the pool, and the memory halves about every half minute. the fee is what that memory gives just before the trade.</p>
+          <p>"lower" means the trade would have come out with more on the same reserves. the first minutes only fill the memory and are not counted. it is the same integer maths the program uses, rewritten in javascript and tested against it. pumpswap's fee is the one it charged, from the same event.</p>
+        </div></details>
+        <details class="sh-more" id="sh-table"><summary>every trade, as a table</summary><div class="sh-tw" tabindex="0" role="region" aria-label="every trade on the tape"></div></details>
+      </section>
       <div class="tr-low">
       <div class="glass feed">
         <div class="feed-h"><h3>activity</h3><span class="pill demo sm" data-demo-label hidden>demo data</span><label class="tog"><input type="checkbox" data-panics><span>panics only</span></label></div>
@@ -98,7 +159,7 @@
       </div>
         <div class="glass tr-why">
           <h3>why the band matters</h3>
-          <p>every candle on this chart was traded through one pool. the band underneath is what that pool charged. a quiet chart pays about 0.1%, less than pump.fun. a panic dump pays up to 10%, and every bit of it stays in the pool for the people providing its liquidity.</p>
+          <p>every candle on this chart was traded through one pool. the band underneath is what that pool charged. a quiet chart pays about 0.1%. a panic dump pays up to 10%, and every bit of it stays in the pool for the people providing its liquidity.</p>
           <a class="more" href="/#liquidity">earn the fees: add liquidity →</a>
           <p class="nh"><b>new here?</b> a candle is one slice of time: where the price opened, how high and low it went, where it closed. blue went up, red went down.</p>
           <a class="more" href="/how">how calm works →</a>
@@ -112,12 +173,13 @@
   <div class="wrap foot-in">
     <div class="foot-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="M10 62 L90 62"/></svg><div><b>calm</b><span>calm is cheap. panic is expensive.</span></div></div>
     <p class="fine tv">charts by <a href="https://www.tradingview.com/" rel="noopener">tradingview</a> lightweight charts™, copyright tradingview inc., apache 2.0.</p>
-    <nav class="foot-nav" aria-label="pages"><a href="/">home</a><a href="/stake">staking</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/how">how it works</a><a href="/proof">proof</a><a href="/source/lean/">the proofs</a></nav>
+    <!-- foot-nav --><nav class="foot-nav" aria-label="all pages"><span class="fn-row"><a href="/">home</a><a href="/how">how it works</a><a href="/trade" aria-current="page">trade</a><a href="/#liquidity">earn</a><a href="/arena">beat the ai</a><a href="/quantum">quantum check</a><a href="/proof">proof</a><a href="/source/lean/">proof files</a></span><span class="fn-row" data-stake-preview><span class="fn-i"><a href="/stake">staking</a><i class="net-tag">devnet</i></span><a href="/holders">holder desk</a><span class="fn-i"><a href="/unlocks">unlocks</a><i class="net-tag">devnet</i></span><a href="/lock-calculator">lock calculator</a></span></nav><!-- /foot-nav -->
     <p class="fine foot-ca"><span class="k">ca</span> <code data-ca-full>5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump</code> <button type="button" class="chip" data-copy-ca aria-label="copy the contract address">copy</button> <a href="https://pump.fun/coin/5jC1ALpUDKvQpSBUPS273v3YdSsGzduc8Fw3xjYUpump" target="_blank" rel="noopener">view on pump.fun ↗</a></p>
     <p class="fine foot-x"><a href="https://x.com/CalmPool" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.18h1.7L7.4 4.73H5.58z"/></svg>@calmpool on x ↗</a></p>
     <p class="fine credits-line">built with lean 4, lean-svm, litesvm, agave, sha-256 and wots+. credit is thanks, not endorsement. <a href="/proof#credits">credits →</a></p>
   </div>
 </footer>
+<a class="dock glass" id="swap-dock" href="#swap"><span class="d-l">buy or sell $calm<svg class="d-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="d-f">go to the swap</span></a>
 <div class="toast glass" id="toast" role="status" hidden></div>
 <div class="grain" aria-hidden="true"></div>
 <script type="module" src="/assets/trade.js"></script>

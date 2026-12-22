@@ -7,6 +7,9 @@ import { createChart, createSeriesMarkers, CandlestickSeries, HistogramSeries, A
 import { el, num, pct, sol, ago, heatOf, tween, reduced, exUrl } from './ui.mjs';
 import { PANIC_PPM } from './sim.mjs';
 import { PUMP_URL } from './launch.mjs';
+import { pumpLive } from './pump-live.mjs';
+import { changeOf, pctOf, ageOf } from './best-fill.mjs';
+import { poolAge, tradesState, TRADES_SAY, WAIT_S } from './health.mjs';
 
 const CALM = [110, 155, 192], PANIC = [229, 72, 77];
 const CHASE = [243, 226, 190]; // a sand tint: buying a fast rise pays more too, but it is not a panic
@@ -22,6 +25,8 @@ const compact = (v) => {
   return z >= 4 ? `0.0${String.fromCharCode(0x2080 + z)}${Math.round(a * 10 ** (z + 3))}` : a.toPrecision(3);
 };
 export const short = (w) => { if (!w) return '·'; if (w.startsWith('demo')) return `demo…${w.slice(4)}`; return w.length > 12 ? `${w.slice(0, 4)}…${w.slice(-4)}` : `${w.slice(0, 4)}…${w.slice(-3)}`; };
+/* global __CALM_DEPLOYMENT__ */
+const TEAM = typeof __CALM_DEPLOYMENT__ !== 'undefined' ? __CALM_DEPLOYMENT__.teamWallet || null : null;
 // the demo's sol price, for the dollar figures (live mode takes it from the api)
 export const DEMO_SOL_USD = 185;
 // a wallet's identicon: a 5x5 mirrored pattern in a colour of its own, from a hash of the address
@@ -60,8 +65,18 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
   const axisFmt = (v) => (unit === 'usd' ? `$${compact(v)}` : compact(v));
   const money = (vSol, d) => { const r = usdRate(); return r ? `$${compact(vSol * r)}` : `${compact(vSol)} sol`; };
   if (!usdRate()) for (const b of qa('[data-unit="usd"]')) b.hidden = true;
-  // live: the rate may arrive after the first paint
-  if (!demo && !usdRate()) { const w = setInterval(() => { if (!usdRate()) return; clearInterval(w); for (const b of qa('[data-unit="usd"]')) b.hidden = false; }, 5000); }
+  // live: the rate arrives after the first paint. everything drawn in sol until then is drawn again in dollars
+  // (the chart's axis too, unless the visitor picked one), so no column mixes the two
+  let userUnit = false;
+  if (!demo && !usdRate()) {
+    const w = setInterval(() => {
+      if (!usdRate()) return;
+      clearInterval(w);
+      for (const b of qa('[data-unit="usd"]')) b.hidden = false;
+      if (!userUnit) q('[data-unit="usd"]')?.click();
+      stats(); examples(); fill();
+    }, 500);
+  }
   for (const b of qa('[data-unit]')) b.setAttribute('aria-pressed', String(b.dataset.unit === unit));
 
   /* ── the chart ── */
@@ -69,11 +84,12 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
   let chart, candles, line, pumpS, pumpMk, volume, band, armed = zoom;
   // the same coin on pump.fun (/api/gt/pump, one point a minute), a faint second line on calm's axis
   let pump = null;
+  const deep = !demo ? pumpLive() : null;
   // live: calm's pool opened at a seed price before its first trade (the market API's first pool point).
   // the chart starts there, and while the pool has only a few trades it draws a stepped line from that
   // open across the pool's whole life, instead of candles that would collapse to one flat bar
   const SPARSE = 10;
-  let seed = null, userTf = false;
+  let seed = null, userTf = false, tradesWere = demo ? 'ok' : tradesState(src);
   const priced = () => src.trades.filter((t) => t.px);
   const sparse = () => !demo && priced().length < SPARSE;
   const pf = () => ({ type: 'custom', formatter: axisFmt, minMove: unit === 'price' ? 1e-12 : 0.0001 });
@@ -285,7 +301,8 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     // the note sits over the price pane's top: the lines keep clear of it
     chart.priceScale('right').applyOptions({ scaleMargins: { top: note.hidden ? 0.08 : box.clientWidth < 600 ? 0.34 : 0.22, bottom: 0.06 } });
     if (note.hidden) return;
-    note.replaceChildren(n ? `${n} trade${n > 1 ? 's' : ''} on calm\u2019s pool so far, drawn from its opening price. ` : 'no trades on calm\u2019s pool yet: the line is its opening price. ');
+    const unread = demo ? null : TRADES_SAY[tradesState(src)];
+    note.replaceChildren(!n && unread ? `${unread} ` : n ? `${n} trade${n > 1 ? 's' : ''} on calm\u2019s pool so far, drawn from its opening price. ` : 'no trades on calm\u2019s pool yet: the line is its opening price. ');
     if (pump?.points?.length) note.append('the faint line is $calm on ');
     const a = el('a', '', pump?.points?.length ? 'pump.fun \u2197' : 'the coin\u2019s pump.fun market \u2197');
     a.href = PUMP_URL; a.target = '_blank'; a.rel = 'noopener';
@@ -305,9 +322,17 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     return true;
   }
   if (!demo) {
-    const getPump = () => fetch('/api/gt/pump').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.points?.length) { pump = j; setAll(true); stats(); } }).catch(() => {});
-    getPump();
-    setInterval(getPump, 60_000);
+    // the chart is drawn again only when the series moved; the header takes every reading
+    deep.on(({ body: j }) => {
+      if (!j?.points?.length) return;
+      const same = pump && pump.points.length === j.points.length && pump.points.at(-1)[1] === j.points.at(-1)[1];
+      pump = j;
+      const s = j.pool?.supply > 0 ? Number(j.pool.supply) / 1e6 : supply, moved = s !== supply;
+      supply = s; // the coin's supply on chain now: burns lower it
+      if (!same) setAll(true);
+      stats();
+      if (moved) queueMicrotask(fill); // the feed's market caps use it too
+    });
     fetch('/api/gt/chart').then((r) => (r.ok ? r.json() : null)).then((j) => {
       const p = j?.pool?.[0];
       if (Array.isArray(p) && p[1] > 0) seed = { t: p[0] * 1000, px: p[1] };
@@ -340,9 +365,10 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     const up = c.close >= c.open;
     const chg = c.open ? ((c.close - c.open) / c.open) * 100 : 0;
     const f = feeOf.get(c.time) ?? 0;
+    const few = sparse(); // a handful of trades: no percentage drawn from them
     ro.replaceChildren(
       ...[['o', c.open], ['h', c.high], ['l', c.low], ['c', c.close]].map(([k, v]) => { const s = el('span', '', `${k} `); s.append(el('b', up ? 'up' : 'down', compact(v))); return s; }),
-      el('span', up ? 'up' : 'down', `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`),
+      few ? '' : el('span', up ? 'up' : 'down', `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`),
       (() => { const s = el('span', '', 'vol '); s.append(el('b', '', money(c.v ?? series.find((x) => x.time === c.time)?.v ?? 0))); return s; })(),
       (() => { const s = el('span', 'fee', 'top fee '); s.append(el('b', f >= PANIC_PPM ? 'down' : 'up', pct(f))); return s; })(),
     );
@@ -358,38 +384,47 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
   const remake = () => { chart.remove(); make(); box.append(attr, ...ticks, spike, note); };
   new ResizeObserver(() => requestAnimationFrame(pin)).observe(box);
   for (const b of qa('[data-tf]')) b.onclick = () => { userTf = true; tf = Number(b.dataset.tf); for (const o of qa('[data-tf]')) o.setAttribute('aria-pressed', String(o === b)); remake(); setAll(false); };
-  for (const b of qa('[data-unit]')) b.onclick = () => { unit = b.dataset.unit; for (const o of qa('[data-unit]')) o.setAttribute('aria-pressed', String(o === b)); const r = chart.timeScale().getVisibleLogicalRange(); remake(); setAll(false); if (r) chart.timeScale().setVisibleLogicalRange(r); };
+  for (const b of qa('[data-unit]')) b.onclick = (e) => { if (e.isTrusted) userUnit = true; unit = b.dataset.unit; for (const o of qa('[data-unit]')) o.setAttribute('aria-pressed', String(o === b)); const r = chart.timeScale().getVisibleLogicalRange(); remake(); setAll(false); if (r) chart.timeScale().setVisibleLogicalRange(r); };
 
   /* ── header stats ── */
   const holdersBase = demo ? 1180 : 0;
   function stats() {
     const s = src.stats();
+    // the trades feed was read, or failed, since the last look: the feed and the chart's note say so
+    const ts = demo ? 'ok' : tradesState(src);
+    if (ts !== tradesWere) { tradesWere = ts; noteUpd(); fill(); }
+    const sum = (k, v, fmt) => { if (ts === 'ok') set(k, v, fmt); else { const e = q(`[data-k="${k}"]`); if (e) e.textContent = '·'; } };
     const px = src.priceSolPerCoin();
     const dayAgo = Date.now() - 86_400_000;
-    const first = src.trades.find((t) => t.t >= dayAgo && t.px);
-    const chg = first ? ((px - first.px) / first.px) * 100 : 0;
+    // price, change and market cap come from one market: pumpswap, the coin's deepest, while its reading is
+    // fresh; else calm's pool. calm's own price then has a place of its own, with how far off it is
+    const ps = deep?.now() ? deep.px : null, main = ps ?? px;
+    const day = src.trades.filter((t) => t.t >= dayAgo && t.px);
+    const ch = ps ? changeOf(pump.points, ps, Date.now() / 1000, { complete: pump.complete !== false })
+      : demo ? { pct: day.length ? ((px - day[0].px) / day[0].px) * 100 : 0, label: '24h change' }
+        : changeOf(src.trades.filter((t) => t.px).map((t) => [t.t / 1000, t.px]), px, Date.now() / 1000);
     const set = (k, v, fmt) => { const e = q(`[data-k="${k}"]`); if (e) tween(e, v, fmt, 800); };
-    set('price', px, (v) => money(v));
-    // the coin's market cap at its deepest market: PumpSwap's last trade once graduated (a fresh one),
-    // else calm's pool. the label and the tip say which
-    const pl = !demo && pump?.source === 'pumpswap' ? pump.points?.at(-1) : null;
-    const deep = pl && Date.now() / 1000 - pl[0] < 900 ? pl[1] : null;
-    set('mc', (deep ?? px) * supply, (v) => money(v));
-    {
-      const dd = q('[data-k="mc"]'), dt = dd?.parentElement?.querySelector('dt');
-      if (dt && !demo) {
-        dt.textContent = deep ? 'market cap · pumpswap' : 'market cap';
-        dt.parentElement.dataset.tip = deep ? 'the coin\u2019s price on pumpswap, its deepest market (last trade), times the supply.' : 'price times the supply.';
+    set('price', main, (v) => money(v));
+    set('mc', main * supply, (v) => money(v));
+    if (!demo) {
+      const name = (k, t, tip) => { const dt = q(`[data-k="${k}"]`)?.parentElement?.querySelector('dt'); if (dt && dt.textContent !== t) dt.textContent = t; if (dt) dt.parentElement.dataset.tip = tip; };
+      name('price', ps ? 'price on pumpswap' : 'price in calm\u2019s pool', ps ? 'what one calm costs on pumpswap, the coin\u2019s deepest market, before its fee.' : 'what one calm costs in calm\u2019s own pool, before its fee.');
+      name('mc', 'market cap', ps ? 'the pumpswap price times the supply on chain now.' : 'calm\u2019s pool price times the supply.');
+      name('chg', ch?.label ?? '24h change', ch ? (ps ? 'the pumpswap price now against then.' : 'calm\u2019s pool price now against then.') : 'too few trades to say.');
+      const own = q('[data-cpx]');
+      if (own) {
+        own.hidden = !ps && deep.state !== 'loading'; // its place is kept while pumpswap is read
+        if (ps) { set('cpx', px, (v) => money(v)); const old = poolAge(src); q('[data-k="cgap"]').textContent = old >= WAIT_S ? `read ${ageOf(old)} ago` : Math.abs(px / ps - 1) < 0.001 ? 'level' : `${pctOf(px / ps - 1)} ${px > ps ? 'above' : 'below'}`; }
       }
     }
     set('liq', s.tvl, (v) => money(v));
-    set('vol', s.vol, (v) => money(v));
+    sum('vol', s.vol, (v) => money(v));
     const me = q('[data-k="med"]');
     if (me) { const fs = []; for (let i = src.trades.length - 1; i >= 0 && src.trades[i].t >= dayAgo; i--) fs.push(src.trades[i].fee); fs.sort((a, b) => a - b); me.textContent = fs.length ? pct(fs[fs.length >> 1]) : '·'; }
     const ce = q('[data-k="chg"]');
-    if (ce) { ce.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`; ce.className = chg >= 0 ? 'up' : 'down'; }
-    // pro: change over several windows, buys against sells, distinct wallets, the pair's age
-    const now = Date.now(), pxAt = (ms) => { const t = src.trades.find((x) => x.t >= now - ms && x.px); return t ? t.px : null; };
+    if (ce) { const c = ch?.pct; ce.textContent = ch ? `${c >= 0 ? '+' : ''}${Math.abs(c) >= 100 ? num(c, 0) : c.toFixed(2)}%` : 'too few trades'; ce.className = ch ? (c >= 0 ? 'up' : 'down') : 'few'; }
+    // pro: change over several windows (left blank under 10 trades), buys against sells, distinct wallets, the pair's age
+    const now = Date.now(), pxAt = (ms) => { const l = src.trades.filter((x) => x.t >= now - ms && x.px); return l.length && (demo || l.length >= SPARSE) ? l[0].px : null; };
     for (const [k, ms] of [['c5m', 300_000], ['c1h', 3_600_000], ['c6h', 21_600_000], ['c24h', 86_400_000]]) {
       const e = q(`[data-k="${k}"]`); if (!e) continue;
       const p0 = pxAt(ms), c = p0 ? ((px - p0) / p0) * 100 : 0;
@@ -399,8 +434,8 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     if (bs || mk) {
       let b = 0, sl = 0; const ws = new Set();
       for (let i = src.trades.length - 1; i >= 0 && src.trades[i].t >= dayAgo; i--) { const t = src.trades[i]; if (t.dir === 'b2a') b++; else sl++; if (t.wallet) ws.add(t.wallet); }
-      if (bs) bs.textContent = `${num(b, 0)} / ${num(sl, 0)}`;
-      if (mk) mk.textContent = num(ws.size, 0);
+      if (bs) bs.textContent = ts === 'ok' ? `${num(b, 0)} / ${num(sl, 0)}` : '·';
+      if (mk) mk.textContent = ts === 'ok' ? num(ws.size, 0) : '·';
     }
     const ae = q('[data-k="age"]');
     if (ae) ae.textContent = demo ? 'posted at launch' : (src.createdAt ? ago(src.createdAt) : '·');
@@ -440,6 +475,7 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     if (!buy && t.fee >= PANIC_PPM) return d < 0 ? 'panic' : 'fast';
     return t.fee <= 2000 ? 'calm' : t.fee <= 5000 ? 'busy' : 'fast';
   }
+  const teamOf = () => (demo ? null : src.lp?.()?.teamWallet || TEAM);
   const feed = q('[data-feed]');
   const only = q('[data-panics]');
   function row(t, fresh) {
@@ -452,11 +488,14 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     // a bar behind the row, as long as the trade is big (on a log scale): small fry and whales read apart
     li.style.setProperty('--sz', Math.min(1, Math.max(0.04, Math.log10(1 + t.sol * 10) / 3)).toFixed(3));
     const r = usdRate();
-    const usd = el('span', 'n usd', r ? `$${num(t.sol * r, t.sol * r < 100 ? 2 : 0)}` : num(t.sol, t.sol < 1 ? 3 : 2));
+    const usd = el('span', 'n usd', r ? `$${num(t.sol * r, t.sol * r < 100 ? 2 : 0)}` : `${num(t.sol, t.sol < 1 ? 3 : 2)} sol`);
     const ic = el('img', 'idc'); ic.src = identicon(t.wallet); ic.alt = ''; ic.width = 16; ic.height = 16;
     // live trades link out: the wallet to its account, the time to its transaction
     const link = !demo && t.sig;
     const w = el(link && t.wallet ? 'a' : 'span', 'w'); w.append(ic, el('span', '', short(t.wallet)));
+    // the team's own trades say so: in the wallet's place (the address in its title), and in the value column
+    // where phones hide the wallet
+    if (t.wallet && t.wallet === teamOf()) { ic.after(el('i', 'tm', 'team')); w.lastChild.className = 'vh'; w.title = t.wallet; usd.append(el('i', 'tm ph', 'team')); li.classList.add('team'); }
     if (link && t.wallet) { w.href = exUrl('address', t.wallet); w.target = '_blank'; w.rel = 'noopener'; }
     li.append(
       el('span', 'side', panic ? 'panic' : buy ? 'buy' : 'sell'),
@@ -483,7 +522,7 @@ export function market(src, { root, supply, demo, rows = 24, zoom = true }) {
     const list = (only?.checked ? src.trades.filter((t) => t.panic && t.dir === 'a2b') : src.trades).slice(-cap()).reverse();
     if (more) more.hidden = open || cap() === rows;
     feed.replaceChildren(...list.map((t) => row(t, false)));
-    if (!list.length) feed.append(el('li', 'empty', only?.checked ? 'no panics yet. everyone is calm.' : 'no trades yet.'));
+    if (!list.length) feed.append(el('li', 'empty', !demo && tradesState(src) !== 'ok' ? TRADES_SAY[tradesState(src)] : only?.checked ? 'no panics yet. everyone is calm.' : 'no trades yet.'));
   }
   if (only) only.onchange = fill;
   // three from today, above the live rows: the latest fill at the floor, the latest dip buy and the

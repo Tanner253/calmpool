@@ -5,6 +5,7 @@
 // only the SOL someone actually funded. ?mock serves made-up numbers and fakes the chain, and says so.
 import { $, el } from './ui.mjs';
 import { lookupWallet, schedule, saveCalendar } from './unlocks-core.mjs';
+import { focusKeeper } from './focus.mjs';
 
 import { toUnits, decimal, tiersOf, stakeShare, faucetHelp } from './stake-values.mjs';
 export { toUnits };
@@ -41,6 +42,8 @@ const accountLink = (name, address) => {
   return link;
 };
 export function mountStake(root) {
+  const keepFocus = focusKeeper(root);
+  let offer = null; // the wallet links shown when this browser has none
   let sum = null, me = null, TX = null, bal = null, pending = null, tier = 1, busy = false;
   let terms = tiersOf(TIERS), seq = 0, reading = false, stale = true, choosing = false, retry = false;
   const termKey = (list) => JSON.stringify(list.map((t) => [t.days, t.weightBps]));
@@ -168,7 +171,7 @@ export function mountStake(root) {
       paintWallet();
     } finally {
       reading = false; refresh.disabled = busy;
-      updatePreview(); paintPositions();
+      updatePreview(); paintPositions(); keepFocus();
       if (retry) { retry = false; await reload(); }
     }
   }
@@ -251,12 +254,14 @@ export function mountStake(root) {
   function paintWallet() {
     paintSteps();
     if (!me) {
+      if (choosing) return; // the wallet list is open: a background refresh leaves it alone
       const b = el('button', 'btn glass sk-connect', 'connect a devnet wallet');
       b.type = 'button';
       b.addEventListener('click', pick);
       const f = el('p', 'sk-fine', 'phantom or solflare, switched to devnet first. you review and sign each action. ');
       f.append(helpLink());
-      wal.replaceChildren(b, f);
+      wal.replaceChildren(b, f, ...(offer ? [offer] : []));
+      keepFocus();
       return;
     }
     const off = el('button', 'chip sk-off', 'disconnect');
@@ -283,6 +288,7 @@ export function mountStake(root) {
       wal.append(f, el('p', 'sk-fine', 'free test tokens and a pinch of devnet sol for fees, once a day per wallet. they have no value.'));
     }
     updatePreview();
+    keepFocus();
   }
   async function pick() {
     if (busy || choosing) return;
@@ -292,7 +298,7 @@ export function mountStake(root) {
     catch { msg.textContent = 'could not load the wallet. refresh the page and try again.'; return; }
     const ws = m.signers();
     if (!ws.length) return noWallet();
-    choosing = true;
+    choosing = true; offer = null;
     const list = el('div', 'sk-wlist');
     list.append(...ws.map((w) => {
       const b = el('button', 'chip sk-wpick');
@@ -318,9 +324,10 @@ export function mountStake(root) {
     }));
     const cancel = el('button', 'chip', 'back');
     cancel.type = 'button';
-    cancel.addEventListener('click', () => { choosing = false; paintWallet(); });
+    cancel.addEventListener('click', () => { choosing = false; paintWallet(); wal.querySelector('.sk-connect')?.focus({ preventScroll: true }); });
     list.append(cancel);
     wal.replaceChildren(list);
+    list.querySelector('button').focus({ preventScroll: true });
   }
 
   // no wallet in this browser: a phone browser never has one, so open the page inside the wallet app
@@ -335,8 +342,8 @@ export function mountStake(root) {
       if (!phone) a.target = '_blank';
       row.append(a);
     }
+    offer = row;
     paintWallet();
-    wal.append(row);
     msg.textContent = phone ? 'no wallet in this browser. open this page inside your wallet app, switch it to devnet and connect there.'
       : 'no wallet found in this browser. add one, switch it to devnet, then refresh this page.';
   }

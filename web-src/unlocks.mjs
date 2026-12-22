@@ -1,6 +1,7 @@
 import { $, el, svgEl } from './ui.mjs';
 import { isAddress, calm, sol } from './holder-core.mjs';
-import { DEMO_WALLET, schedule, lookupWallet, countdown, saveCalendar } from './unlocks-core.mjs';
+import { DEMO_WALLET, schedule, lookupWallet, countdown, saveCalendar, retryDelay, isOlder } from './unlocks-core.mjs';
+import { focusKeeper } from './focus.mjs';
 
 const get = key => $('ut-' + key);
 const put = (key, value) => { get(key).textContent = value; };
@@ -8,7 +9,9 @@ const short = s => s.slice(0, 5) + '…' + s.slice(-5);
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const day = 86400000;
 let utc = false, reading = null, current = null, started = 0, wallTime = 0;
-const notice = value => { put('message', value); get('message').hidden = !value; };
+let target = null, failures = 0, nextTry = 0; // what is being watched, failed checks in a row, no check before this
+const keepFocus = focusKeeper(get('board'));
+const notice = value => { if (get('message').textContent !== value) put('message', value); get('message').hidden = !value; };
 
 for (let i = 0; i < 60; i++) {
   get('ticks').append(svgEl('path', { d: i % 5 ? 'M0 -50v3' : 'M0 -51v8', transform: 'rotate(' + i * 6 + ')',
@@ -80,6 +83,7 @@ function dates() {
   const open = new Set([...get('items').querySelectorAll('details[open]')].map(item => item.dataset.position));
   const max = scaleFor(next ? Math.ceil((Date.parse(current.upcoming.at(-1).unlock) - current.asOf) / day) : 0);
   get('items').replaceChildren(...current.positions.map(p => positionRow(p, max, open.has(p.position))));
+  keepFocus();
 }
 
 function paint() {
@@ -105,6 +109,7 @@ function paint() {
 
 function resetBoard() {
   current = null;
+  get('board').classList.remove('ut-stale');
   get('board').hidden = true;
   get('saved').hidden = true;
   get('items').replaceChildren();
@@ -114,51 +119,71 @@ function resetBoard() {
 
 function cancel() {
   reading?.abort();
-  reading = null;
+  reading = target = null;
+  failures = nextTry = 0;
   resetBoard();
   notice('');
   get('submit').disabled = get('refresh').disabled = false;
   get('clear').hidden = !get('address').value;
 }
 
+// A failed check never takes away what the last good one verified: the board stays, says when it was
+// checked, and the page tries again by itself. Only another address clears it.
 async function show(address, automatic = false) {
-  if (!automatic) cancel();
+  if (!automatic && current?.address !== address) cancel();
   if (!isAddress(address)) {
     notice('enter a valid public solana address. nothing was sent.');
     return;
   }
   reading?.abort();
+  target = address;
   const request = new AbortController();
   reading = request;
   const timer = setTimeout(() => request.abort(), 15_000);
-  get('submit').disabled = get('refresh').disabled = get('calendar').disabled = true;
-  if (!automatic) notice('checking devnet…');
+  if (!automatic) {
+    get('submit').disabled = get('refresh').disabled = true;
+    notice('checking devnet…');
+  }
   try {
     const data = await lookupWallet(address, request.signal);
     if (request !== reading) return;
     const next = schedule(data, address);
-    if (current && (next.slot < current.slot || (next.asOf && next.asOf < current.asOf))) throw new Error('older snapshot');
+    if (isOlder(next, current)) {
+      nextTry = performance.now() + retryDelay(1);
+      if (!failures) notice('');
+      return;
+    }
     current = next;
+    failures = nextTry = 0;
     // Elapsed time is a visual estimate only. Never use it to authorize an action.
     started = performance.now();
     wallTime = Date.now();
+    get('board').classList.remove('ut-stale');
     notice('');
     paint();
   } catch {
     if (reading !== request) return;
-    resetBoard();
-    notice('could not verify the schedule on devnet. check the address or try again.');
+    failures++;
+    nextTry = performance.now() + retryDelay(failures);
+    if (current) {
+      get('board').classList.add('ut-stale');
+      put('stamp', 'last checked ' + format(wallTime, true));
+      notice('devnet is not answering. this is your schedule from the last good check, and the page keeps trying.');
+    } else notice('could not verify the schedule on devnet. check the address. the page keeps trying.');
   } finally {
     clearTimeout(timer);
     if (reading === request) {
       reading = null;
-      get('submit').disabled = get('refresh').disabled = get('calendar').disabled = false;
+      get('submit').disabled = get('refresh').disabled = false;
+      if (!automatic) keepFocus();
     }
   }
 }
 
 function tick() {
-  if (!current || document.hidden) return;
+  if (document.hidden) return;
+  const due = !reading && performance.now() >= nextTry;
+  if (!current) { if (target && failures && due) show(target, true); return; }
   const elapsed = performance.now() - started;
   const now = current.asOf + elapsed;
   const next = current.upcoming[0];
@@ -170,7 +195,7 @@ function tick() {
   // Recheck after a sleeping tab, and as soon as the next unlock is estimated.
   // Debounce near the boundary when the cluster clock lags behind real time.
   const drift = Math.abs(Date.now() - wallTime - elapsed);
-  if (!reading && (elapsed >= 60000 || drift > 3000 || (remaining <= 0 && elapsed >= 2000))) {
+  if (due && (failures || elapsed >= 60000 || drift > 3000 || (remaining <= 0 && elapsed >= 2000))) {
     show(current.address, true);
   }
 }
@@ -183,7 +208,7 @@ get('refresh').onclick = () => { if (current) show(current.address); };
 get('utc').onclick = () => { utc = true; dates(); };
 get('local').onclick = () => { utc = false; dates(); };
 get('calendar').onclick = () => {
-  if (!current?.calendar || reading) return;
+  if (!current?.calendar) return;
   saveCalendar(current.calendar);
   put('saved', 'import the .ics file to add reminders for ' + (current.address === DEMO_WALLET ? 'the public test wallet' : 'this wallet') +
     '. the file leaves out addresses and amounts. your calendar controls notifications.');

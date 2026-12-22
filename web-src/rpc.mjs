@@ -69,6 +69,7 @@ const KEEP = {
   getMinimumBalanceForRentExemption: 3_600_000, getGenesisHash: 3_600_000, getTransaction: 600_000,
 };
 const STALE_MS = 300_000;
+const AGED = new Set(['getAccountInfo', 'getMultipleAccounts', 'getSlot']); // the state a price is read from
 const kept = new Map(); // key -> { at, result }
 const flying = new Map(); // key -> Promise<{ result } | { error }>
 const keyOf = (c) => `${c.method}:${JSON.stringify(c.params ?? [])}`;
@@ -112,13 +113,14 @@ export default async function handler(req, res) {
   }
   // each call: from memory, joined to the same call in flight, or sent upstream (all such calls as one batch)
   const now = Date.now();
+  let oldest = 0; // ms: the oldest kept answer used, sent as x-kept-sec so a page never takes it for a fresh read
   const answers = new Array(calls.length);
   const send = [];
   calls.forEach((c, i) => {
     const ttl = KEEP[c.method];
     if (!ttl) { send.push(i); return; }
     const key = keyOf(c), k = kept.get(key);
-    if (k && now - k.at < ttl) answers[i] = Promise.resolve({ result: k.result });
+    if (k && now - k.at < ttl) { answers[i] = Promise.resolve({ result: k.result }); if (AGED.has(c.method)) oldest = Math.max(oldest, now - k.at); }
     else if (flying.has(key)) answers[i] = flying.get(key);
     else send.push(i);
   });
@@ -149,11 +151,12 @@ export default async function handler(req, res) {
     const s0 = settled[i], c = calls[i];
     if (s0.status === 'fulfilled') { out.push({ jsonrpc: '2.0', id: c.id ?? null, ...s0.value }); continue; }
     const k = KEEP[c.method] && kept.get(keyOf(c));
-    if (k && Date.now() - k.at < STALE_MS) { out.push({ jsonrpc: '2.0', id: c.id ?? null, result: k.result }); continue; } // a kept answer stands in
+    if (k && Date.now() - k.at < STALE_MS) { oldest = Math.max(oldest, Date.now() - k.at); out.push({ jsonrpc: '2.0', id: c.id ?? null, result: k.result }); continue; } // a kept answer stands in
     // never the upstream's URL or error text
     if (upstreamStatus === 429) { res.setHeader('retry-after', '10'); return fail(429, 'The network is busy: try again in a few seconds.'); }
     return fail(502, 'The RPC upstream did not answer. Try again.');
   }
   res.setHeader('content-type', 'application/json');
+  res.setHeader('x-kept-sec', String(Math.round(oldest / 1000)));
   return res.status(200).send(JSON.stringify(Array.isArray(body) ? out : out[0]));
 }

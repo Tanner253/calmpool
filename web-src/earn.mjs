@@ -6,6 +6,7 @@
 // what it was, a slice is worth √r of what went in and the same coins held are worth (1 + r) / 2:
 // $calm −50% → slice −29%, holding −25%; $calm 2× → slice +41%, holding +50%.
 import { $, num, svgEl, tinySol } from './ui.mjs';
+import { tradesState } from './health.mjs';
 
 const LO = 0.05, SPAN = 2000; // the slider runs 0.05 → 100 sol on a log scale
 const nice = (v) => { const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
@@ -31,7 +32,7 @@ export function earn({ src, demo = false, decA = 6, onChange = () => {} }) {
     share = x / (rb + x);
     const cut = st.fees * share;
     $('c-share').textContent = pctTxt(share);
-    $('c-cut').textContent = `${least}${tinySol(cut, (x) => `${num(x, x >= 1 ? 2 : 4)} sol`)}`;
+    $('c-cut').textContent = tradesState(src) !== 'ok' ? '·' : `${least}${tinySol(cut, (x) => `${num(x, x >= 1 ? 2 : 4)} sol`)}`;
     $('c-pair').textContent = `${num(x, 2)} sol + ${num((x * ra) / rb, 0)} $${TK}`;
     il();
   }

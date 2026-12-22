@@ -21,6 +21,7 @@ function mock(genesis) {
     req.on('data', (d) => { b += d; });
     req.on('end', () => {
       seen.push(req.url);
+      if (srv.down) { res.statusCode = 503; return res.end('{}'); }
       const one = (c) => ({ jsonrpc: '2.0', id: c.id, result: c.method === 'getGenesisHash' ? genesis : { echo: c.method } });
       const body = JSON.parse(b);
       res.setHeader('content-type', 'application/json');
@@ -48,9 +49,10 @@ async function call(handler, { method = 'POST', origin = SITE, body, ip = '1.1.1
   const headers = { 'content-type': type, 'x-forwarded-for': ip };
   if (origin) headers.origin = origin;
   let status = 200, sent = '';
-  const res = { setHeader() {}, status(c) { status = c; return res; }, json(o) { sent = JSON.stringify(o); return res; }, send(t) { sent = String(t); return res; } };
+  const out = {};
+  const res = { setHeader(k, v) { out[k] = v; }, status(c) { status = c; return res; }, json(o) { sent = JSON.stringify(o); return res; }, send(t) { sent = String(t); return res; } };
   await handler({ method, headers, body }, res);
-  return { status, sent, json: (() => { try { return JSON.parse(sent); } catch { return null; } })() };
+  return { status, sent, headers: out, json: (() => { try { return JSON.parse(sent); } catch { return null; } })() };
 }
 const rpc = (method, id = 1) => ({ jsonrpc: '2.0', id, method, params: [] });
 
@@ -87,6 +89,19 @@ for (let i = 0; i < 7; i++) last = await call(h, { body: Array.from({ length: 10
 check(last.status === 429, 'the per-IP budget stops the 7th batch of 100 in a minute');
 r = await call(h, { body: rpc('getBalance'), ip: '4.4.4.4' });
 check(r.status === 200, 'another IP is unaffected');
+
+// the upstream dies: a kept answer stands in, and says how old it is
+{
+  const real = Date.now, read = () => call(h, { body: [rpc('getAccountInfo', 1), rpc('getSlot', 2)], ip: '4.4.4.5' });
+  r = await read();
+  check(r.status === 200 && r.headers['x-kept-sec'] === '0', 'a fresh read says it is fresh');
+  main.srv.down = true; Date.now = () => real() + 120_000;
+  r = await read();
+  check(r.status === 200 && Number(r.headers['x-kept-sec']) >= 119, `a kept answer carries its age: ${r.headers['x-kept-sec']} s`);
+  Date.now = () => real() + 400_000;
+  check((await read()).status === 502, 'after five minutes nothing stands in');
+  Date.now = real; main.srv.down = false;
+}
 
 // a keyed CALM_RPC_URL: its URL (with the key in the path) never comes back
 h = await load(`${main.url}/${SECRET}`, 'b');

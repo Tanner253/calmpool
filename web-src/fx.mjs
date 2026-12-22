@@ -95,7 +95,7 @@ export function gauge() {
 /* ── the tour ── */
 const STEPS = [
   { sel: '#water', t: 'this is the pool.', p: 'a shared pot of two coins, calm and sol. anyone can trade against it. the water is the pool: every drop is a trade. tap it to make one.' },
-  { sel: '.feebox', t: 'this is the fee.', p: '0.11% on a quiet chart, up to 10% in a storm, as the big number shows. the chip under it is the fee right now.' },
+  { sel: '.feebox', t: 'this is the fee.', p: 'the big number is what a small sell pays right now. on a quiet chart that is under 0.1%, in a panic up to 10%. play the example storm to watch it climb.' },
   { sel: '#stats, .stats-line', t: 'the fee stays in the pool.', p: 'it goes to the people who put coins in the pot, the liquidity providers. a panic sell pays them the most per trade.' },
   { sel: '#panic-btn', t: 'now try to panic.', p: 'hold the button and watch what a panic dump would cost you. nothing is sent.' },
   { sel: '#liquidity .e-head', t: 'you can earn it too.', p: 'add sol and $calm to the pool and you get a share of every fee. it carries price risk: read "what can go wrong" first.' },
@@ -131,7 +131,7 @@ export function tour(water) {
     $('tour-n').textContent = `${i + 1} of ${STEPS.length}`;
     // the floor quoted is the rule the pool runs today, as the game shows it
     const floor = document.getElementById('try-floor')?.textContent;
-    $('tour-t').textContent = s.t; $('tour-p').textContent = floor && /%$/.test(floor) ? s.p.replace('0.11%', floor) : s.p;
+    $('tour-t').textContent = s.t; $('tour-p').textContent = floor && /%$/.test(floor) ? s.p.replace('under 0.1%', floor) : s.p;
     $('tour-next').textContent = i === STEPS.length - 1 ? 'done' : 'next';
     const r = t.getBoundingClientRect();
     if (r.top < 70 || r.bottom > innerHeight - 20) t.scrollIntoView({ block: r.height > innerHeight * 0.7 ? 'start' : 'center', behavior: reduced() ? 'auto' : 'smooth' });
@@ -142,6 +142,12 @@ export function tour(water) {
   const end = () => { on = false; box.hidden = true; document.body.classList.remove('touring-buy'); try { localStorage.setItem('calm.toured', '1'); } catch {} };
   $('tour-next').onclick = () => { if (i < STEPS.length - 1) { i++; show(); } else end(); };
   $('tour-skip').onclick = end;
+  // the panic step: once the button was held, the card steps aside for the result, then goes on
+  $('panic-btn')?.addEventListener('pointerup', () => {
+    if (!on || STEPS[i].sel !== '#panic-btn') return;
+    box.hidden = true;
+    setTimeout(() => { if (on && box.hidden) { i++; box.hidden = false; show(); } }, 4500);
+  });
   addEventListener('keydown', (e) => { if (on && e.key === 'Escape') end(); });
   addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
   return { start() { i = 0; on = true; box.hidden = false; show(); } };
